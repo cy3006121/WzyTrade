@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>WzyTrade｜美股波段策略與驗證</title>
+<style>
+:root{--bg:#0a0e15;--panel:#111924;--line:#293544;--amber:#ffbe4a;--green:#39d6a8;--red:#ff7778;--blue:#8abaff;--sub:#abbacc;--fg:#f3f6fa}
+*{box-sizing:border-box}html{background:var(--bg);color:var(--fg);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Microsoft JhengHei",sans-serif;font-variant-numeric:tabular-nums}
+body,h1,h2,p,figure{margin:0}body{background:radial-gradient(ellipse at 75% -20%,#1b2d41 0,transparent 52%) no-repeat;min-height:100vh}
+button,input{font:inherit;cursor:pointer}button{color:inherit;background:none;border:0;transition:background .16s,color .16s;padding:0}button:hover{color:var(--amber)}:focus-visible{outline:3px solid var(--blue);outline-offset:4px} [hidden]{display:none!important}
+header{background:#0b1019e6;border-bottom:1px solid var(--line)}
+.top,main,footer{max-width:1160px;width:92%;margin:auto}
+.top,.brand,nav,.row,.key,.tabs,.split,.caption,.action{display:flex;align-items:center}
+.top,.row,.caption,.split{justify-content:space-between;gap:12px}.top{min-height:74px}.brand{font-size:1.36rem;letter-spacing:-.8px;font-weight:760;gap:8px;white-space:nowrap}
+.brand span{letter-spacing:0;font:700 .87rem/1.2 ui-monospace,monospace;color:var(--amber);border:1px solid #674721;background:#281f12;border-radius:5px;padding:3px 5px}
+nav{align-self:stretch;gap:24px}nav button{font-weight:600;font-size:.99rem;color:var(--sub);position:relative;min-height:48px}
+nav [aria-pressed=true]{color:var(--amber)}nav [aria-pressed=true]:after{position:absolute;content:"";left:0;right:0;bottom:0;border-radius:3px;height:3px;background:var(--amber)}
+.local{font-size:.86rem;color:var(--sub);white-space:nowrap}.local b{color:var(--green);margin-right:6px}
+main{padding:32px 0 27px}.eyebrow,code,.num{font:600 .82rem/1.6 ui-monospace,Consolas,monospace;letter-spacing:.05em}.eyebrow{color:var(--amber);letter-spacing:.12em}
+h1{font-size:clamp(1.62rem,3vw,2.22rem);line-height:1.35;letter-spacing:-.025em;margin:6px 0 8px;text-wrap:balance}h2{font-size:1.07rem}p{color:var(--sub)}.lead{max-width:60rem;margin-bottom:23px}
+.grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(308px,1fr);gap:18px}.card{border:1px solid var(--line);border-radius:17px;background:var(--panel);padding:22px;min-width:0}
+.tabs{background:#090e16;border:1px solid #263446;border-radius:11px;padding:4px;gap:4px}.tabs button,.action{border-radius:8px;font-weight:600;font-size:.94rem}
+.tabs button{color:var(--sub);padding:8px 14px;white-space:nowrap;flex:1}.tabs button[aria-pressed=true]{background:#352917;color:var(--amber);box-shadow:inset 0 0 0 1px #634823}
+.key{font-size:.9rem;gap:16px;flex-wrap:wrap;margin:16px 0 0;color:var(--sub)}.key b{color:var(--fg);margin-left:4px;font-size:1rem}
+figure svg{display:block;width:100%;margin-top:5px;overflow:visible;font-family:inherit}.caption,figcaption,.meta,footer{color:var(--sub);font-size:.87rem}
+.caption{flex-wrap:wrap}.caption b{color:var(--fg)}.up{color:var(--green)!important}.down{color:var(--red)!important}.gold{color:var(--amber)!important}.blue{color:var(--blue)!important}
+.number{font-size:clamp(1.65rem,3vw,2.1rem);letter-spacing:-.03em;font-weight:700;line-height:1.35}.block{margin-top:14px;border-top:1px solid var(--line);padding-top:15px}
+.block p,.compact{font-size:.94rem;margin-top:5px}.block .row{align-items:baseline}.note{border-left:3px solid var(--amber);padding:13px 18px;border-radius:0 10px 10px 0;background:#181d24;margin-top:18px;color:#d0d9e4;font-size:.96rem}.note strong{color:var(--amber);margin-right:10px}
+.action{display:inline-flex;justify-content:center;background:var(--amber);color:#201500;padding:10px 17px;letter-spacing:.02em}.action:hover{background:#ffcf78;color:#201500}.ghost{padding:10px 13px;color:#cddaea;font-size:.92rem}
+.split{margin-top:18px}.split button{color:var(--amber);font-weight:600;text-align:left;min-height:42px}.split span{color:var(--sub);font-size:.9rem}
+input[type=range]{width:100%;margin:8px 0;accent-color:var(--amber);height:23px}.table{width:100%;text-align:right;border-spacing:0;font-size:.94rem}td,th{padding:9px 0;border-bottom:1px solid var(--line);white-space:nowrap}td:first-child,th:first-child{text-align:left}th{font-weight:500;color:var(--sub);font-size:.86rem}.table tr:last-child td{border-bottom:none}.rule{padding:12px 0;border-bottom:1px solid var(--line)}.rule:last-child{border:0;padding-bottom:0}.rule b{color:var(--amber);display:block}.rule p{font-size:.94rem}.count{min-width:44px;text-align:center;font-size:1.2rem}.event{display:flex;align-items:center;gap:13px;padding:14px 0;border-bottom:1px solid var(--line)}.event:last-child{border:0}.event div{flex:1}.event code{color:var(--blue)}.stamp{background:#1a2738;padding:5px 9px;border-radius:6px;font-size:.88rem;white-space:nowrap}.flex{display:flex;gap:6px;flex-wrap:wrap;margin-top:15px}.msg{padding:12px 15px;background:#0b121c;border-radius:10px;margin:18px 0 8px;min-height:74px;font-size:.96rem;line-height:1.6;color:#d8e1f0}
+footer{border-top:1px solid var(--line);padding:16px 0 27px}.badge{font-size:.82rem;letter-spacing:.04em;font-weight:500}
+@media(max-width:940px){.grid{grid-template-columns:1fr}.top .local{display:none}.card{padding:19px}.grid aside{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid aside h2{grid-column:1/-1}.grid aside .block{margin:0}}
+@media(max-width:670px){.top{flex-direction:column;align-items:flex-start;padding-top:15px;gap:4px}nav{justify-content:space-between;gap:10px}nav button{font-size:.95rem}.grid{gap:13px}.grid aside{display:block}.grid aside .block{margin-top:14px}main{padding-top:22px}.lead{margin-bottom:18px}h1{font-size:1.57rem}.card{padding:15px}.responsive{align-items:stretch;flex-direction:column}.tabs button{font-size:.92rem;padding:8px 4px}.key{gap:10px;margin-top:13px;font-size:.86rem}.key b{margin-left:2px;font-size:.92rem}.note{padding:12px 13px}.split{flex-wrap:wrap;gap:0}.table{font-size:.91rem}.stamp{padding:5px;font-size:.79rem}.event{gap:8px}.msg{min-height:0}.caption{gap:6px 12px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style></head>
+<body>
+<header><div class="top">
+<div class="brand"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" fill="#ffb52a" rx="9"/><path d="M9 16v11m8-17v15m8-20v14" stroke="#161309" stroke-width="2"/><path d="M9 19v5m8-11v9m8-14v8" stroke="#161309" stroke-width="4.5"/></svg>WzyTrade</div>
+<nav aria-label="工程案例"><button data-tab="0" aria-pressed="true">成交判定</button><button data-tab="1" aria-pressed="false">模型驗證</button><button data-tab="2" aria-pressed="false">排程重跑</button></nav>
+<div class="local"><b>●</b>離線案例集</div></div></header>
+<main>
+<noscript>請用啟用 JavaScript 的瀏覽器開啟此檔，以操作案例。</noscript>
+<section id="case0">
+<div class="eyebrow">01 / EXECUTION</div>
+<h1>同一天碰到停利和停損，哪個先成交？</h1>
+<p class="lead">假設前一天已用 100 美元買入。切換下方兩條可能的盤中走勢，觀察同一根日 K 線能對應到哪些結果。</p>
+<div class="grid">
+<div class="card">
+<div class="row responsive"><h2>持有第 2 天 <span class="badge">／ 美元</span></h2><div class="tabs" role="group" aria-label="假設的日內順序"><button data-path="low" aria-pressed="true">先跌後漲</button><button data-path="high" aria-pressed="false">先漲後跌</button></div></div>
+<div class="key"><span>開 <b>102</b></span><span>高 <b>111</b></span><span>低 <b>89</b></span><span>收 <b>103</b></span></div>
+<figure><svg id="path" role="img" aria-label="假設的盤中走勢及成交價"></svg><figcaption>兩條路徑的開高低收相同。彩色圓點標出成交位置，灰色虛線表示出場後的走勢。</figcaption></figure>
+</div>
+<aside class="card" aria-live="polite">
+<h2>這一筆要怎麼記帳？</h2>
+<div class="block"><div class="meta">如果知道盤中順序</div><div class="row"><span class="number" id="pnl"></span><b id="exit"></b></div><p id="cause"></p></div>
+<div class="block"><div class="meta">短線計畫只使用日 K</div><div class="row"><span class="number down">−10.00%</span><b>停損 $90</b></div><p>遇到兩者都觸及且順序不明，固定先按停損結算。切換兩條路徑，這個結果都一樣。</p></div>
+</aside></div>
+<div class="note"><strong>差距可達 19 個百分點</strong>日線缺少成交先後資訊。固定規則讓同一組輸入能重現相同結果，要更接近實際成交，還需要更細的行情、跳空與滑價假設。</div>
+<div class="split"><span>虛構價格 · 全數出場 · 假設能按門檻成交 · 未扣費</span><button data-go="1">比較模型與基準 →</button></div>
+</section>
+<section id="case1" hidden>
+<div class="eyebrow">02 / MODEL VALIDATION</div><h1><span style="display:inline-block">勝率較高，</span><span style="display:inline-block">整體報酬也會比較高嗎？</span></h1>
+<p class="lead">在同一套資金與風控規則下，比較 Ridge 迴歸和 20 日動能。這裡用獨立模擬帳本，初始資金 10 萬美元，買賣各收 0.10% 費用，第一目標先賣一半。</p>
+<div class="grid">
+<div class="card">
+<div class="row"><h2>累計報酬</h2><span class="meta" id="date"></span></div>
+<div class="key"><span class="gold">━ Ridge <b id="r1"></b></span><span class="blue">┄ 20 日動能 <b id="r2"></b></span></div>
+<figure><svg id="curve" role="img" aria-label="兩種模擬投組的累計報酬走勢"></svg>
+<input id="range" aria-label="選取歷史日期" type="range" min="0" step="1">
+<figcaption class="caption"><span>2026/01/02</span><span>拖曳或按左右鍵</span><span>2026/12/18</span></figcaption></figure>
+</div>
+<aside class="card"><h2>全期結果 <span class="badge">／ 243 個交易日</span></h2>
+<div><table class="table"><thead><tr><th>指標</th><th class="gold">Ridge</th><th class="blue">20 日動能</th></tr></thead><tbody id="metrics"></tbody></table></div>
+<div class="block"><b>把成本提高一倍</b><p>每邊費用改為 0.20%，重新計算可買股數。Ridge 的累計報酬從 +7.94% 降到 +7.11%，最大回撤從 4.20% 增至 4.48%。</p></div></aside>
+</div>
+<div class="note"><strong>解讀限制</strong>這段資料已用於較早的模型研究，屬於固定歷史重播。固定股票名單可能帶來倖存者偏差，且模擬未納入稅、股息及市場衝擊。勝率只計正報酬交易占比，投組報酬還受盈虧大小、持股比重和時間影響。</div>
+<div class="split"><span>訊號截至 2026/11/24 · 結算至 12/18 · 滑桿僅改變圖上讀值</span><button data-go="2">測試排程重跑 →</button></div>
+</section>
+<section id="case2" hidden>
+<div class="eyebrow">03 / RELIABILITY</div><h1>排程逾時後重送，會多結算一次嗎？</h1>
+<p class="lead">第 1 天已進場。模擬第 2 天成功寫入後，排程卻沒收到回覆。再送出同一份資料，看看處理次數、成交紀錄和持有天數如何變化。</p>
+<div class="grid"><div class="card">
+<div class="row"><h2>短線計畫的事件紀錄</h2><span class="stamp" id="tries"></span></div>
+<div class="flex"><button class="action" id="submit">送出第 2 天</button><button class="ghost" id="reset">重設情境</button></div>
+<div aria-live="polite" id="response" class="msg"></div>
+<div class="caption"><b id="stats"></b><span id="held"></span></div><div id="events"></div>
+</div>
+<div class="card"><h2>正式系統如何處理</h2>
+<div class="rule"><b>01　先鎖住同一筆計畫</b><p>PostgreSQL 用 SELECT FOR UPDATE 讓同時到達的交易依序檢查最新狀態。</p></div>
+<div class="rule"><b>02　比對日期和狀態</b><p>已處理過的日期或已結案的計畫直接回傳。新資料若跳過應處理的交易日，先中止並回報缺口。</p></div>
+<div class="rule"><b>03　一起提交</b><p>在同一筆資料庫交易內更新狀態並記錄事件。中途失敗時一併回滾。</p></div></div></div>
+<div class="note"><strong>可驗證的條件</strong>第 2 天不管重送幾次，這個案例只新增 1 筆出場事件，持有天數停在 2 天。此處用本機狀態模擬，正式的鎖定與併發仍需在資料庫驗證。</div>
+<div class="split"><span>沿用前例的虛構行情 · 所有操作留在本頁</span><button data-go="0">回到成交判定 →</button></div>
+</section>
+</main>
+<footer>WzyTrade　／　工程案例集　·　虛構成交情境與專案歷史研究摘要。無即時報價、帳戶連線或下單功能。僅供技術討論。</footer>
+<script>
+'use strict';
+const data={"curve":[["2026-01-02",0,0],["2026-01-05",-0.05,-0.05],["2026-01-06",-0.24,0.25],["2026-01-07",-0.59,-0.4],["2026-01-08",-0.91,-0.26],["2026-01-09",-0.22,0.67],["2026-01-12",-0.28,1.16],["2026-01-13",0.17,1.04],["2026-01-14",0.3,0.97],["2026-01-15",0.42,1.26],["2026-01-16",0.56,1.03],["2026-01-20",0.53,0.87],["2026-01-21",1.26,1.8],["2026-01-22",1.26,1.96],["2026-01-23",1.88,1.5],["2026-01-26",2.16,1.74],["2026-01-27",2.5,2.09],["2026-01-28",2.02,2.02],["2026-01-29",1.7,2.46],["2026-01-30",1.37,1.93],["2026-02-02",1.89,2.25],["2026-02-03",2.33,2.99],["2026-02-04",2.02,2.72],["2026-02-05",1.43,2.04],["2026-02-06",2.05,2.93],["2026-02-09",2.27,3.37],["2026-02-10",1.99,3.32],["2026-02-11",2.18,4.87],["2026-02-12",0.72,4.45],["2026-02-13",1.08,4.51],["2026-02-17",0.79,4.02],["2026-02-18",0.8,3.91],["2026-02-19",0.82,4.06],["2026-02-20",1.08,4.21],["2026-02-23",0.46,4.44],["2026-02-24",0.7,4.75],["2026-02-25",1.37,4.68],["2026-02-26",1.07,3.92],["2026-02-27",1.08,4.47],["2026-03-02",1.15,4.55],["2026-03-03",0.88,3.74],["2026-03-04",1.5,4.03],["2026-03-05",1.28,3.18],["2026-03-06",1,3.13],["2026-03-09",1.26,2.94],["2026-03-10",1.17,2.66],["2026-03-11",1.11,2.36],["2026-03-12",0.52,2.05],["2026-03-13",0.2,2.22],["2026-03-16",0.63,2.28],["2026-03-17",0.67,2.37],["2026-03-18",0.32,2.03],["2026-03-19",0.34,2.02],["2026-03-20",0,1.62],["2026-03-23",0.2,1.98],["2026-03-24",0.04,1.68],["2026-03-25",0.18,1.75],["2026-03-26",-0.27,1.23],["2026-03-27",-0.87,1.09],["2026-03-30",-0.73,0.79],["2026-03-31",-0.53,1.01],["2026-04-01",-0.54,0.97],["2026-04-02",-0.76,1.19],["2026-04-06",-0.67,1.42],["2026-04-07",-0.76,1.51],["2026-04-08",-0.45,1.26],["2026-04-09",-0.42,1.33],["2026-04-10",-0.68,1.33],["2026-04-13",-0.38,1.51],["2026-04-14",0.12,1.68],["2026-04-15",0.27,1.54],["2026-04-16",0.28,1.76],["2026-04-17",0.56,2.4],["2026-04-20",0.26,2.44],["2026-04-21",0.29,2.4],["2026-04-22",0.62,3.03],["2026-04-23",0.23,2.72],["2026-04-24",0.92,3.7],["2026-04-27",0.79,3.39],["2026-04-28",0.53,2.87],["2026-04-29",0.43,3.06],["2026-04-30",0.88,3.98],["2026-05-01",1.05,4.32],["2026-05-04",0.39,4.05],["2026-05-05",0.65,4.87],["2026-05-06",1.79,6.3],["2026-05-07",1.46,5.42],["2026-05-08",1.46,6.46],["2026-05-11",1.51,6.58],["2026-05-12",1.7,6.01],["2026-05-13",2.99,7.05],["2026-05-14",3.75,7.8],["2026-05-15",3.7,7.48],["2026-05-18",3.93,7.41],["2026-05-19",3.91,7],["2026-05-20",5.16,7.66],["2026-05-21",5.92,7.78],["2026-05-22",6.87,8.51],["2026-05-26",7.18,8.73],["2026-05-27",6.91,8.25],["2026-05-28",7.48,8.96],["2026-05-29",8.18,9.54],["2026-06-01",8.33,9.31],["2026-06-02",8.63,9.93],["2026-06-03",8.27,9.48],["2026-06-04",8.13,9.25],["2026-06-05",6.7,7.17],["2026-06-08",7.09,7.52],["2026-06-09",7.02,6.8],["2026-06-10",6.47,6.68],["2026-06-11",8.34,8.48],["2026-06-12",7.99,8.59],["2026-06-15",8.68,8.68],["2026-06-16",7.62,8.4],["2026-06-17",6.91,7.99],["2026-06-18",7.43,7.98],["2026-06-22",6.4,8.57],["2026-06-23",5.84,8.59],["2026-06-24",5.67,8.49],["2026-06-25",5.47,9],["2026-06-26",5.87,9.31],["2026-06-29",5.69,9.89],["2026-06-30",5.21,9.93],["2026-07-01",6.06,10.14],["2026-07-02",6.58,10.89],["2026-07-06",6.55,10.65],["2026-07-07",6.41,10.08],["2026-07-08",6.05,8.85],["2026-07-09",6.32,9.27],["2026-07-10",6.07,9.16],["2026-07-13",5.29,9.21],["2026-07-14",5.84,9.16],["2026-07-15",6.35,9.8],["2026-07-16",5.93,9.62],["2026-07-17",5.56,9.26],["2026-07-20",5.31,8.73],["2026-07-21",5.4,8.76],["2026-07-22",5,8.32],["2026-07-23",4.12,7.68],["2026-07-24",4.65,8.28],["2026-07-27",5.38,8.37],["2026-07-28",5.71,8.49],["2026-07-29",5.95,8.26],["2026-07-30",6.25,8.04],["2026-07-31",6.22,7.34],["2026-08-03",6.99,7.36],["2026-08-04",7.17,7.82],["2026-08-05",6.88,7.9],["2026-08-06",7.13,8],["2026-08-07",7.21,8.14],["2026-08-10",8.16,9.27],["2026-08-11",7.94,8.98],["2026-08-12",7.48,8.69],["2026-08-13",7.58,8.84],["2026-08-14",7.42,8.65],["2026-08-17",7.26,8.4],["2026-08-18",6.77,8.66],["2026-08-19",6.55,9.19],["2026-08-20",6.49,9.21],["2026-08-21",7.02,9.86],["2026-08-24",6.74,9.95],["2026-08-25",7.02,10.48],["2026-08-26",7.3,10.33],["2026-08-27",8.13,10.34],["2026-08-28",7.99,10.31],["2026-08-31",8.06,10.03],["2026-09-01",6.95,9.34],["2026-09-02",6.93,9.41],["2026-09-03",8.08,9.63],["2026-09-04",8.14,8.83],["2026-09-08",8.66,8.6],["2026-09-09",8.31,8.59],["2026-09-10",7.77,7.8],["2026-09-11",7.86,7.92],["2026-09-14",7.65,7.76],["2026-09-15",7.48,7.96],["2026-09-16",7.62,7.74],["2026-09-17",7.96,8.18],["2026-09-18",8.07,7.9],["2026-09-21",8.56,8.43],["2026-09-22",8.61,8.71],["2026-09-23",8.38,8.71],["2026-09-24",7.99,8.79],["2026-09-25",7.99,8.75],["2026-09-28",7.39,7.7],["2026-09-29",7.4,7.68],["2026-09-30",7.1,7.54],["2026-10-01",7.07,7.48],["2026-10-02",7.52,7.61],["2026-10-05",7.33,7.53],["2026-10-06",8.28,8.15],["2026-10-07",7.83,7.98],["2026-10-08",8.24,7.74],["2026-10-09",8.13,7.97],["2026-10-12",8.53,7.89],["2026-10-13",8.27,8.37],["2026-10-14",7.8,7.36],["2026-10-15",8.66,7],["2026-10-16",8.94,6.65],["2026-10-19",8.72,6.75],["2026-10-20",9.19,6.86],["2026-10-21",9.34,6.63],["2026-10-22",9.97,7.3],["2026-10-23",9.18,7.11],["2026-10-26",9.71,7.08],["2026-10-27",9.87,6.78],["2026-10-28",10.19,6.63],["2026-10-29",10.75,6.41],["2026-10-30",10.28,6.71],["2026-11-02",10.41,7.12],["2026-11-03",10.32,6.66],["2026-11-04",9.71,6.78],["2026-11-05",9.45,6.62],["2026-11-06",9.42,6.37],["2026-11-09",9.61,6.62],["2026-11-10",9.63,6.56],["2026-11-11",9.8,6.58],["2026-11-12",9.78,6.44],["2026-11-13",9.36,6.69],["2026-11-16",9.03,6.58],["2026-11-17",8.85,6.16],["2026-11-18",8.72,6.18],["2026-11-19",8.06,5.75],["2026-11-20",7.37,5.57],["2026-11-23",7.83,6.12],["2026-11-24",7.92,6.54],["2026-11-25",8.12,6.54],["2026-11-27",8.53,6.73],["2026-11-30",8.54,6.5],["2026-12-01",8.72,6.48],["2026-12-02",8.71,7.07],["2026-12-03",8.67,6.94],["2026-12-04",8.5,7.09],["2026-12-07",8.3,7.09],["2026-12-08",8.32,6.86],["2026-12-09",8.44,6.53],["2026-12-10",8.04,6.47],["2026-12-11",8.02,6.48],["2026-12-14",7.92,6.46],["2026-12-15",7.84,6.43],["2026-12-16",7.94,6.39],["2026-12-17",7.94,6.39],["2026-12-18",7.94,6.39]],"metrics":{"candidate":[7.94,4.2,180,82],"momentum":[6.39,4.8,178,88],"highCost":[7.11,4.48,179,84]}};
+const $=id=>document.getElementById(id);
+const amber='#ffbe4a',blue='#8abaff',green='#39d6a8',red='#ff7778',muted='#adbbce',white='#f3f6fa',grid='#2e3b4c';
+const pct=(v,sign=true)=>(v<0?'−':sign&&v>0?'+':'')+Math.abs(v).toFixed(2)+'%';
+const line=(x,y,u,v,color,dash='',width=1)=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+color+'" stroke-width="'+width+'" stroke-dasharray="'+(dash||'none')+'"/>';
+const dot=(x,y,col,r=4)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+col+'" stroke="#111924" stroke-width="2"/>';
+const label=(x,y,str,col=muted,anchor='middle',size=14)=>'<text x="'+x+'" y="'+y+'" fill="'+col+'" font-size="'+size+'" text-anchor="'+anchor+'">'+str+'</text>';
+function size(id){
+ const svg=$(id),w=Math.max(265,Math.round(svg.getBoundingClientRect().width)),h=w<440?244:266;
+ svg.setAttribute('viewBox','0 0 '+w+' '+h);
+ svg.style.height=h+'px';return [svg,w,h];
+}
+let pathChoice='low',tab=0;
+function pathView(){
+ const [svg,w,h]=size('path'), low=pathChoice==='low',p=low?[102,89,111,103]:[102,111,89,103], limit=low?90:109, color=low?red:green;
+ const x=i=>19+(w-106)*i/3,y=v=>34+(111-v)*(h-98)/22;
+ const cross=x((limit-p[0])/(p[1]-p[0]));
+ let s='';
+ for(const [n,title,c] of [[109,'停利',green],[100,'成本',muted],[90,'停損',red]]){
+   s+=line(0,y(n),w-71,y(n),c,'5 5',1.25);
+   const right=w-2;
+   s+=label(right,y(n)+5,title+' '+n,c,'end',w<380?13:14)
+ }
+ s+=line(x(0),y(p[0]),cross,y(limit),amber,'',3)+line(cross,y(limit),x(1),y(p[1]),muted,'5 5',2);
+ for(let i=1;i<3;i++)s+=line(x(i),y(p[i]),x(i+1),y(p[i+1]),muted,'5 5',2);
+ for(let i=0;i<4;i++){
+   const pos=i===0?'start':'middle';
+   s+=dot(x(i),y(p[i]),white,4)+label(x(i),y(p[i])+(p[i]===89?23:-13),p[i],white,'middle',15);
+   s+=label(i===0?3:x(i),h-10,i===0?'開盤':i===3?'收盤':(p[i]===89?'最低':'最高'),muted,pos,14);
+ }
+ s+=dot(cross,y(limit),color,7);
+ svg.innerHTML=s;svg.setAttribute('aria-label','開盤 102，先到 '+p[1]+'，再到 '+p[2]+'，收盤 103。以 '+limit+' 出場。');
+ $('pnl').className='number '+(low?'down':'up');$('pnl').textContent=pct(limit-100);
+ $('exit').textContent=(low?'停損':'停利')+' $'+limit;
+ $('cause').textContent=low?'下跌途中先碰到 90 美元，後來反彈至 111 美元時，部位已經賣出。':'上漲途中先碰到 109 美元，後來跌至 89 美元時，部位已經賣出。';
+ document.querySelectorAll('[data-path]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.path===pathChoice)));
+}
+const rows=data.curve,last=rows.length-1;
+$('range').max=last;$('range').value=last;
+function metrics(){
+ const {candidate:a,momentum:b}=data.metrics;
+ const values=[['累計報酬',t=>pct(t[0])],['最大回撤',t=>pct(t[1],false)],['結案筆數',t=>t[2]],['獲利筆數',t=>t[3]],['勝率',t=>pct(t[3]/t[2]*100,false)]];
+ $('metrics').innerHTML=values.map(([k,f])=>'<tr><td>'+k+'</td><td>'+f(a)+'</td><td>'+f(b)+'</td></tr>').join('');
+}
+function chart(){
+ const [svg,w,h]=size('curve'),i=+$('range').value,d=rows[i],x=j=>43+(w-55)*j/last,y=v=>14+(12-v)*(h-31)/14;
+ let s='';
+ for(const val of [-2,0,3,6,9,12])s+=label(33,y(val)+5,val+'%',muted,'end',13)+line(40,y(val),w-9,y(val),val===0?'#566579':grid, val===0?'':'3 4');
+ for(const [k,color] of [[2,blue],[1,amber]]){
+  s+='<polyline points="'+rows.map((row,j)=>x(j).toFixed(2)+','+y(row[k]).toFixed(2)).join(' ')+'" stroke="'+color+'" fill="none" stroke-width="2.1" stroke-dasharray="'+(k===1?'none':'5 3')+'" stroke-linejoin="round"/>';
+ }
+ s+=line(x(i),7,x(i),h-11,white,'3 4')+dot(x(i),y(d[2]),blue,5)+dot(x(i),y(d[1]),amber,5);
+ svg.innerHTML=s;$('date').textContent=d[0].replaceAll('-','/');$('r1').textContent=pct(d[1]);$('r2').textContent=pct(d[2]);
+ $('range').setAttribute('aria-valuetext',d[0]+'，Ridge '+pct(d[1])+'，動能 '+pct(d[2]));
+}
+let tries=0,book;
+function drawBook(){
+ $('tries').textContent='第 2 天已送出 '+tries+' 次';
+ $('submit').textContent=tries?'重送同一天':'送出第 2 天';
+ $('stats').textContent='成交 '+book.events.length+' 筆';
+ $('held').textContent='持有 '+book.held+' 個交易日';
+ $('events').innerHTML=book.events.map(e=>'<div class="event"><span class="stamp">第 '+e.day+' 天</span><div><strong>'+e.title+'</strong><br><code>'+e.state+'</code></div><b class="'+(e.state==='ACTIVE'?'':'down')+'">$'+e.price+'</b></div>').join('');
+}
+function reset(){
+ tries=0;book={lastDay:1,state:'ACTIVE',held:1,events:[{day:1,state:'ACTIVE',price:100,title:'買入'}]};
+ $('response').textContent='第 2 天最低 89、最高 111 美元。按下「送出第 2 天」，用固定規則處理這筆資料。';drawBook();
+}
+function send(){
+ tries++;
+ const bar={day:2,low:89,high:111};
+ if(bar.day<=book.lastDay||book.state!=='ACTIVE'){
+  $('response').textContent='已處理過第 2 天，回傳原結果。持有天數不增加，也沒有新增成交。';
+ }else{
+  if(bar.day!==book.lastDay+1)throw Error('Session gap');
+  if(bar.low<=90){
+   book={lastDay:bar.day,state:'HIT_SL',held:book.held+1,events:book.events.concat({day:bar.day,state:'HIT_SL',price:90,title:'停損賣出'})};
+   $('response').textContent='資料已寫入，但排程沒有收到回覆。請按「重送同一天」，檢查是否會重複記帳。';
+  }
+ }
+ drawBook();
+}
+function show(i){
+ tab=i;
+ for(let j=0;j<3;j++)$('case'+j).hidden=j!==i;
+ document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.tab===i)));
+ refresh();
+}
+function refresh(){if(tab===0)pathView();else if(tab===1)chart()}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>show(+b.dataset.tab));
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{show(+b.dataset.go);document.querySelector('[data-tab="'+tab+'"]').focus();window.scrollTo(0,0)});
+document.querySelectorAll('[data-path]').forEach(b=>b.onclick=()=>{pathChoice=b.dataset.path;pathView()});
+$('range').oninput=chart;
+$('submit').onclick=send;$('reset').onclick=reset;
+window.addEventListener('resize',refresh);
+metrics();reset();show(0);
+</script>
+</body>
+</html>

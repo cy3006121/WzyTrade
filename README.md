@@ -148,3 +148,21 @@ node --test research/review.test.mjs research/screen.test.mjs
 | 公開展示 | 靜態頁面讀取正式系統的公開統計快取，使用 TradingView 圖表並保留模擬範例。追蹤、試算與交易日誌儲存在訪客自己的瀏覽器，不連線至私人資料庫或券商。 |
 
 本專案供軟體工程與量化研究展示。所有情境及歷史模擬均不構成投資建議。
+
+## 編輯作品集
+
+從儲存庫根目錄開啟專案。Codex 雲端可選取 `cy3006121/WzyTrade` 的 `main` 分支，使用 Node.js 24，安裝指令為 `npm ci`。首次開發可先執行以下指令。
+
+```sh
+npm ci
+npm run check
+npm run dev
+```
+
+瀏覽 [本機工作台](http://localhost:3000/)。這個版本透過公開彙總檔和 TradingView 顯示市場資料，啟動與測試皆不需要私人金鑰。離線開發時可以檢視已儲存的統計、歷史研究和模擬情境，外部圖表需要網路。
+
+- [前端元件](components/)包含導覽、個股查詢、圖表和投組介面。
+- [資料與邏輯](lib/)包含名單、模擬資料、帳本和歷史結果。
+- [開發指引](AGENTS.md)列出各功能對應檔案、測試和 GitHub Pages 更新方式。
+
+修改後用 `npm run check` 確認測試和建置通過。若要發布到 GitHub Pages，接著執行 `npm run pages:update`，檢查並提交 `docs/index.html`。只修改原始碼不會自動覆寫已發布的單檔網頁。

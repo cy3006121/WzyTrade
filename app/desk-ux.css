@@ -1,0 +1,180 @@
+.ux-history,.ux-sizer {--positive:#37d3a1;--negative:#ff8580}
+.ux-earn .issuer-entry {color:inherit}
+.live-main .trade-meta {flex-wrap:wrap;row-gap:7px}
+.live-main .trade-meta .ux-earn {min-height:30px;font-size:.875rem;line-height:1.5}
+/* OPS-04 · per-version closing session changes */
+.ux-morning,.ux-sizer,.ux-journal,.ux-history,.ux-cap,.ux-balances,.ux-chart,.ux-pick,.ux-row-actions,.ux-verdict {
+  font-size:.9375rem; line-height:1.55; min-width:0; font-variant-numeric:tabular-nums;
+}
+.ux-morning {margin:0 0 16px; border:1px solid #354155; border-radius:10px; background:#111a26; overflow:hidden}
+.ux-morning-top,.ux-expand,.ux-cap-line,.ux-cap strong,.ux-metrics button,.ux-help,.ux-tags,.ux-history h3,.ux-readout,.ux-chart-key,.ux-verdict,.ux-activity>div,.ux-allocation,.ux-row-actions,.ux-fill {
+  display:flex; align-items:center; gap:9px;
+}
+.ux-morning-top {padding:6px 16px;gap:15px;flex-wrap:wrap}
+.ux-morning-top time {color:#a8bbd3; font:500 .875rem var(--mono)}
+.ux-expand {font-weight:600;min-height:38px; font-size:1rem}
+.ux-expand svg:first-child,.ux-activity div button,.ux-help button,.ux-detail,.ux-history h3 svg,.ux-cap strong svg,.ux-sizer summary svg:first-child {color:#fac069}
+.ux-expand[aria-expanded=false] svg:last-child,.ux-sizer[open] summary svg:last-child {transform:rotate(180deg)}
+.ux-switch {border:1px solid #314155; border-radius:7px; background:#0a111c; display:inline-flex; padding:3px; gap:3px; max-width:100%; font-size:.875rem}
+.ux-morning-top .ux-switch {margin-left:auto}
+.ux-switch button,.ux-tags button {color:#b6c6d8; border-radius:5px; padding:5px 13px;min-height:30px; line-height:1.45;overflow-wrap:anywhere}
+.ux-switch button[aria-pressed=true],.ux-tags button[aria-pressed=true] {color:#ffcf7d;background:#382c1d; box-shadow:inset 0 0 0 1px #74522d}
+.ux-metrics {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border-top:1px solid #2a3748}
+.ux-metrics button {min-height:55px;padding:10px clamp(12px,1.5vw,24px);color:#cbd6e4;line-height:1.4;border-left:1px solid #2a3748;text-align:left}
+.ux-metrics button:first-child {border:0}
+.ux-metrics svg {color:#f9b446;flex:none}
+.ux-metrics button:nth-child(2) svg{color:#86bcff}
+.ux-metrics button:nth-child(3) svg{color:#42ddab}
+.ux-metrics button:nth-child(4) svg{color:#ff8383}
+.ux-metrics b {font:600 1.375rem var(--mono);color:#f7faff; margin-left:auto}
+.ux-metrics button:hover:not(:disabled),.ux-activity>button:hover,.ux-sizer summary:hover,.ux-fill:hover:not(:disabled){background:#1b293a;color:white}
+.ux-metrics button[aria-pressed=true]{background:#202832;box-shadow:inset 0 -2px #f9b446}
+.ux-activity{border-top:1px solid #344356;padding:12px 18px;background:#0d1520}
+.ux-activity>div,.ux-help,.ux-cap-line{justify-content:space-between;flex-wrap:wrap}
+.ux-activity>button{display:grid; grid-template-columns:90px 155px 1fr auto 18px;gap:8px;align-items:center; text-align:left; width:100%; border-top:1px solid #263444; padding:10px 4px;min-height:44px}
+.ux-activity>div{padding-bottom:7px}
+.ux-activity p,.ux-activity span,.ux-history p,.ux-note,.ux-journal small {font-size:.875rem;color:#b2bfd2}
+.ux-morning>.ux-note {padding:6px 16px 12px}
+.ux-activity svg {color:#92a7bd}
+.ux-detail {font-size:.875rem;text-align:left;width:fit-content;min-height:32px;text-decoration:underline;text-underline-offset:4px}
+.v2-log .ux-detail {margin-left:12px}
+
+/* SIM-01, 05, 06 · keep base prices, scale notionals only */
+.ux-cap {padding:12px 20px; border-bottom:1px solid var(--border); background:#121d2b}
+.ux-cap .ux-edit {margin-top:14px;max-width:730px}
+.ux-edit,.ux-journal fieldset,.ux-fields,.ux-edit label {display:grid;min-width:0;gap:12px}
+.ux-edit {grid-template-columns:minmax(0,1fr);gap:9px;font-size:.875rem}
+.ux-edit label,.ux-journal label {font-size:.875rem;gap:4px;color:#beccdb}
+.ux-fields {grid-template-columns:repeat(2,minmax(0,1fr))}
+.ux-edit input:not([type=checkbox]),.ux-journal input,.ux-journal textarea {
+  width:100%;min-height:42px;min-width:0;border-radius:6px;color:#f4f7fe;font:500 1rem/1.4 var(--mono);
+  padding:9px 10px; border:1px solid #3d4f67; background:#0a111b;
+}
+.ux-edit input[aria-invalid=true]{border-color:#ef7374}
+.ux-edit p {color:#aebfd4;font-size:.875rem}
+.ux-edit .ux-alert,.ux-edit p[role=alert],.ux-help button,.ux-activity div button{color:#ffc36d}
+.ux-edit label.ux-check {display:flex; align-items:center;gap:8px;cursor:pointer;min-height:32px}
+.ux-check input {accent-color:#f6ac33; width:18px;height:18px}
+.ux-help {color:#acbbce;font-size:.875rem;gap:4px}
+.ux-balances {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px; padding:15px 20px; background:#0f1824;border-block:1px solid var(--border)}
+.ux-balances dt {color:#abbaCE;font-size:.875rem}
+.ux-balances dd {font:550 1.0625rem/1.7 var(--mono);overflow-wrap:anywhere}
+.v2-stats>div,.v2-order>div {min-width:0;overflow-wrap:anywhere}
+.v2-order>div.ux-allocation {display:flex;grid-column:1/-1; gap:9px 28px;flex-wrap:wrap;padding-top:9px;border-top:1px dashed #334155}
+.v2-order .ux-allocation b {color:#e5ebf3; margin-left:4px; font-family:var(--mono);white-space:normal}
+.ux-sizer {border:1px solid #394758; background:#101a27; border-radius:7px; margin:0 0 12px}
+.trade-card .ux-sizer {margin-top:auto}
+.trade-card .ux-sizer + .track-button {margin-top:0;min-height:42px;font-size:.9375rem}
+.ux-sizer summary {cursor:pointer; display:flex;align-items:center;gap:8px; min-height:44px; padding:9px 12px;color:#e5edf7;font-weight:550;border-radius:7px}
+.ux-sizer summary::-webkit-details-marker{display:none}
+.ux-sizer summary svg:last-child {margin-left:auto}
+.ux-sizer .ux-edit {padding:4px 12px 13px}
+.ux-sizer .ux-fields {gap:8px}
+.ux-result {border-block:1px solid #334256;padding:9px 0}
+.ux-result>div {display:flex;justify-content:space-between;gap:6px;align-items:baseline;padding:3px 0}
+.ux-result b {font:550 1rem var(--mono);overflow-wrap:anywhere}
+.ux-result>div:first-child b {color:#ffca6f;font-size:1.15rem}
+.ux-result p {margin-top:4px}
+.ux-fill {justify-content:center;min-height:42px;color:#b7dbff; border:1px solid #405678;border-radius:6px;background:#1b2a40}
+.ux-fill:disabled,.ux-metrics button:disabled {opacity:.55;cursor:not-allowed}
+
+/* SIG-03 · evidence shown independently of the signal */
+.trade-card .trade-meta {flex-wrap:wrap;font-size:.875rem;gap:6px}
+.trade-meta .ux-earn.warn,.ux-verdict.warn {color:#ffc16b;background:#362a1b}
+.trade-meta .ux-earn.danger {color:#ff9196;background:#40232a}
+.ux-earn.warn,.ux-earn.danger {border-radius:4px;padding:4px 6px}
+.ux-verdict {background:#1c2a3b;color:#b7c7db;padding:5px 9px;margin-bottom:10px;border-radius:5px;font-size:.875rem;align-self:flex-start}
+.ux-verdict.ok {color:#5be3b8;background:#12342c}
+.ux-verdict svg {flex:none}
+.live-trade>.ux-row-actions {display:flex; flex-wrap:wrap;gap:6px}
+.live-trade>.ux-row-actions .secondary-button {display:inline-flex; min-height:38px; font-size:.875rem}
+.ux-pages {display:flex; width:100%}
+.ux-pages button {flex:1}
+.ux-pick {margin:14px 0;padding:12px 14px;background:#0c141f;border-radius:7px; line-height:1.75;color:#cfdae9;font-size:.9375rem}
+.ux-pick>div:first-child {color:#f8c66f;font-weight:550}
+.ux-history h3 {font-size:1rem;font-weight:600}
+.ux-trail {padding:14px 0 4px 10px}
+.ux-trail li {position:relative;padding:0 0 20px 20px;display:grid;grid-template-columns:105px 1fr auto;gap:3px 9px;align-items:baseline}
+.ux-trail li:not(:last-child):before {content:'';position:absolute;top:10px;bottom:-10px;left:0;background:#414e60;width:1px}
+.ux-trail li:after {content:'';position:absolute;top:6px;left:-5px;width:11px;height:11px;border-radius:50%;border:2px solid #151e2b;background:#ffb83d}
+.ux-trail li.ok:after {background:#10b981}
+.ux-trail li.danger:after {background:#ef4444}
+.ux-trail time {font:500 .875rem var(--mono);color:#abbdd1}
+.ux-trail b {font-weight:550}
+.ux-trail span {font:550 .9375rem var(--mono);color:#deebf8}
+.ux-trail li.ok span {color:var(--positive)}
+.ux-trail li.danger span {color:var(--negative)}
+.ux-journal fieldset {grid-template-columns:minmax(0,1fr);border:0;margin:0;padding:0}
+.ux-journal textarea {font-family:var(--sans)}
+.ux-journal .track-button {font-size:1rem;min-height:44px}
+.ux-journal p,.ux-deviation {font-size:.875rem}
+.ux-journal p:empty {display:none}
+.ux-deviation {color:#acbdd3}
+.ux-deviation strong {color:#f9bd63}
+.ux-tags {flex-wrap:wrap;gap:7px}
+.ux-tags button {display:flex;align-items:center;gap:5px;border:1px solid #37475e;font-size:.875rem;padding:7px 10px;min-height:38px}
+
+/* MKT-08 · SVG price rail uses its measured CSS width and an unscaled y-axis */
+.ux-chart svg {height:338px!important;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.ux-chart .axis-text {font-size:12px}
+.ux-readout {color:#bfcede;font:500 .875rem/1.6 var(--mono);gap:2px 14px;flex-wrap:wrap;margin-bottom:5px}
+.ux-readout b {color:#fdc46d}
+.ux-chart-key {gap:6px 15px;flex-wrap:wrap;margin:12px 0;font:500 .875rem/1.5 var(--mono)}
+.ux-chart-key span:first-child {color:#ffbe50}
+.ux-chart-key span:nth-child(2){color:#ff8888}
+.ux-chart-key span:nth-child(3),.ux-chart-key span:nth-child(4){color:#42deb1}
+.ux-chart-key span:nth-child(5){color:#68c7ff}
+.ux-chart-key span:nth-child(6){color:#c5a9ff}
+@media (max-width:1080px) {
+  .live-trade>.ux-row-actions {display:grid}
+  .live-trade>.ux-row-actions button {justify-content:center}
+}
+@media (max-width:830px) {
+  .live-trade>.ux-row-actions {display:flex}
+  .ux-metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ux-metrics button:nth-child(odd){border-left:0}
+  .ux-metrics button:nth-child(n+3){border-top:1px solid #2a3748}
+  .ux-balances {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:650px) {
+  .ux-morning-top {gap:0 10px;padding:5px 12px}
+  .ux-morning-top time {margin-left:auto;font-size:.8125rem}
+  .ux-morning-top .ux-switch {width:100%;margin:1px 0 6px}
+  .ux-morning-top .ux-switch button {flex:1}
+  .ux-switch button {padding:7px;min-height:36px}
+  .ux-metrics button {font-size:.875rem;gap:6px;padding:8px;min-height:51px}
+  .ux-metrics button b{font-size:1.125rem}
+  .ux-cap,.ux-balances {padding:12px}
+  .ux-cap-line .ux-switch {display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ux-cap-line strong{font-size:.9375rem}
+  .ux-activity {padding:10px 12px}
+  .ux-activity>button {grid-template-columns:60px 1fr auto 15px;gap:4px 6px}
+  .ux-activity>button span:nth-child(2){grid-column:2;grid-row:2;font-size:.8125rem}
+  .ux-activity>button span:nth-child(3){grid-row:1;grid-column:2}
+  .ux-activity>button strong{grid-row:1/span 2}
+  .ux-activity>button b{grid-row:1/span 2; grid-column:3; font-size:.875rem}
+  .ux-activity>button svg{grid-row:1/span 2;grid-column:4}
+  .ux-row-actions,.live-trade>.ux-row-actions {grid-column:1/-1}
+  .ux-row-actions button {flex-grow:1}
+  .ux-trail li {grid-template-columns:1fr auto}
+  .ux-trail time {grid-column:1/-1}
+  .ux-trail span {font-size:.875rem}
+  .ux-pages button {padding-inline:4px}
+  .ux-readout {display:grid;grid-template-columns:1fr 1fr}
+  .ux-readout b {grid-column:1/-1}
+  .ux-sizer .ux-fields {grid-template-columns:1fr}
+  .ux-balances dd {font-size:.9375rem}
+}
+@media (max-width:390px) {
+  .ux-metrics button svg {display:none}
+  .ux-fields {grid-template-columns:1fr}
+  .ux-chart .axis-text {font-size:11px}
+  .ux-expand {font-size:.9375rem}
+  .ux-tags button {font-size:.875rem}
+}
+
+.live-main+.page-footer .footer-inner {flex-wrap:wrap;gap:8px 16px}
+.live-main+.page-footer .footer-inner>a {min-height:40px; font-size:.875rem}
+@media (max-width:600px){
+  .live-main+.page-footer .footer-inner>a {flex:1 1 44%;justify-content:center;padding:3px}
+}

@@ -1,0 +1,41 @@
+.period-choices .period-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--sans);
+  color: var(--sa-accent);
+  border-color: #674b29;
+  background: #282115;
+  min-height: 36px;
+}
+.period-choices .period-open[aria-expanded=true] svg { transform: rotate(180deg); }
+.period-choices button { min-height: 36px; }
+.period-pool { margin: 0 0 15px; border: 1px solid var(--sa-rule); background: #101721; border-radius: 9px; }
+.period-pool > p { padding: 10px 14px 0; font-size: .9rem; color: var(--sa-dim); }
+.period-pool > div {
+  padding: 6px;
+  max-height: min(42vh,340px);
+  overflow-y: auto;
+  display: grid;
+  gap: 4px;
+  grid-template-columns: repeat(auto-fill, minmax(min(210px,100%), 1fr));
+}
+.period-pool button {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 12px;
+  border-radius: 6px;
+  min-height: 44px;
+  text-align: left;
+  background: #151f2b;
+  padding: 6px 10px;
+}
+.period-pool button:is(:hover, [aria-current=true]) { color: var(--sa-accent); background: #263141; }
+.period-pool strong { font: 650 .95rem var(--mono); }
+.period-pool span { color: var(--sa-dim); font-size: .875rem; }
+@media(max-width: 660px) {
+  .sa-shortcuts.period-choices { flex-wrap: wrap; }
+  .sa-shortcuts.period-choices button { flex: 1 0 auto; padding: 6px 10px; justify-content: center; }
+  .period-pool button { min-height: 46px; }
+}
