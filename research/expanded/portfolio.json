@@ -1,0 +1,2864 @@
+{
+  "audit": {
+    "from": "2020-01-02",
+    "to": "2026-12-18",
+    "sessions": 1751,
+    "universe": 617,
+    "barsIncludingSPY": 1038842,
+    "invalid": 0,
+    "noHistory": []
+  },
+  "policy": {
+    "capital": 100000,
+    "fee": 0.001,
+    "risk": 0.005,
+    "riskCap": 0.03,
+    "stopCap": 0.1,
+    "weightCap": 0.15,
+    "slots": 8,
+    "sectorSlots": 2,
+    "correlation": 0.8
+  },
+  "minimumCoverage": 0.8,
+  "models": [
+    "ridge",
+    "heldout",
+    "momentum"
+  ],
+  "feesBps": [
+    10,
+    20
+  ],
+  "valid": true,
+  "promote": false,
+  "folds": [
+    {
+      "year": 2023,
+      "start": "2023-01-03",
+      "end": "2023-12-29",
+      "lastSignal": "2023-12-05",
+      "sessions": 250,
+      "lowestCovered": 589,
+      "skippedDays": 0,
+      "signalDays": 233,
+      "predictions": 131134,
+      "byFee": {
+        "10": {
+          "ridge": {
+            "valid": true,
+            "change": 3.24,
+            "maxDD": 6.46,
+            "utility": -3.22,
+            "closed": 155,
+            "win": 48.39,
+            "wins": 75,
+            "avg": 0.18,
+            "pf": 1.15,
+            "signals": 168,
+            "cancelled": 13,
+            "pnl": 3240.04,
+            "sectors": {
+              "Communication Services": {
+                "signals": 19,
+                "cancelled": 2,
+                "closed": 17,
+                "wins": 7,
+                "pnl": -148.16,
+                "win": 41.18,
+                "avg": -1.04
+              },
+              "Consumer Discretionary": {
+                "signals": 27,
+                "cancelled": 3,
+                "closed": 24,
+                "wins": 13,
+                "pnl": 2845.27,
+                "win": 54.17,
+                "avg": 0.78
+              },
+              "Consumer Staples": {
+                "signals": 12,
+                "cancelled": 1,
+                "closed": 11,
+                "wins": 5,
+                "pnl": -1029.15,
+                "win": 45.45,
+                "avg": -0.68
+              },
+              "Energy": {
+                "signals": 5,
+                "cancelled": 1,
+                "closed": 4,
+                "wins": 3,
+                "pnl": 571.95,
+                "win": 75,
+                "avg": 1.33
+              },
+              "Financials": {
+                "signals": 20,
+                "cancelled": 1,
+                "closed": 19,
+                "wins": 8,
+                "pnl": -1025.1,
+                "win": 42.11,
+                "avg": -2.09
+              },
+              "Health Care": {
+                "signals": 19,
+                "cancelled": 1,
+                "closed": 18,
+                "wins": 7,
+                "pnl": -781.76,
+                "win": 38.89,
+                "avg": -0.02
+              },
+              "Industrials": {
+                "signals": 20,
+                "cancelled": 1,
+                "closed": 19,
+                "wins": 11,
+                "pnl": 1245.57,
+                "win": 57.89,
+                "avg": 1.71
+              },
+              "Information Technology": {
+                "signals": 34,
+                "cancelled": 2,
+                "closed": 32,
+                "wins": 16,
+                "pnl": 2260.76,
+                "win": 50,
+                "avg": 1.35
+              },
+              "Materials": {
+                "signals": 5,
+                "cancelled": 0,
+                "closed": 5,
+                "wins": 2,
+                "pnl": -463.3,
+                "win": 40,
+                "avg": -0.62
+              },
+              "Real Estate": {
+                "signals": 3,
+                "cancelled": 1,
+                "closed": 2,
+                "wins": 1,
+                "pnl": 75.83,
+                "win": 50,
+                "avg": 0.69
+              },
+              "Utilities": {
+                "signals": 4,
+                "cancelled": 0,
+                "closed": 4,
+                "wins": 2,
+                "pnl": -311.88,
+                "win": 50,
+                "avg": -1.15
+              }
+            }
+          },
+          "heldout": {
+            "valid": true,
+            "change": -1.02,
+            "maxDD": 7.71,
+            "utility": -8.73,
+            "closed": 161,
+            "win": 44.72,
+            "wins": 72,
+            "avg": -0.13,
+            "pf": 0.96,
+            "signals": 171,
+            "cancelled": 10,
+            "pnl": -1018.47,
+            "sectors": {
+              "Communication Services": {
+                "signals": 20,
+                "cancelled": 1,
+                "closed": 19,
+                "wins": 8,
+                "pnl": -1533.79,
+                "win": 42.11,
+                "avg": -0.53
+              },
+              "Consumer Discretionary": {
+                "signals": 33,
+                "cancelled": 2,
+                "closed": 31,
+                "wins": 11,
+                "pnl": -731.3,
+                "win": 35.48,
+                "avg": -1.13
+              },
+              "Consumer Staples": {
+                "signals": 13,
+                "cancelled": 2,
+                "closed": 11,
+                "wins": 5,
+                "pnl": -429.28,
+                "win": 45.45,
+                "avg": 0.22
+              },
+              "Energy": {
+                "signals": 2,
+                "cancelled": 0,
+                "closed": 2,
+                "wins": 1,
+                "pnl": 1.01,
+                "win": 50,
+                "avg": -2.49
+              },
+              "Financials": {
+                "signals": 17,
+                "cancelled": 1,
+                "closed": 16,
+                "wins": 5,
+                "pnl": -1249.11,
+                "win": 31.25,
+                "avg": -2.34
+              },
+              "Health Care": {
+                "signals": 25,
+                "cancelled": 0,
+                "closed": 25,
+                "wins": 8,
+                "pnl": -2495.66,
+                "win": 32,
+                "avg": -1.53
+              },
+              "Industrials": {
+                "signals": 20,
+                "cancelled": 3,
+                "closed": 17,
+                "wins": 11,
+                "pnl": 1238.77,
+                "win": 64.71,
+                "avg": 1.5
+              },
+              "Information Technology": {
+                "signals": 35,
+                "cancelled": 1,
+                "closed": 34,
+                "wins": 19,
+                "pnl": 3633.32,
+                "win": 55.88,
+                "avg": 1.97
+              },
+              "Materials": {
+                "signals": 1,
+                "cancelled": 0,
+                "closed": 1,
+                "wins": 0,
+                "pnl": -749.73,
+                "win": 0,
+                "avg": -6.27
+              },
+              "Real Estate": {
+                "signals": 2,
+                "cancelled": 0,
+                "closed": 2,
+                "wins": 1,
+                "pnl": 76.11,
+                "win": 50,
+                "avg": 0.7
+              },
+              "Utilities": {
+                "signals": 3,
+                "cancelled": 0,
+                "closed": 3,
+                "wins": 3,
+                "pnl": 1221.18,
+                "win": 100,
+                "avg": 4.84
+              }
+            }
+          },
+          "momentum": {
+            "valid": true,
+            "change": 5.25,
+            "maxDD": 5.28,
+            "utility": -0.03,
+            "closed": 142,
+            "win": 51.41,
+            "wins": 73,
+            "avg": 0.57,
+            "pf": 1.27,
+            "signals": 154,
+            "cancelled": 12,
+            "pnl": 5245.6,
+            "sectors": {
+              "Communication Services": {
+                "signals": 19,
+                "cancelled": 2,
+                "closed": 17,
+                "wins": 9,
+                "pnl": -209.14,
+                "win": 52.94,
+                "avg": 0.13
+              },
+              "Consumer Discretionary": {
+                "signals": 31,
+                "cancelled": 2,
+                "closed": 29,
+                "wins": 15,
+                "pnl": 764.64,
+                "win": 51.72,
+                "avg": -0.19
+              },
+              "Consumer Staples": {
+                "signals": 6,
+                "cancelled": 0,
+                "closed": 6,
+                "wins": 5,
+                "pnl": 1273.81,
+                "win": 83.33,
+                "avg": 3.78
+              },
+              "Energy": {
+                "signals": 11,
+                "cancelled": 1,
+                "closed": 10,
+                "wins": 2,
+                "pnl": -1579.98,
+                "win": 20,
+                "avg": -3.79
+              },
+              "Financials": {
+                "signals": 16,
+                "cancelled": 0,
+                "closed": 16,
+                "wins": 8,
+                "pnl": 1141.11,
+                "win": 50,
+                "avg": 2.11
+              },
+              "Health Care": {
+                "signals": 14,
+                "cancelled": 1,
+                "closed": 13,
+                "wins": 8,
+                "pnl": 1252.97,
+                "win": 61.54,
+                "avg": 2.5
+              },
+              "Industrials": {
+                "signals": 20,
+                "cancelled": 2,
+                "closed": 18,
+                "wins": 9,
+                "pnl": 1366.73,
+                "win": 50,
+                "avg": 1.22
+              },
+              "Information Technology": {
+                "signals": 29,
+                "cancelled": 4,
+                "closed": 25,
+                "wins": 13,
+                "pnl": 1231.07,
+                "win": 52,
+                "avg": 0.41
+              },
+              "Materials": {
+                "signals": 4,
+                "cancelled": 0,
+                "closed": 4,
+                "wins": 2,
+                "pnl": -567.14,
+                "win": 50,
+                "avg": -1.4
+              },
+              "Real Estate": {
+                "signals": 2,
+                "cancelled": 0,
+                "closed": 2,
+                "wins": 2,
+                "pnl": 894.83,
+                "win": 100,
+                "avg": 6.97
+              },
+              "Utilities": {
+                "signals": 2,
+                "cancelled": 0,
+                "closed": 2,
+                "wins": 0,
+                "pnl": -323.3,
+                "win": 0,
+                "avg": -3.97
+              }
+            }
+          }
+        },
+        "20": {
+          "ridge": {
+            "valid": true,
+            "change": 1.07,
+            "maxDD": 6.83,
+            "utility": -5.76,
+            "closed": 155,
+            "win": 47.74,
+            "wins": 74,
+            "avg": -0.02,
+            "pf": 1.05,
+            "signals": 168,
+            "cancelled": 13,
+            "pnl": 1072.49,
+            "sectors": {
+              "Communication Services": {
+                "signals": 19,
+                "cancelled": 2,
+                "closed": 17,
+                "wins": 7,
+                "pnl": -362.92,
+                "win": 41.18,
+                "avg": -1.24
+              },
+              "Consumer Discretionary": {
+                "signals": 27,
+                "cancelled": 3,
+                "closed": 24,
+                "wins": 13,
+                "pnl": 2457.67,
+                "win": 54.17,
+                "avg": 0.58
+              },
+              "Consumer Staples": {
+                "signals": 12,
+                "cancelled": 1,
+                "closed": 11,
+                "wins": 5,
+                "pnl": -1189.52,
+                "win": 45.45,
+                "avg": -0.88
+              },
+              "Energy": {
+                "signals": 5,
+                "cancelled": 1,
+                "closed": 4,
+                "wins": 3,
+                "pnl": 444.42,
+                "win": 75,
+                "avg": 1.13
+              },
+              "Financials": {
+                "signals": 20,
+                "cancelled": 1,
+                "closed": 19,
+                "wins": 8,
+                "pnl": -1215.33,
+                "win": 42.11,
+                "avg": -2.29
+              },
+              "Health Care": {
+                "signals": 19,
+                "cancelled": 1,
+                "closed": 18,
+                "wins": 7,
+                "pnl": -1068.97,
+                "win": 38.89,
+                "avg": -0.22
+              },
+              "Industrials": {
+                "signals": 20,
+                "cancelled": 1,
+                "closed": 19,
+                "wins": 10,
+                "pnl": 980.19,
+                "win": 52.63,
+                "avg": 1.5
+              },
+              "Information Technology": {
+                "signals": 34,
+                "cancelled": 2,
+                "closed": 32,
+                "wins": 16,
+                "pnl": 1848.61,
+                "win": 50,
+                "avg": 1.15
+              },
+              "Materials": {
+                "signals": 5,
+                "cancelled": 0,
+                "closed": 5,
+                "wins": 2,
+                "pnl": -527.56,
+                "win": 40,
+                "avg": -0.81
+              },
+              "Real Estate": {
+                "signals": 3,
+                "cancelled": 1,
+                "closed": 2,
+                "wins": 1,
+                "pnl": 44.03,
+                "win": 50,
+                "avg": 0.49
+              },
+              "Utilities": {
+                "signals": 4,
+                "cancelled": 0,
+                "closed": 4,
+                "wins": 2,
+                "pnl": -338.13,
+                "win": 50,
+                "avg": -1.34
+              }
+            }
+          },
+          "heldout": {
+            "valid": true,
+            "change": -3.07,
+            "maxDD": 8.98,
+            "utility": -12.05,
+            "closed": 161,
+            "win": 44.72,
+            "wins": 72,
+            "avg": -0.33,
+            "pf": 0.88,
+            "signals": 171,
+            "cancelled": 10,
+            "pnl": -3072.57,
+            "sectors": {
+              "Communication Services": {
+                "signals": 20,
+                "cancelled": 1,
+                "closed": 19,
+                "wins": 8,
+                "pnl": -1704.06,
+                "win": 42.11,
+                "avg": -0.73
+              },
+              "Consumer Discretionary": {
+                "signals": 33,
+                "cancelled": 2,
+                "closed": 31,
+                "wins": 11,
+                "pnl": -1022.75,
+                "win": 35.48,
+                "avg": -1.33
+              },
+              "Consumer Staples": {
+                "signals": 13,
+                "cancelled": 2,
+                "closed": 11,
+                "wins": 5,
+                "pnl": -691.55,
+                "win": 45.45,
+                "avg": 0.02
+              },
+              "Energy": {
+                "signals": 2,
+                "cancelled": 0,
+                "closed": 2,
+                "wins": 1,
+                "pnl": -36.44,
+                "win": 50,
+                "avg": -2.68
+              },
+              "Financials": {
+                "signals": 17,
+                "cancelled": 1,
+                "closed": 16,
+                "wins": 5,
+                "pnl": -1329.54,
+                "win": 31.25,
+                "avg": -2.53
+              },
+              "Health Care": {
+                "signals": 25,
+                "cancelled": 0,
+                "closed": 25,
+                "wins": 8,
+                "pnl": -2851.9,
+                "win": 32,
+                "avg": -1.73
+              },
+              "Industrials": {
+                "signals": 20,
+                "cancelled": 3,
+                "closed": 17,
+                "wins": 11,
+                "pnl": 1035.77,
+                "win": 64.71,
+                "avg": 1.29
+              },
+              "Information Technology": {
+                "signals": 35,
+                "cancelled": 1,
+                "closed": 34,
+                "wins": 19,
+                "pnl": 3102.26,
+                "win": 55.88,
+                "avg": 1.77
+              },
+              "Materials": {
+                "signals": 1,
+                "cancelled": 0,
+                "closed": 1,
+                "wins": 0,
+                "pnl": -732.23,
+                "win": 0,
+                "avg": -6.45
+              },
+              "Real Estate": {
+                "signals": 2,
+                "cancelled": 0,
+                "closed": 2,
+                "wins": 1,
+                "pnl": 45.62,
+                "win": 50,
+                "avg": 0.5
+              },
+              "Utilities": {
+                "signals": 3,
+                "cancelled": 0,
+                "closed": 3,
+                "wins": 3,
+                "pnl": 1112.26,
+                "win": 100,
+                "avg": 4.63
+              }
+            }
+          },
+          "momentum": {
+            "valid": true,
+            "change": 3.85,
+            "maxDD": 5.43,
+            "utility": -1.58,
+            "closed": 142,
+            "win": 50.7,
+            "wins": 72,
+            "avg": 0.36,
+            "pf": 1.2,
+            "signals": 154,
+            "cancelled": 12,
+            "pnl": 3846.76,
+            "sectors": {
+              "Communication Services": {
+                "signals": 19,
+                "cancelled": 2,
+                "closed": 17,
+                "wins": 8,
+                "pnl": -207.9,
+                "win": 47.06,
+                "avg": -0.07
+              },
+              "Consumer Discretionary": {
+                "signals": 31,
+                "cancelled": 2,
+                "closed": 29,
+                "wins": 15,
+                "pnl": 426.31,
+                "win": 51.72,
+                "avg": -0.39
+              },
+              "Consumer Staples": {
+                "signals": 6,
+                "cancelled": 0,
+                "closed": 6,
+                "wins": 5,
+                "pnl": 1186.02,
+                "win": 83.33,
+                "avg": 3.57
+              },
+              "Energy": {
+                "signals": 11,
+                "cancelled": 1,
+                "closed": 10,
+                "wins": 2,
+                "pnl": -1622.67,
+                "win": 20,
+                "avg": -3.98
+              },
+              "Financials": {
+                "signals": 16,
+                "cancelled": 0,
+                "closed": 16,
+                "wins": 8,
+                "pnl": 909.88,
+                "win": 50,
+                "avg": 1.91
+              },
+              "Health Care": {
+                "signals": 14,
+                "cancelled": 1,
+                "closed": 13,
+                "wins": 8,
+                "pnl": 1124.93,
+                "win": 61.54,
+                "avg": 2.29
+              },
+              "Industrials": {
+                "signals": 20,
+                "cancelled": 2,
+                "closed": 18,
+                "wins": 9,
+                "pnl": 1110.6,
+                "win": 50,
+                "avg": 1.01
+              },
+              "Information Technology": {
+                "signals": 29,
+                "cancelled": 4,
+                "closed": 25,
+                "wins": 13,
+                "pnl": 1005.02,
+                "win": 52,
+                "avg": 0.21
+              },
+              "Materials": {
+                "signals": 4,
+                "cancelled": 0,
+                "closed": 4,
+                "wins": 2,
+                "pnl": -572.76,
+                "win": 50,
+                "avg": -1.6
+              },
+              "Real Estate": {
+                "signals": 2,
+                "cancelled": 0,
+                "closed": 2,
+                "wins": 2,
+                "pnl": 822.58,
+                "win": 100,
+                "avg": 6.75
+              },
+              "Utilities": {
+                "signals": 2,
+                "cancelled": 0,
+                "closed": 2,
+                "wins": 0,
+                "pnl": -335.26,
+                "win": 0,
+                "avg": -4.17
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "year": 2024,
+      "start": "2024-01-02",
+      "end": "2024-12-31",
+      "lastSignal": "2024-12-05",
+      "sessions": 252,
+      "lowestCovered": 595,
+      "skippedDays": 0,
+      "signalDays": 235,
+      "predictions": 135552,
+      "byFee": {
+        "10": {
+          "ridge": {
+            "valid": true,
+            "change": -3.36,
+            "maxDD": 7.95,
+            "utility": -11.31,
+            "closed": 186,
+            "win": 44.09,
+            "wins": 82,
+            "avg": -0.34,
+            "pf": 0.91,
+            "signals": 198,
+            "cancelled": 12,
+            "pnl": -3361.56,
+            "sectors": {
+              "Communication Services": {
+                "signals": 19,
+                "cancelled": 2,
+                "closed": 17,
+                "wins": 9,
+                "pnl": 1428.98,
+                "win": 52.94,
+                "avg": 1.45
+              },
+              "Consumer Discretionary": {
+                "signals": 39,
+                "cancelled": 3,
+                "closed": 36,
+                "wins": 14,
+                "pnl": -1812.25,
+                "win": 38.89,
+                "avg": -0.83
+              },
+              "Consumer Staples": {
+                "signals": 10,
+                "cancelled": 0,
+                "closed": 10,
+                "wins": 3,
+                "pnl": -526.18,
+                "win": 30,
+                "avg": -1.05
+              },
+              "Energy": {
+                "signals": 7,
+                "cancelled": 1,
+                "closed": 6,
+                "wins": 4,
+                "pnl": 560.72,
+                "win": 66.67,
+                "avg": 3.08
+              },
+              "Financials": {
+                "signals": 23,
+                "cancelled": 0,
+                "closed": 23,
+                "wins": 11,
+                "pnl": 2263.43,
+                "win": 47.83,
+                "avg": 2.34
+              },
+              "Health Care": {
+                "signals": 19,
+                "cancelled": 1,
+                "closed": 18,
+                "wins": 9,
+                "pnl": -458.94,
+                "win": 50,
+                "avg": 0.61
+              },
+              "Industrials": {
+                "signals": 31,
+                "cancelled": 0,
+                "closed": 31,
+                "wins": 14,
+                "pnl": -176.46,
+                "win": 45.16,
+                "avg": -1.16
+              },
+              "Information Technology": {
+                "signals": 41,
+                "cancelled": 5,
+                "closed": 36,
+                "wins": 15,
+                "pnl": -2828.68,
+                "win": 41.67,
+                "avg": -1.64
+              },
+              "Materials": {
+                "signals": 3,
+                "cancelled": 0,
+                "closed": 3,
+                "wins": 2,
+                "pnl": 7.62,
+                "win": 66.67,
+                "avg": -1.55
+              },
+              "Real Estate": {
+                "signals": 3,
+                "cancelled": 0,
+                "closed": 3,
+                "wins": 1,
+                "pnl": -610.74,
+                "win": 33.33,
+                "avg": -2.64
+              },
+              "Utilities": {
+                "signals": 3,
+                "cancelled": 0,
+                "closed": 3,
+                "wins": 0,
+                "pnl": -1209.07,
+                "win": 0,
+                "avg": -7.92
+              }
+            }
+          },
+          "heldout": {
+            "valid": true,
+            "change": 0.98,
+            "maxDD": 5.77,
+            "utility": -4.79,
+            "closed": 185,
+            "win": 43.24,
+            "wins": 80,
+            "avg": 0.41,
+            "pf": 1.03,
+            "signals": 199,
+            "cancelled": 14,
+            "pnl": 978.11,
+            "sectors": {
+              "Communication Services": {
+                "signals": 23,
+                "cancelled": 1,
+                "closed": 22,
+                "wins": 12,
+                "pnl": 2622.9,
+                "win": 54.55,
+                "avg": 2.59
+              },
+              "Consumer Discretionary": {
+                "signals": 44,
+                "cancelled": 3,
+                "closed": 41,
+                "wins": 14,
+                "pnl": -1513.45,
+                "win": 34.15,
+                "avg": -0.79
+              },
+              "Consumer Staples": {
+                "signals": 6,
+                "cancelled": 0,
+                "closed": 6,
+                "wins": 2,
+                "pnl": -53.05,
+                "win": 33.33,
+                "avg": -0.79
+              },
+              "Energy": {
+                "signals": 6,
+                "cancelled": 1,
+                "closed": 5,
+                "wins": 2,
+                "pnl": 161.05,
+                "win": 40,
+                "avg": -0.5
+              },
+              "Financials": {
+                "signals": 19,
+                "cancelled": 0,
+                "closed": 19,
+                "wins": 11,
+                "pnl": 3453.97,
+                "win": 57.89,
+                "avg": 4.15
+              },
+              "Health Care": {
+                "signals": 24,
+                "cancelled": 4,
+                "closed": 20,
+                "wins": 6,
+                "pnl": -4005.82,
+                "win": 30,
+                "avg": -2
+              },
+              "Industrials": {
+                "signals": 28,
+                "cancelled": 0,
+                "closed": 28,
+                "wins": 12,
+                "pnl": 519.41,
+                "win": 42.86,
+                "avg": 0.13
+              },
+              "Information Technology": {
+                "signals": 39,
+                "cancelled": 4,
+                "closed": 35,
+                "wins": 18,
+                "pnl": 1164.44,
+                "win": 51.43,
+                "avg": 0.95
+              },
+              "Materials": {
+                "signals": 2,
+                "cancelled": 0,
+                "closed": 2,
+                "wins": 1,
+                "pnl": 106.7,
+                "win": 50,
+                "avg": 0.16
+              },
+              "Real Estate": {
+                "signals": 1,
+                "cancelled": 0,
+                "closed": 1,
+                "wins": 0,
+                "pnl": -407.16,
+                "win": 0,
+                "avg": -4.73
+              },
+              "Utilities": {
+                "signals": 7,
+                "cancelled": 1,
+                "closed": 6,
+                "wins": 2,
+                "pnl": -1070.85,
+                "win": 33.33,
+                "avg": -2.34
+              }
+            }
+          },
+          "momentum": {
+            "valid": true,
+            "change": 10.75,
+            "maxDD": 7.91,
+            "utility": 2.84,
+            "closed": 191,
+            "win": 51.83,
+            "wins": 99,
+            "avg": 1.11,
+            "pf": 1.34,
+            "signals": 208,
+            "cancelled": 17,
+            "pnl": 10747.66,
+            "sectors": {
+              "Communication Services": {
+                "signals": 16,
+                "cancelled": 1,
+                "closed": 15,
+                "wins": 9,
+                "pnl": 2127.71,
+                "win": 60,
+                "avg": 2.13
+              },
+              "Consumer Discretionary": {
+                "signals": 42,
+                "cancelled": 2,
+                "closed": 40,
+                "wins": 20,
+                "pnl": 272.08,
+                "win": 50,
+                "avg": 0.62
+              },
+              "Consumer Staples": {
+                "signals": 4,
+                "cancelled": 0,
+                "closed": 4,
+                "wins": 2,
+                "pnl": 158.38,
+                "win": 50,
+                "avg": 4.09
+              },
+              "Energy": {
+                "signals": 12,
+                "cancelled": 0,
+                "closed": 12,
+                "wins": 5,
+                "pnl": 50.75,
+                "win": 41.67,
+                "avg": 0.28
+              },
+              "Financials": {
+                "signals": 28,
+                "cancelled": 4,
+                "closed": 24,
+                "wins": 13,
+                "pnl": 1951.41,
+                "win": 54.17,
+                "avg": 0.98
+              },
+              "Health Care": {
+                "signals": 16,
+                "cancelled": 0,
+                "closed": 16,
+                "wins": 4,
+                "pnl": -2028.43,
+                "win": 25,
+                "avg": -1.32
+              },
+              "Industrials": {
+                "signals": 28,
+                "cancelled": 4,
+                "closed": 24,
+                "wins": 15,
+                "pnl": 4547.61,
+                "win": 62.5,
+                "avg": 3.53
+              },
+              "Information Technology": {
+                "signals": 42,
+                "cancelled": 2,
+                "closed": 40,
+                "wins": 23,
+                "pnl": 3620.78,
+                "win": 57.5,
+                "avg": 1.56
+              },
+              "Materials": {
+                "signals": 7,
+                "cancelled": 2,
+                "closed": 5,
+                "wins": 3,
+                "pnl": -124.28,
+                "win": 60,
+                "avg": -0.95
+              },
+              "Real Estate": {
+                "signals": 1,
+                "cancelled": 0,
+                "closed": 1,
+                "wins": 0,
+                "pnl": -199.42,
+                "win": 0,
+                "avg": -4.26
+              },
+              "Utilities": {
+                "signals": 12,
+                "cancelled": 2,
+                "closed": 10,
+                "wins": 5,
+                "pnl": 371.06,
+                "win": 50,
+                "avg": -0.54
+              }
+            }
+          }
+        },
+        "20": {
+          "ridge": {
+            "valid": true,
+            "change": -3.79,
+            "maxDD": 8.43,
+            "utility": -12.22,
+            "closed": 184,
+            "win": 45.11,
+            "wins": 83,
+            "avg": -0.39,
+            "pf": 0.89,
+            "signals": 196,
+            "cancelled": 12,
+            "pnl": -3791.71,
+            "sectors": {
+              "Communication Services": {
+                "signals": 19,
+                "cancelled": 2,
+                "closed": 17,
+                "wins": 9,
+                "pnl": 601.54,
+                "win": 52.94,
+                "avg": 1.2
+              },
+              "Consumer Discretionary": {
+                "signals": 39,
+                "cancelled": 3,
+                "closed": 36,
+                "wins": 14,
+                "pnl": -2267.09,
+                "win": 38.89,
+                "avg": -1.18
+              },
+              "Consumer Staples": {
+                "signals": 10,
+                "cancelled": 0,
+                "closed": 10,
+                "wins": 3,
+                "pnl": -592.08,
+                "win": 30,
+                "avg": -1.25
+              },
+              "Energy": {
+                "signals": 7,
+                "cancelled": 1,
+                "closed": 6,
+                "wins": 4,
+                "pnl": 482.08,
+                "win": 66.67,
+                "avg": 2.87
+              },
+              "Financials": {
+                "signals": 23,
+                "cancelled": 0,
+                "closed": 23,
+                "wins": 11,
+                "pnl": 2222.91,
+                "win": 47.83,
+                "avg": 2.15
+              },
+              "Health Care": {
+                "signals": 19,
+                "cancelled": 1,
+                "closed": 18,
+                "wins": 9,
+                "pnl": -251.29,
+                "win": 50,
+                "avg": 0.41
+              },
+              "Industrials": {
+                "signals": 30,
+                "cancelled": 0,
+                "closed": 30,
+                "wins": 15,
+                "pnl": 33.98,
+                "win": 50,
+                "avg": -0.86
+              },
+              "Information Technology": {
+                "signals": 41,
+                "cancelled": 5,
+                "closed": 36,
+                "wins": 16,
+                "pnl": -1983.95,
+                "win": 44.44,
+                "avg": -1.29
+              },
+              "Materials": {
+                "signals": 2,
+                "cancelled": 0,
+                "closed": 2,
+                "wins": 1,
+                "pnl": -166.93,
+                "win": 50,
+                "avg": -3.33
+              },
+              "Real Estate": {
+                "signals": 3,
+                "cancelled": 0,
+                "closed": 3,
+                "wins": 1,
+                "pnl": -658.84,
+                "win": 33.33,
+                "avg": -2.84
+              },
+              "Utilities": {
+                "signals": 3,
+                "cancelled": 0,
+                "closed": 3,
+                "wins": 0,
+                "pnl": -1212.04,
+                "win": 0,
+                "avg": -8.11
+              }
+            }
+          },
+          "heldout": {
+            "valid": true,
+            "change": -1.11,
+            "maxDD": 5.85,
+            "utility": -6.96,
+            "closed": 185,
+            "win": 43.24,
+            "wins": 80,
+            "avg": 0.21,
+            "pf": 0.97,
+            "signals": 199,
+            "cancelled": 14,
+            "pnl": -1113.1,
+            "sectors": {
+              "Communication Services": {
+                "signals": 23,
+                "cancelled": 1,
+                "closed": 22,
+                "wins": 12,
+                "pnl": 2282.48,
+                "win": 54.55,
+                "avg": 2.39
+              },
+              "Consumer Discretionary": {
+                "signals": 44,
+                "cancelled": 3,
+                "closed": 41,
+                "wins": 14,
+                "pnl": -1921.35,
+                "win": 34.15,
+                "avg": -0.98
+              },
+              "Consumer Staples": {
+                "signals": 6,
+                "cancelled": 0,
+                "closed": 6,
+                "wins": 2,
+                "pnl": -105.94,
+                "win": 33.33,
+                "avg": -0.99
+              },
+              "Energy": {
+                "signals": 6,
+                "cancelled": 1,
+                "closed": 5,
+                "wins": 2,
+                "pnl": 98.39,
+                "win": 40,
+                "avg": -0.7
+              },
+              "Financials": {
+                "signals": 19,
+                "cancelled": 0,
+                "closed": 19,
+                "wins": 11,
+                "pnl": 3006.71,
+                "win": 57.89,
+                "avg": 3.94
+              },
+              "Health Care": {
+                "signals": 24,
+                "cancelled": 4,
+                "closed": 20,
+                "wins": 6,
+                "pnl": -4118.67,
+                "win": 30,
+                "avg": -2.2
+              },
+              "Industrials": {
+                "signals": 28,
+                "cancelled": 0,
+                "closed": 28,
+                "wins": 12,
+                "pnl": 224.07,
+                "win": 42.86,
+                "avg": -0.07
+              },
+              "Information Technology": {
+                "signals": 39,
+                "cancelled": 4,
+                "closed": 35,
+                "wins": 18,
+                "pnl": 831.5,
+                "win": 51.43,
+                "avg": 0.75
+              },
+              "Materials": {
+                "signals": 2,
+                "cancelled": 0,
+                "closed": 2,
+                "wins": 1,
+                "pnl": 58.59,
+                "win": 50,
+                "avg": -0.04
+              },
+              "Real Estate": {
+                "signals": 1,
+                "cancelled": 0,
+                "closed": 1,
+                "wins": 0,
+                "pnl": -394.75,
+                "win": 0,
+                "avg": -4.92
+              },
+              "Utilities": {
+                "signals": 7,
+                "cancelled": 1,
+                "closed": 6,
+                "wins": 2,
+                "pnl": -1074.14,
+                "win": 33.33,
+                "avg": -2.54
+              }
+            }
+          },
+          "momentum": {
+            "valid": true,
+            "change": 4.37,
+            "maxDD": 9.96,
+            "utility": -5.59,
+            "closed": 197,
+            "win": 48.22,
+            "wins": 95,
+            "avg": 0.39,
+            "pf": 1.13,
+            "signals": 217,
+            "cancelled": 20,
+            "pnl": 4367.75,
+            "sectors": {
+              "Communication Services": {
+                "signals": 17,
+                "cancelled": 1,
+                "closed": 16,
+                "wins": 9,
+                "pnl": 2171.07,
+                "win": 56.25,
+                "avg": 1.51
+              },
+              "Consumer Discretionary": {
+                "signals": 44,
+                "cancelled": 4,
+                "closed": 40,
+                "wins": 17,
+                "pnl": -1638.89,
+                "win": 42.5,
+                "avg": -0.22
+              },
+              "Consumer Staples": {
+                "signals": 6,
+                "cancelled": 0,
+                "closed": 6,
+                "wins": 2,
+                "pnl": -185.41,
+                "win": 33.33,
+                "avg": -0.33
+              },
+              "Energy": {
+                "signals": 15,
+                "cancelled": 1,
+                "closed": 14,
+                "wins": 5,
+                "pnl": -379.93,
+                "win": 35.71,
+                "avg": -0.91
+              },
+              "Financials": {
+                "signals": 28,
+                "cancelled": 4,
+                "closed": 24,
+                "wins": 12,
+                "pnl": 1006.59,
+                "win": 50,
+                "avg": 0.41
+              },
+              "Health Care": {
+                "signals": 16,
+                "cancelled": 0,
+                "closed": 16,
+                "wins": 4,
+                "pnl": -2013,
+                "win": 25,
+                "avg": -1.51
+              },
+              "Industrials": {
+                "signals": 28,
+                "cancelled": 4,
+                "closed": 24,
+                "wins": 16,
+                "pnl": 4227.5,
+                "win": 66.67,
+                "avg": 3.38
+              },
+              "Information Technology": {
+                "signals": 44,
+                "cancelled": 3,
+                "closed": 41,
+                "wins": 22,
+                "pnl": 1409.8,
+                "win": 53.66,
+                "avg": 0.7
+              },
+              "Materials": {
+                "signals": 6,
+                "cancelled": 1,
+                "closed": 5,
+                "wins": 3,
+                "pnl": -138.67,
+                "win": 60,
+                "avg": -0.95
+              },
+              "Real Estate": {
+                "signals": 1,
+                "cancelled": 0,
+                "closed": 1,
+                "wins": 0,
+                "pnl": -188.71,
+                "win": 0,
+                "avg": -4.45
+              },
+              "Utilities": {
+                "signals": 12,
+                "cancelled": 2,
+                "closed": 10,
+                "wins": 5,
+                "pnl": 97.4,
+                "win": 50,
+                "avg": -1.11
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "year": 2025,
+      "start": "2025-01-02",
+      "end": "2025-12-31",
+      "lastSignal": "2025-12-05",
+      "sessions": 250,
+      "lowestCovered": 606,
+      "skippedDays": 0,
+      "signalDays": 233,
+      "predictions": 137906,
+      "byFee": {
+        "10": {
+          "ridge": {
+            "valid": true,
+            "change": 7.41,
+            "maxDD": 7.43,
+            "utility": -0.02,
+            "closed": 154,
+            "win": 47.4,
+            "wins": 73,
+            "avg": 0.38,
+            "pf": 1.36,
+            "signals": 166,
+            "cancelled": 12,
+            "pnl": 7414.32,
+            "sectors": {
+              "Communication Services": {
+                "signals": 17,
+                "cancelled": 1,
+                "closed": 16,
+                "wins": 8,
+                "pnl": 633.23,
+                "win": 50,
+                "avg": 0.03
+              },
+              "Consumer Discretionary": {
+                "signals": 26,
+                "cancelled": 3,
+                "closed": 23,
+                "wins": 11,
+                "pnl": 832.03,
+                "win": 47.83,
+                "avg": -0.47
+              },
+              "Consumer Staples": {
+                "signals": 5,
+                "cancelled": 0,
+                "closed": 5,
+                "wins": 4,
+                "pnl": 510.36,
+                "win": 80,
+                "avg": 1.26
+              },
+              "Energy": {
+                "signals": 8,
+                "cancelled": 1,
+                "closed": 7,
+                "wins": 3,
+                "pnl": 685.03,
+                "win": 42.86,
+                "avg": 2.02
+              },
+              "Financials": {
+                "signals": 16,
+                "cancelled": 0,
+                "closed": 16,
+                "wins": 6,
+                "pnl": -894.9,
+                "win": 37.5,
+                "avg": -2.67
+              },
+              "Health Care": {
+                "signals": 24,
+                "cancelled": 2,
+                "closed": 22,
+                "wins": 10,
+                "pnl": -42.93,
+                "win": 45.45,
+                "avg": -0.57
+              },
+              "Industrials": {
+                "signals": 31,
+                "cancelled": 3,
+                "closed": 28,
+                "wins": 14,
+                "pnl": 2187.33,
+                "win": 50,
+                "avg": 1.12
+              },
+              "Information Technology": {
+                "signals": 32,
+                "cancelled": 2,
+                "closed": 30,
+                "wins": 14,
+                "pnl": 2905.04,
+                "win": 46.67,
+                "avg": 2.23
+              },
+              "Materials": {
+                "signals": 3,
+                "cancelled": 0,
+                "closed": 3,
+                "wins": 2,
+                "pnl": 900.09,
+                "win": 66.67,
+                "avg": 4.97
+              },
+              "Real Estate": {
+                "signals": 0,
+                "cancelled": 0,
+                "closed": 0,
+                "wins": 0,
+                "pnl": 0,
+                "win": null,
+                "avg": null
+              },
+              "Utilities": {
+                "signals": 4,
+                "cancelled": 0,
+                "closed": 4,
+                "wins": 1,
+                "pnl": -300.96,
+                "win": 25,
+                "avg": -2.39
+              }
+            }
+          },
+          "heldout": {
+            "valid": true,
+            "change": -2.03,
+            "maxDD": 7.92,
+            "utility": -9.95,
+            "closed": 156,
+            "win": 42.31,
+            "wins": 66,
+            "avg": 0,
+            "pf": 0.92,
+            "signals": 169,
+            "cancelled": 13,
+            "pnl": -2026.08,
+            "sectors": {
+              "Communication Services": {
+                "signals": 17,
+                "cancelled": 2,
+                "closed": 15,
+                "wins": 5,
+                "pnl": -2356.53,
+                "win": 33.33,
+                "avg": -2.88
+              },
+              "Consumer Discretionary": {
+                "signals": 36,
+                "cancelled": 4,
+                "closed": 32,
+                "wins": 10,
+                "pnl": -3835.44,
+                "win": 31.25,
+                "avg": -2.23
+              },
+              "Consumer Staples": {
+                "signals": 9,
+                "cancelled": 0,
+                "closed": 9,
+                "wins": 7,
+                "pnl": -28.62,
+                "win": 77.78,
+                "avg": 1.84
+              },
+              "Energy": {
+                "signals": 3,
+                "cancelled": 0,
+                "closed": 3,
+                "wins": 2,
+                "pnl": 1276.53,
+                "win": 66.67,
+                "avg": 8.03
+              },
+              "Financials": {
+                "signals": 9,
+                "cancelled": 2,
+                "closed": 7,
+                "wins": 2,
+                "pnl": -567.83,
+                "win": 28.57,
+                "avg": -0.82
+              },
+              "Health Care": {
+                "signals": 27,
+                "cancelled": 0,
+                "closed": 27,
+                "wins": 15,
+                "pnl": 421.03,
+                "win": 55.56,
+                "avg": 0.6
+              },
+              "Industrials": {
+                "signals": 26,
+                "cancelled": 2,
+                "closed": 24,
+                "wins": 11,
+                "pnl": 1547.45,
+                "win": 45.83,
+                "avg": 2.01
+              },
+              "Information Technology": {
+                "signals": 34,
+                "cancelled": 2,
+                "closed": 32,
+                "wins": 12,
+                "pnl": 2078.62,
+                "win": 37.5,
+                "avg": 0.91
+              },
+              "Materials": {
+                "signals": 2,
+                "cancelled": 1,
+                "closed": 1,
+                "wins": 1,
+                "pnl": 148.68,
+                "win": 100,
+                "avg": 1.8
+              },
+              "Real Estate": {
+                "signals": 1,
+                "cancelled": 0,
+                "closed": 1,
+                "wins": 0,
+                "pnl": -2.62,
+                "win": 0,
+                "avg": -0.06
+              },
+              "Utilities": {
+                "signals": 5,
+                "cancelled": 0,
+                "closed": 5,
+                "wins": 1,
+                "pnl": -707.33,
+                "win": 20,
+                "avg": -3.02
+              }
+            }
+          },
+          "momentum": {
+            "valid": true,
+            "change": 2.14,
+            "maxDD": 6.64,
+            "utility": -4.5,
+            "closed": 166,
+            "win": 43.37,
+            "wins": 72,
+            "avg": -0.06,
+            "pf": 1.08,
+            "signals": 184,
+            "cancelled": 18,
+            "pnl": 2136.38,
+            "sectors": {
+              "Communication Services": {
+                "signals": 17,
+                "cancelled": 2,
+                "closed": 15,
+                "wins": 7,
+                "pnl": 1828.41,
+                "win": 46.67,
+                "avg": 1.03
+              },
+              "Consumer Discretionary": {
+                "signals": 27,
+                "cancelled": 3,
+                "closed": 24,
+                "wins": 10,
+                "pnl": -790.74,
+                "win": 41.67,
+                "avg": -0.03
+              },
+              "Consumer Staples": {
+                "signals": 10,
+                "cancelled": 1,
+                "closed": 9,
+                "wins": 2,
+                "pnl": -1728.57,
+                "win": 22.22,
+                "avg": -3.18
+              },
+              "Energy": {
+                "signals": 11,
+                "cancelled": 3,
+                "closed": 8,
+                "wins": 1,
+                "pnl": -1729.37,
+                "win": 12.5,
+                "avg": -4.48
+              },
+              "Financials": {
+                "signals": 22,
+                "cancelled": 5,
+                "closed": 17,
+                "wins": 12,
+                "pnl": 2349.28,
+                "win": 70.59,
+                "avg": 3.14
+              },
+              "Health Care": {
+                "signals": 25,
+                "cancelled": 1,
+                "closed": 24,
+                "wins": 8,
+                "pnl": -2239.73,
+                "win": 33.33,
+                "avg": -2.08
+              },
+              "Industrials": {
+                "signals": 20,
+                "cancelled": 0,
+                "closed": 20,
+                "wins": 11,
+                "pnl": 2530.99,
+                "win": 55,
+                "avg": 2.6
+              },
+              "Information Technology": {
+                "signals": 38,
+                "cancelled": 2,
+                "closed": 36,
+                "wins": 17,
+                "pnl": 3897.38,
+                "win": 47.22,
+                "avg": 0.84
+              },
+              "Materials": {
+                "signals": 5,
+                "cancelled": 1,
+                "closed": 4,
+                "wins": 1,
+                "pnl": -465.96,
+                "win": 25,
+                "avg": -3.31
+              },
+              "Real Estate": {
+                "signals": 1,
+                "cancelled": 0,
+                "closed": 1,
+                "wins": 0,
+                "pnl": -237.62,
+                "win": 0,
+                "avg": -5.97
+              },
+              "Utilities": {
+                "signals": 8,
+                "cancelled": 0,
+                "closed": 8,
+                "wins": 3,
+                "pnl": -1277.69,
+                "win": 37.5,
+                "avg": -3.27
+              }
+            }
+          }
+        },
+        "20": {
+          "ridge": {
+            "valid": true,
+            "change": 3.18,
+            "maxDD": 7.66,
+            "utility": -4.48,
+            "closed": 158,
+            "win": 46.2,
+            "wins": 73,
+            "avg": 0.09,
+            "pf": 1.15,
+            "signals": 167,
+            "cancelled": 9,
+            "pnl": 3184.66,
+            "sectors": {
+              "Communication Services": {
+                "signals": 15,
+                "cancelled": 0,
+                "closed": 15,
+                "wins": 8,
+                "pnl": 172.66,
+                "win": 53.33,
+                "avg": -0.54
+              },
+              "Consumer Discretionary": {
+                "signals": 28,
+                "cancelled": 3,
+                "closed": 25,
+                "wins": 10,
+                "pnl": -649.2,
+                "win": 40,
+                "avg": -1.5
+              },
+              "Consumer Staples": {
+                "signals": 5,
+                "cancelled": 0,
+                "closed": 5,
+                "wins": 5,
+                "pnl": 927.68,
+                "win": 100,
+                "avg": 2.3
+              },
+              "Energy": {
+                "signals": 7,
+                "cancelled": 1,
+                "closed": 6,
+                "wins": 2,
+                "pnl": 343.71,
+                "win": 33.33,
+                "avg": 0.33
+              },
+              "Financials": {
+                "signals": 15,
+                "cancelled": 0,
+                "closed": 15,
+                "wins": 6,
+                "pnl": -1379.79,
+                "win": 40,
+                "avg": -2.54
+              },
+              "Health Care": {
+                "signals": 24,
+                "cancelled": 1,
+                "closed": 23,
+                "wins": 11,
+                "pnl": 49.45,
+                "win": 47.83,
+                "avg": 0.12
+              },
+              "Industrials": {
+                "signals": 31,
+                "cancelled": 2,
+                "closed": 29,
+                "wins": 14,
+                "pnl": 2634.3,
+                "win": 48.28,
+                "avg": 1.57
+              },
+              "Information Technology": {
+                "signals": 32,
+                "cancelled": 2,
+                "closed": 30,
+                "wins": 13,
+                "pnl": 1047.82,
+                "win": 43.33,
+                "avg": 1.22
+              },
+              "Materials": {
+                "signals": 4,
+                "cancelled": 0,
+                "closed": 4,
+                "wins": 2,
+                "pnl": 805.43,
+                "win": 50,
+                "avg": 3.55
+              },
+              "Real Estate": {
+                "signals": 2,
+                "cancelled": 0,
+                "closed": 2,
+                "wins": 1,
+                "pnl": -439.96,
+                "win": 50,
+                "avg": -1.97
+              },
+              "Utilities": {
+                "signals": 4,
+                "cancelled": 0,
+                "closed": 4,
+                "wins": 1,
+                "pnl": -327.43,
+                "win": 25,
+                "avg": -2.58
+              }
+            }
+          },
+          "heldout": {
+            "valid": true,
+            "change": -2.5,
+            "maxDD": 7.74,
+            "utility": -10.24,
+            "closed": 162,
+            "win": 41.36,
+            "wins": 67,
+            "avg": -0.34,
+            "pf": 0.9,
+            "signals": 175,
+            "cancelled": 13,
+            "pnl": -2495.17,
+            "sectors": {
+              "Communication Services": {
+                "signals": 18,
+                "cancelled": 2,
+                "closed": 16,
+                "wins": 7,
+                "pnl": -947.22,
+                "win": 43.75,
+                "avg": -1.46
+              },
+              "Consumer Discretionary": {
+                "signals": 38,
+                "cancelled": 3,
+                "closed": 35,
+                "wins": 10,
+                "pnl": -4083.93,
+                "win": 28.57,
+                "avg": -2.36
+              },
+              "Consumer Staples": {
+                "signals": 9,
+                "cancelled": 0,
+                "closed": 9,
+                "wins": 6,
+                "pnl": 31.02,
+                "win": 66.67,
+                "avg": 1.29
+              },
+              "Energy": {
+                "signals": 6,
+                "cancelled": 0,
+                "closed": 6,
+                "wins": 3,
+                "pnl": 1029.58,
+                "win": 50,
+                "avg": 2.73
+              },
+              "Financials": {
+                "signals": 9,
+                "cancelled": 1,
+                "closed": 8,
+                "wins": 4,
+                "pnl": 24.92,
+                "win": 50,
+                "avg": 1.9
+              },
+              "Health Care": {
+                "signals": 24,
+                "cancelled": 1,
+                "closed": 23,
+                "wins": 10,
+                "pnl": -1080.13,
+                "win": 43.48,
+                "avg": -0.96
+              },
+              "Industrials": {
+                "signals": 23,
+                "cancelled": 2,
+                "closed": 21,
+                "wins": 10,
+                "pnl": 1604.5,
+                "win": 47.62,
+                "avg": 1.68
+              },
+              "Information Technology": {
+                "signals": 36,
+                "cancelled": 3,
+                "closed": 33,
+                "wins": 13,
+                "pnl": 2056.38,
+                "win": 39.39,
+                "avg": 0.68
+              },
+              "Materials": {
+                "signals": 5,
+                "cancelled": 1,
+                "closed": 4,
+                "wins": 3,
+                "pnl": 89.74,
+                "win": 75,
+                "avg": 0.38
+              },
+              "Real Estate": {
+                "signals": 0,
+                "cancelled": 0,
+                "closed": 0,
+                "wins": 0,
+                "pnl": 0,
+                "win": null,
+                "avg": null
+              },
+              "Utilities": {
+                "signals": 7,
+                "cancelled": 0,
+                "closed": 7,
+                "wins": 1,
+                "pnl": -1220.03,
+                "win": 14.29,
+                "avg": -4.32
+              }
+            }
+          },
+          "momentum": {
+            "valid": true,
+            "change": -2.57,
+            "maxDD": 6.78,
+            "utility": -9.35,
+            "closed": 166,
+            "win": 42.17,
+            "wins": 70,
+            "avg": -0.58,
+            "pf": 0.91,
+            "signals": 184,
+            "cancelled": 18,
+            "pnl": -2565.67,
+            "sectors": {
+              "Communication Services": {
+                "signals": 17,
+                "cancelled": 2,
+                "closed": 15,
+                "wins": 7,
+                "pnl": 1381.07,
+                "win": 46.67,
+                "avg": 0.76
+              },
+              "Consumer Discretionary": {
+                "signals": 27,
+                "cancelled": 3,
+                "closed": 24,
+                "wins": 10,
+                "pnl": -1054.88,
+                "win": 41.67,
+                "avg": -0.29
+              },
+              "Consumer Staples": {
+                "signals": 10,
+                "cancelled": 1,
+                "closed": 9,
+                "wins": 1,
+                "pnl": -2063.6,
+                "win": 11.11,
+                "avg": -4.57
+              },
+              "Energy": {
+                "signals": 11,
+                "cancelled": 3,
+                "closed": 8,
+                "wins": 1,
+                "pnl": -1934.39,
+                "win": 12.5,
+                "avg": -5.55
+              },
+              "Financials": {
+                "signals": 22,
+                "cancelled": 4,
+                "closed": 18,
+                "wins": 13,
+                "pnl": 1984.72,
+                "win": 72.22,
+                "avg": 2.83
+              },
+              "Health Care": {
+                "signals": 25,
+                "cancelled": 2,
+                "closed": 23,
+                "wins": 9,
+                "pnl": -1402.24,
+                "win": 39.13,
+                "avg": -1.3
+              },
+              "Industrials": {
+                "signals": 20,
+                "cancelled": 0,
+                "closed": 20,
+                "wins": 9,
+                "pnl": 1456.5,
+                "win": 45,
+                "avg": 0.91
+              },
+              "Information Technology": {
+                "signals": 37,
+                "cancelled": 2,
+                "closed": 35,
+                "wins": 15,
+                "pnl": 966.36,
+                "win": 42.86,
+                "avg": -0.33
+              },
+              "Materials": {
+                "signals": 6,
+                "cancelled": 1,
+                "closed": 5,
+                "wins": 2,
+                "pnl": -417.81,
+                "win": 40,
+                "avg": -1.93
+              },
+              "Real Estate": {
+                "signals": 1,
+                "cancelled": 0,
+                "closed": 1,
+                "wins": 0,
+                "pnl": -232.43,
+                "win": 0,
+                "avg": -6.16
+              },
+              "Utilities": {
+                "signals": 8,
+                "cancelled": 0,
+                "closed": 8,
+                "wins": 3,
+                "pnl": -1248.96,
+                "win": 37.5,
+                "avg": -3.47
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "year": 2026,
+      "start": "2026-01-02",
+      "end": "2026-12-18",
+      "lastSignal": "2026-11-24",
+      "sessions": 243,
+      "lowestCovered": 610,
+      "skippedDays": 0,
+      "signalDays": 226,
+      "predictions": 134956,
+      "byFee": {
+        "10": {
+          "ridge": {
+            "valid": true,
+            "change": -3.1,
+            "maxDD": 6.49,
+            "utility": -9.59,
+            "closed": 154,
+            "win": 41.56,
+            "wins": 64,
+            "avg": -0.65,
+            "pf": 0.87,
+            "signals": 170,
+            "cancelled": 16,
+            "pnl": -3098.63,
+            "sectors": {
+              "Communication Services": {
+                "signals": 18,
+                "cancelled": 5,
+                "closed": 13,
+                "wins": 1,
+                "pnl": -3128.65,
+                "win": 7.69,
+                "avg": -5.86
+              },
+              "Consumer Discretionary": {
+                "signals": 22,
+                "cancelled": 2,
+                "closed": 20,
+                "wins": 11,
+                "pnl": 480.52,
+                "win": 55,
+                "avg": 0.82
+              },
+              "Consumer Staples": {
+                "signals": 5,
+                "cancelled": 0,
+                "closed": 5,
+                "wins": 2,
+                "pnl": -361.9,
+                "win": 40,
+                "avg": -2.72
+              },
+              "Energy": {
+                "signals": 4,
+                "cancelled": 0,
+                "closed": 4,
+                "wins": 1,
+                "pnl": -299.56,
+                "win": 25,
+                "avg": -2.74
+              },
+              "Financials": {
+                "signals": 18,
+                "cancelled": 2,
+                "closed": 16,
+                "wins": 6,
+                "pnl": 238.63,
+                "win": 37.5,
+                "avg": -0.51
+              },
+              "Health Care": {
+                "signals": 19,
+                "cancelled": 1,
+                "closed": 18,
+                "wins": 4,
+                "pnl": -3459.28,
+                "win": 22.22,
+                "avg": -4.23
+              },
+              "Industrials": {
+                "signals": 20,
+                "cancelled": 0,
+                "closed": 20,
+                "wins": 10,
+                "pnl": 1783.37,
+                "win": 50,
+                "avg": 0.93
+              },
+              "Information Technology": {
+                "signals": 39,
+                "cancelled": 2,
+                "closed": 37,
+                "wins": 20,
+                "pnl": 1788.74,
+                "win": 54.05,
+                "avg": 1.72
+              },
+              "Materials": {
+                "signals": 16,
+                "cancelled": 4,
+                "closed": 12,
+                "wins": 4,
+                "pnl": -969.88,
+                "win": 33.33,
+                "avg": -1.93
+              },
+              "Real Estate": {
+                "signals": 4,
+                "cancelled": 0,
+                "closed": 4,
+                "wins": 3,
+                "pnl": 620.49,
+                "win": 75,
+                "avg": 3.22
+              },
+              "Utilities": {
+                "signals": 5,
+                "cancelled": 0,
+                "closed": 5,
+                "wins": 2,
+                "pnl": 208.9,
+                "win": 40,
+                "avg": -0.73
+              }
+            }
+          },
+          "heldout": {
+            "valid": true,
+            "change": -6.14,
+            "maxDD": 8.5,
+            "utility": -14.64,
+            "closed": 160,
+            "win": 41.88,
+            "wins": 67,
+            "avg": -0.7,
+            "pf": 0.76,
+            "signals": 173,
+            "cancelled": 13,
+            "pnl": -6136.62,
+            "sectors": {
+              "Communication Services": {
+                "signals": 21,
+                "cancelled": 5,
+                "closed": 16,
+                "wins": 4,
+                "pnl": -2716.34,
+                "win": 25,
+                "avg": -3.96
+              },
+              "Consumer Discretionary": {
+                "signals": 39,
+                "cancelled": 4,
+                "closed": 35,
+                "wins": 15,
+                "pnl": -1844.74,
+                "win": 42.86,
+                "avg": -0.07
+              },
+              "Consumer Staples": {
+                "signals": 3,
+                "cancelled": 0,
+                "closed": 3,
+                "wins": 1,
+                "pnl": -558.15,
+                "win": 33.33,
+                "avg": -3.83
+              },
+              "Energy": {
+                "signals": 5,
+                "cancelled": 0,
+                "closed": 5,
+                "wins": 2,
+                "pnl": -75.22,
+                "win": 40,
+                "avg": -0.95
+              },
+              "Financials": {
+                "signals": 10,
+                "cancelled": 0,
+                "closed": 10,
+                "wins": 6,
+                "pnl": 961.59,
+                "win": 60,
+                "avg": 1.91
+              },
+              "Health Care": {
+                "signals": 17,
+                "cancelled": 1,
+                "closed": 16,
+                "wins": 5,
+                "pnl": -2598.07,
+                "win": 31.25,
+                "avg": -2.99
+              },
+              "Industrials": {
+                "signals": 23,
+                "cancelled": 0,
+                "closed": 23,
+                "wins": 9,
+                "pnl": 517.84,
+                "win": 39.13,
+                "avg": -0.17
+              },
+              "Information Technology": {
+                "signals": 35,
+                "cancelled": 0,
+                "closed": 35,
+                "wins": 17,
+                "pnl": 660.56,
+                "win": 48.57,
+                "avg": 0.65
+              },
+              "Materials": {
+                "signals": 12,
+                "cancelled": 3,
+                "closed": 9,
+                "wins": 3,
+                "pnl": -1344.36,
+                "win": 33.33,
+                "avg": -3.33
+              },
+              "Real Estate": {
+                "signals": 5,
+                "cancelled": 0,
+                "closed": 5,
+                "wins": 4,
+                "pnl": 945.43,
+                "win": 80,
+                "avg": 3.76
+              },
+              "Utilities": {
+                "signals": 3,
+                "cancelled": 0,
+                "closed": 3,
+                "wins": 1,
+                "pnl": -85.16,
+                "win": 33.33,
+                "avg": -2.73
+              }
+            }
+          },
+          "momentum": {
+            "valid": true,
+            "change": -0.68,
+            "maxDD": 6.5,
+            "utility": -7.18,
+            "closed": 179,
+            "win": 44.13,
+            "wins": 79,
+            "avg": 0.23,
+            "pf": 0.98,
+            "signals": 191,
+            "cancelled": 12,
+            "pnl": -682.7,
+            "sectors": {
+              "Communication Services": {
+                "signals": 17,
+                "cancelled": 1,
+                "closed": 16,
+                "wins": 8,
+                "pnl": 459.77,
+                "win": 50,
+                "avg": 1.19
+              },
+              "Consumer Discretionary": {
+                "signals": 19,
+                "cancelled": 1,
+                "closed": 18,
+                "wins": 6,
+                "pnl": -3325.74,
+                "win": 33.33,
+                "avg": -2.67
+              },
+              "Consumer Staples": {
+                "signals": 6,
+                "cancelled": 0,
+                "closed": 6,
+                "wins": 2,
+                "pnl": -373.69,
+                "win": 33.33,
+                "avg": -2.68
+              },
+              "Energy": {
+                "signals": 18,
+                "cancelled": 1,
+                "closed": 17,
+                "wins": 9,
+                "pnl": -393.3,
+                "win": 52.94,
+                "avg": -0.24
+              },
+              "Financials": {
+                "signals": 16,
+                "cancelled": 2,
+                "closed": 14,
+                "wins": 4,
+                "pnl": -1533.19,
+                "win": 28.57,
+                "avg": -1.98
+              },
+              "Health Care": {
+                "signals": 27,
+                "cancelled": 1,
+                "closed": 26,
+                "wins": 16,
+                "pnl": 4708.01,
+                "win": 61.54,
+                "avg": 4.55
+              },
+              "Industrials": {
+                "signals": 25,
+                "cancelled": 0,
+                "closed": 25,
+                "wins": 10,
+                "pnl": -359.26,
+                "win": 40,
+                "avg": -0.51
+              },
+              "Information Technology": {
+                "signals": 45,
+                "cancelled": 5,
+                "closed": 40,
+                "wins": 18,
+                "pnl": 748.4,
+                "win": 45,
+                "avg": 0.85
+              },
+              "Materials": {
+                "signals": 13,
+                "cancelled": 1,
+                "closed": 12,
+                "wins": 4,
+                "pnl": -529.92,
+                "win": 33.33,
+                "avg": -1.19
+              },
+              "Real Estate": {
+                "signals": 3,
+                "cancelled": 0,
+                "closed": 3,
+                "wins": 2,
+                "pnl": 382.16,
+                "win": 66.67,
+                "avg": 2.09
+              },
+              "Utilities": {
+                "signals": 2,
+                "cancelled": 0,
+                "closed": 2,
+                "wins": 0,
+                "pnl": -465.95,
+                "win": 0,
+                "avg": -6.58
+              }
+            }
+          }
+        },
+        "20": {
+          "ridge": {
+            "valid": true,
+            "change": -4.58,
+            "maxDD": 7.36,
+            "utility": -11.94,
+            "closed": 154,
+            "win": 41.56,
+            "wins": 64,
+            "avg": -0.89,
+            "pf": 0.81,
+            "signals": 170,
+            "cancelled": 16,
+            "pnl": -4583.64,
+            "sectors": {
+              "Communication Services": {
+                "signals": 17,
+                "cancelled": 5,
+                "closed": 12,
+                "wins": 1,
+                "pnl": -2755.34,
+                "win": 8.33,
+                "avg": -5.92
+              },
+              "Consumer Discretionary": {
+                "signals": 23,
+                "cancelled": 2,
+                "closed": 21,
+                "wins": 12,
+                "pnl": 449.87,
+                "win": 57.14,
+                "avg": 0.8
+              },
+              "Consumer Staples": {
+                "signals": 5,
+                "cancelled": 0,
+                "closed": 5,
+                "wins": 2,
+                "pnl": -407.5,
+                "win": 40,
+                "avg": -2.91
+              },
+              "Energy": {
+                "signals": 4,
+                "cancelled": 0,
+                "closed": 4,
+                "wins": 1,
+                "pnl": -292.37,
+                "win": 25,
+                "avg": -2.94
+              },
+              "Financials": {
+                "signals": 18,
+                "cancelled": 2,
+                "closed": 16,
+                "wins": 6,
+                "pnl": 83.58,
+                "win": 37.5,
+                "avg": -0.8
+              },
+              "Health Care": {
+                "signals": 18,
+                "cancelled": 1,
+                "closed": 17,
+                "wins": 4,
+                "pnl": -3505.03,
+                "win": 23.53,
+                "avg": -4.32
+              },
+              "Industrials": {
+                "signals": 20,
+                "cancelled": 0,
+                "closed": 20,
+                "wins": 9,
+                "pnl": 1039.23,
+                "win": 45,
+                "avg": 0.34
+              },
+              "Information Technology": {
+                "signals": 39,
+                "cancelled": 2,
+                "closed": 37,
+                "wins": 20,
+                "pnl": 1387.88,
+                "win": 54.05,
+                "avg": 1.32
+              },
+              "Materials": {
+                "signals": 17,
+                "cancelled": 4,
+                "closed": 13,
+                "wins": 4,
+                "pnl": -1286.47,
+                "win": 30.77,
+                "avg": -2.61
+              },
+              "Real Estate": {
+                "signals": 4,
+                "cancelled": 0,
+                "closed": 4,
+                "wins": 3,
+                "pnl": 554.56,
+                "win": 75,
+                "avg": 3.01
+              },
+              "Utilities": {
+                "signals": 5,
+                "cancelled": 0,
+                "closed": 5,
+                "wins": 2,
+                "pnl": 147.94,
+                "win": 40,
+                "avg": -0.93
+              }
+            }
+          },
+          "heldout": {
+            "valid": true,
+            "change": -7.05,
+            "maxDD": 9.09,
+            "utility": -16.14,
+            "closed": 160,
+            "win": 41.88,
+            "wins": 67,
+            "avg": -0.89,
+            "pf": 0.73,
+            "signals": 173,
+            "cancelled": 13,
+            "pnl": -7050.66,
+            "sectors": {
+              "Communication Services": {
+                "signals": 21,
+                "cancelled": 5,
+                "closed": 16,
+                "wins": 4,
+                "pnl": -2774.29,
+                "win": 25,
+                "avg": -4.15
+              },
+              "Consumer Discretionary": {
+                "signals": 39,
+                "cancelled": 4,
+                "closed": 35,
+                "wins": 15,
+                "pnl": -2068.91,
+                "win": 42.86,
+                "avg": -0.27
+              },
+              "Consumer Staples": {
+                "signals": 3,
+                "cancelled": 0,
+                "closed": 3,
+                "wins": 1,
+                "pnl": -572.81,
+                "win": 33.33,
+                "avg": -4.03
+              },
+              "Energy": {
+                "signals": 5,
+                "cancelled": 0,
+                "closed": 5,
+                "wins": 2,
+                "pnl": -111.72,
+                "win": 40,
+                "avg": -1.15
+              },
+              "Financials": {
+                "signals": 10,
+                "cancelled": 0,
+                "closed": 10,
+                "wins": 6,
+                "pnl": 755.8,
+                "win": 60,
+                "avg": 1.7
+              },
+              "Health Care": {
+                "signals": 17,
+                "cancelled": 1,
+                "closed": 16,
+                "wins": 5,
+                "pnl": -2588.94,
+                "win": 31.25,
+                "avg": -3.18
+              },
+              "Industrials": {
+                "signals": 23,
+                "cancelled": 0,
+                "closed": 23,
+                "wins": 9,
+                "pnl": 412.29,
+                "win": 39.13,
+                "avg": -0.37
+              },
+              "Information Technology": {
+                "signals": 35,
+                "cancelled": 0,
+                "closed": 35,
+                "wins": 17,
+                "pnl": 534.48,
+                "win": 48.57,
+                "avg": 0.45
+              },
+              "Materials": {
+                "signals": 12,
+                "cancelled": 3,
+                "closed": 9,
+                "wins": 3,
+                "pnl": -1376.07,
+                "win": 33.33,
+                "avg": -3.53
+              },
+              "Real Estate": {
+                "signals": 5,
+                "cancelled": 0,
+                "closed": 5,
+                "wins": 4,
+                "pnl": 864.6,
+                "win": 80,
+                "avg": 3.55
+              },
+              "Utilities": {
+                "signals": 3,
+                "cancelled": 0,
+                "closed": 3,
+                "wins": 1,
+                "pnl": -125.09,
+                "win": 33.33,
+                "avg": -2.92
+              }
+            }
+          },
+          "momentum": {
+            "valid": true,
+            "change": -2.05,
+            "maxDD": 7.07,
+            "utility": -9.12,
+            "closed": 179,
+            "win": 44.13,
+            "wins": 79,
+            "avg": 0.03,
+            "pf": 0.93,
+            "signals": 191,
+            "cancelled": 12,
+            "pnl": -2051.99,
+            "sectors": {
+              "Communication Services": {
+                "signals": 17,
+                "cancelled": 1,
+                "closed": 16,
+                "wins": 8,
+                "pnl": 316.51,
+                "win": 50,
+                "avg": 0.99
+              },
+              "Consumer Discretionary": {
+                "signals": 19,
+                "cancelled": 1,
+                "closed": 18,
+                "wins": 6,
+                "pnl": -3424.24,
+                "win": 33.33,
+                "avg": -2.87
+              },
+              "Consumer Staples": {
+                "signals": 6,
+                "cancelled": 0,
+                "closed": 6,
+                "wins": 2,
+                "pnl": -407.23,
+                "win": 33.33,
+                "avg": -2.88
+              },
+              "Energy": {
+                "signals": 18,
+                "cancelled": 1,
+                "closed": 17,
+                "wins": 9,
+                "pnl": -530.76,
+                "win": 52.94,
+                "avg": -0.44
+              },
+              "Financials": {
+                "signals": 16,
+                "cancelled": 2,
+                "closed": 14,
+                "wins": 4,
+                "pnl": -1516.68,
+                "win": 28.57,
+                "avg": -2.18
+              },
+              "Health Care": {
+                "signals": 27,
+                "cancelled": 1,
+                "closed": 26,
+                "wins": 16,
+                "pnl": 4570.37,
+                "win": 61.54,
+                "avg": 4.34
+              },
+              "Industrials": {
+                "signals": 25,
+                "cancelled": 0,
+                "closed": 25,
+                "wins": 10,
+                "pnl": -657.35,
+                "win": 40,
+                "avg": -0.7
+              },
+              "Information Technology": {
+                "signals": 45,
+                "cancelled": 5,
+                "closed": 40,
+                "wins": 18,
+                "pnl": 413.69,
+                "win": 45,
+                "avg": 0.65
+              },
+              "Materials": {
+                "signals": 13,
+                "cancelled": 1,
+                "closed": 12,
+                "wins": 4,
+                "pnl": -692.78,
+                "win": 33.33,
+                "avg": -1.39
+              },
+              "Real Estate": {
+                "signals": 3,
+                "cancelled": 0,
+                "closed": 3,
+                "wins": 2,
+                "pnl": 346.62,
+                "win": 66.67,
+                "avg": 1.89
+              },
+              "Utilities": {
+                "signals": 2,
+                "cancelled": 0,
+                "closed": 2,
+                "wins": 0,
+                "pnl": -470.15,
+                "win": 0,
+                "avg": -6.77
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,721 @@
+{
+  "folds": [
+    {
+      "year": 2023,
+      "trainRows": 344730,
+      "trainThrough": "2022-12-30",
+      "days": 233,
+      "start": "2023-01-03",
+      "lastSignal": "2023-12-05",
+      "predictions": 131134,
+      "symbols": 579,
+      "sector": {
+        "Communication Services": {
+          "training": 329518,
+          "test": 5871,
+          "symbols": 26,
+          "missing": 0,
+          "ridge": {
+            "days": 233,
+            "avgIC": 0.027418
+          },
+          "heldout": {
+            "days": 233,
+            "avgIC": 0.03122
+          }
+        },
+        "Consumer Discretionary": {
+          "training": 306948,
+          "test": 14648,
+          "symbols": 65,
+          "missing": 0,
+          "ridge": {
+            "days": 233,
+            "avgIC": -0.023438
+          },
+          "heldout": {
+            "days": 233,
+            "avgIC": -0.019105
+          }
+        },
+        "Consumer Staples": {
+          "training": 323763,
+          "test": 7689,
+          "symbols": 33,
+          "missing": 0,
+          "ridge": {
+            "days": 233,
+            "avgIC": -0.011348
+          },
+          "heldout": {
+            "days": 233,
+            "avgIC": -0.012385
+          }
+        },
+        "Energy": {
+          "training": 328759,
+          "test": 6013,
+          "symbols": 27,
+          "missing": 14,
+          "ridge": {
+            "days": 233,
+            "avgIC": -0.010933
+          },
+          "heldout": {
+            "days": 233,
+            "avgIC": -0.015856
+          }
+        },
+        "Financials": {
+          "training": 293463,
+          "test": 19498,
+          "symbols": 86,
+          "missing": 0,
+          "ridge": {
+            "days": 233,
+            "avgIC": -0.03416
+          },
+          "heldout": {
+            "days": 233,
+            "avgIC": -0.035184
+          }
+        },
+        "Health Care": {
+          "training": 303952,
+          "test": 15138,
+          "symbols": 66,
+          "missing": 0,
+          "ridge": {
+            "days": 233,
+            "avgIC": -0.017705
+          },
+          "heldout": {
+            "days": 233,
+            "avgIC": -0.015447
+          }
+        },
+        "Industrials": {
+          "training": 294933,
+          "test": 18951,
+          "symbols": 84,
+          "missing": 0,
+          "ridge": {
+            "days": 233,
+            "avgIC": 0.000849
+          },
+          "heldout": {
+            "days": 233,
+            "avgIC": -0.003747
+          }
+        },
+        "Information Technology": {
+          "training": 286326,
+          "test": 23074,
+          "symbols": 105,
+          "missing": 0,
+          "ridge": {
+            "days": 233,
+            "avgIC": -0.025406
+          },
+          "heldout": {
+            "days": 233,
+            "avgIC": -0.017596
+          }
+        },
+        "Materials": {
+          "training": 327294,
+          "test": 6505,
+          "symbols": 28,
+          "missing": 0,
+          "ridge": {
+            "days": 233,
+            "avgIC": -0.018878
+          },
+          "heldout": {
+            "days": 233,
+            "avgIC": -0.023018
+          }
+        },
+        "Real Estate": {
+          "training": 326288,
+          "test": 6757,
+          "symbols": 29,
+          "missing": 0,
+          "ridge": {
+            "days": 232,
+            "avgIC": -0.069049
+          },
+          "heldout": {
+            "days": 232,
+            "avgIC": -0.064752
+          }
+        },
+        "Utilities": {
+          "training": 326056,
+          "test": 6990,
+          "symbols": 30,
+          "missing": 0,
+          "ridge": {
+            "days": 233,
+            "avgIC": 0.026584
+          },
+          "heldout": {
+            "days": 233,
+            "avgIC": 0.033203
+          }
+        }
+      }
+    },
+    {
+      "year": 2024,
+      "trainRows": 485227,
+      "trainThrough": "2023-12-29",
+      "days": 235,
+      "start": "2024-01-02",
+      "lastSignal": "2024-12-05",
+      "predictions": 135552,
+      "symbols": 597,
+      "sector": {
+        "Communication Services": {
+          "training": 463724,
+          "test": 5970,
+          "symbols": 27,
+          "missing": 0,
+          "ridge": {
+            "days": 235,
+            "avgIC": 0.017205
+          },
+          "heldout": {
+            "days": 235,
+            "avgIC": 0.015361
+          }
+        },
+        "Consumer Discretionary": {
+          "training": 431763,
+          "test": 15500,
+          "symbols": 67,
+          "missing": 0,
+          "ridge": {
+            "days": 235,
+            "avgIC": 0.010669
+          },
+          "heldout": {
+            "days": 235,
+            "avgIC": 0.010489
+          }
+        },
+        "Consumer Staples": {
+          "training": 456010,
+          "test": 7755,
+          "symbols": 33,
+          "missing": 0,
+          "ridge": {
+            "days": 235,
+            "avgIC": 0.053096
+          },
+          "heldout": {
+            "days": 235,
+            "avgIC": 0.054472
+          }
+        },
+        "Energy": {
+          "training": 462818,
+          "test": 6341,
+          "symbols": 28,
+          "missing": 0,
+          "ridge": {
+            "days": 235,
+            "avgIC": 0.009568
+          },
+          "heldout": {
+            "days": 235,
+            "avgIC": 0.005072
+          }
+        },
+        "Financials": {
+          "training": 413087,
+          "test": 20255,
+          "symbols": 88,
+          "missing": 0,
+          "ridge": {
+            "days": 235,
+            "avgIC": 0.011911
+          },
+          "heldout": {
+            "days": 235,
+            "avgIC": 0.010835
+          }
+        },
+        "Health Care": {
+          "training": 428223,
+          "test": 15418,
+          "symbols": 68,
+          "missing": 0,
+          "ridge": {
+            "days": 235,
+            "avgIC": 0.033554
+          },
+          "heldout": {
+            "days": 235,
+            "avgIC": 0.038381
+          }
+        },
+        "Industrials": {
+          "training": 415126,
+          "test": 19456,
+          "symbols": 87,
+          "missing": 0,
+          "ridge": {
+            "days": 235,
+            "avgIC": 0.009615
+          },
+          "heldout": {
+            "days": 235,
+            "avgIC": 0.009713
+          }
+        },
+        "Information Technology": {
+          "training": 402104,
+          "test": 24283,
+          "symbols": 109,
+          "missing": 0,
+          "ridge": {
+            "days": 235,
+            "avgIC": -0.014841
+          },
+          "heldout": {
+            "days": 235,
+            "avgIC": -0.020584
+          }
+        },
+        "Materials": {
+          "training": 460827,
+          "test": 6588,
+          "symbols": 29,
+          "missing": 0,
+          "ridge": {
+            "days": 235,
+            "avgIC": -0.045227
+          },
+          "heldout": {
+            "days": 235,
+            "avgIC": -0.05301
+          }
+        },
+        "Real Estate": {
+          "training": 459535,
+          "test": 6909,
+          "symbols": 30,
+          "missing": 0,
+          "ridge": {
+            "days": 235,
+            "avgIC": -0.033583
+          },
+          "heldout": {
+            "days": 235,
+            "avgIC": -0.036405
+          }
+        },
+        "Utilities": {
+          "training": 459053,
+          "test": 7077,
+          "symbols": 31,
+          "missing": 0,
+          "ridge": {
+            "days": 235,
+            "avgIC": -0.012069
+          },
+          "heldout": {
+            "days": 235,
+            "avgIC": -0.012593
+          }
+        }
+      }
+    },
+    {
+      "year": 2025,
+      "trainRows": 630491,
+      "trainThrough": "2024-12-31",
+      "days": 233,
+      "start": "2025-01-02",
+      "lastSignal": "2025-12-05",
+      "predictions": 137906,
+      "symbols": 607,
+      "sector": {
+        "Communication Services": {
+          "training": 602591,
+          "test": 6271,
+          "symbols": 28,
+          "missing": 0,
+          "ridge": {
+            "days": 233,
+            "avgIC": 0.070928
+          },
+          "heldout": {
+            "days": 233,
+            "avgIC": 0.073411
+          }
+        },
+        "Consumer Discretionary": {
+          "training": 560414,
+          "test": 15395,
+          "symbols": 67,
+          "missing": 0,
+          "ridge": {
+            "days": 233,
+            "avgIC": 0.016448
+          },
+          "heldout": {
+            "days": 233,
+            "avgIC": 0.027867
+          }
+        },
+        "Consumer Staples": {
+          "training": 592958,
+          "test": 7689,
+          "symbols": 33,
+          "missing": 0,
+          "ridge": {
+            "days": 233,
+            "avgIC": 0.056303
+          },
+          "heldout": {
+            "days": 233,
+            "avgIC": 0.055496
+          }
+        },
+        "Energy": {
+          "training": 601282,
+          "test": 6456,
+          "symbols": 28,
+          "missing": 0,
+          "ridge": {
+            "days": 233,
+            "avgIC": -0.017603
+          },
+          "heldout": {
+            "days": 233,
+            "avgIC": -0.014539
+          }
+        },
+        "Financials": {
+          "training": 536636,
+          "test": 20475,
+          "symbols": 89,
+          "missing": 0,
+          "ridge": {
+            "days": 233,
+            "avgIC": 0.022322
+          },
+          "heldout": {
+            "days": 233,
+            "avgIC": 0.010735
+          }
+        },
+        "Health Care": {
+          "training": 556971,
+          "test": 15681,
+          "symbols": 68,
+          "missing": 0,
+          "ridge": {
+            "days": 233,
+            "avgIC": 0.018533
+          },
+          "heldout": {
+            "days": 233,
+            "avgIC": 0.015732
+          }
+        },
+        "Industrials": {
+          "training": 539535,
+          "test": 19942,
+          "symbols": 88,
+          "missing": 0,
+          "ridge": {
+            "days": 233,
+            "avgIC": 0.038594
+          },
+          "heldout": {
+            "days": 233,
+            "avgIC": 0.036778
+          }
+        },
+        "Information Technology": {
+          "training": 521369,
+          "test": 25150,
+          "symbols": 116,
+          "missing": 0,
+          "ridge": {
+            "days": 233,
+            "avgIC": 0.035186
+          },
+          "heldout": {
+            "days": 233,
+            "avgIC": 0.043735
+          }
+        },
+        "Materials": {
+          "training": 599027,
+          "test": 6757,
+          "symbols": 29,
+          "missing": 0,
+          "ridge": {
+            "days": 233,
+            "avgIC": 0.006703
+          },
+          "heldout": {
+            "days": 233,
+            "avgIC": 0.000597
+          }
+        },
+        "Real Estate": {
+          "training": 597397,
+          "test": 6990,
+          "symbols": 30,
+          "missing": 0,
+          "ridge": {
+            "days": 233,
+            "avgIC": 0.022651
+          },
+          "heldout": {
+            "days": 233,
+            "avgIC": 0.017098
+          }
+        },
+        "Utilities": {
+          "training": 596730,
+          "test": 7100,
+          "symbols": 31,
+          "missing": 0,
+          "ridge": {
+            "days": 233,
+            "avgIC": 0.008494
+          },
+          "heldout": {
+            "days": 233,
+            "avgIC": 0.007828
+          }
+        }
+      }
+    },
+    {
+      "year": 2026,
+      "trainRows": 778286,
+      "trainThrough": "2025-12-31",
+      "days": 226,
+      "start": "2026-01-02",
+      "lastSignal": "2026-11-24",
+      "predictions": 134956,
+      "symbols": 614,
+      "sector": {
+        "Communication Services": {
+          "training": 743664,
+          "test": 6416,
+          "symbols": 30,
+          "missing": 0,
+          "ridge": {
+            "days": 226,
+            "avgIC": -0.017866
+          },
+          "heldout": {
+            "days": 226,
+            "avgIC": -0.012681
+          }
+        },
+        "Consumer Discretionary": {
+          "training": 691691,
+          "test": 14851,
+          "symbols": 67,
+          "missing": 0,
+          "ridge": {
+            "days": 226,
+            "avgIC": 0.013012
+          },
+          "heldout": {
+            "days": 226,
+            "avgIC": 0.010907
+          }
+        },
+        "Consumer Staples": {
+          "training": 732503,
+          "test": 7458,
+          "symbols": 33,
+          "missing": 0,
+          "ridge": {
+            "days": 226,
+            "avgIC": 0.05638
+          },
+          "heldout": {
+            "days": 226,
+            "avgIC": 0.050717
+          }
+        },
+        "Energy": {
+          "training": 742156,
+          "test": 6295,
+          "symbols": 28,
+          "missing": 0,
+          "ridge": {
+            "days": 226,
+            "avgIC": -0.043751
+          },
+          "heldout": {
+            "days": 226,
+            "avgIC": -0.042385
+          }
+        },
+        "Financials": {
+          "training": 662501,
+          "test": 20075,
+          "symbols": 90,
+          "missing": 0,
+          "ridge": {
+            "days": 226,
+            "avgIC": 0.007283
+          },
+          "heldout": {
+            "days": 226,
+            "avgIC": 0.00477
+          }
+        },
+        "Health Care": {
+          "training": 687962,
+          "test": 15311,
+          "symbols": 68,
+          "missing": 0,
+          "ridge": {
+            "days": 226,
+            "avgIC": 0.00561
+          },
+          "heldout": {
+            "days": 226,
+            "avgIC": 0.005553
+          }
+        },
+        "Industrials": {
+          "training": 665952,
+          "test": 19333,
+          "symbols": 90,
+          "missing": 0,
+          "ridge": {
+            "days": 226,
+            "avgIC": 0.012164
+          },
+          "heldout": {
+            "days": 226,
+            "avgIC": 0.015277
+          }
+        },
+        "Information Technology": {
+          "training": 642252,
+          "test": 24912,
+          "symbols": 118,
+          "missing": 0,
+          "ridge": {
+            "days": 226,
+            "avgIC": -0.005157
+          },
+          "heldout": {
+            "days": 226,
+            "avgIC": -0.010447
+          }
+        },
+        "Materials": {
+          "training": 739572,
+          "test": 6554,
+          "symbols": 29,
+          "missing": 0,
+          "ridge": {
+            "days": 226,
+            "avgIC": 0.008175
+          },
+          "heldout": {
+            "days": 226,
+            "avgIC": 0.005517
+          }
+        },
+        "Real Estate": {
+          "training": 737692,
+          "test": 6780,
+          "symbols": 30,
+          "missing": 0,
+          "ridge": {
+            "days": 226,
+            "avgIC": 0.029774
+          },
+          "heldout": {
+            "days": 226,
+            "avgIC": 0.021759
+          }
+        },
+        "Utilities": {
+          "training": 736915,
+          "test": 6971,
+          "symbols": 31,
+          "missing": 0,
+          "ridge": {
+            "days": 226,
+            "avgIC": 0.034142
+          },
+          "heldout": {
+            "days": 226,
+            "avgIC": 0.02862
+          }
+        }
+      }
+    }
+  ],
+  "fits": 48,
+  "model": "Ridge",
+  "alpha": 4000,
+  "features": [
+    "rsi14",
+    "macd",
+    "hist",
+    "hist_delta",
+    "ma20",
+    "ma50",
+    "trend",
+    "return1",
+    "return5",
+    "return20",
+    "return60",
+    "relative5",
+    "relative20",
+    "volume_ratio",
+    "atr_pct",
+    "range_pos",
+    "high20",
+    "low20",
+    "volatility",
+    "gap",
+    "relative_volatility",
+    "drawdown60",
+    "spy20",
+    "spy5",
+    "spy_vol",
+    "spyTrend",
+    "breadth50",
+    "sector20",
+    "sectorExcess",
+    "downside20",
+    "corrSPY40",
+    "trendByBreadth",
+    "dipByMarket",
+    "riskWidth",
+    "reward1",
+    "atrByVol",
+    "prior5delta",
+    "vol5vs20",
+    "closeVs10",
+    "downDayShare",
+    "distanceSupport"
+  ],
+  "uniqueScored": 615,
+  "noForecast": [
+    "VYLR",
+    "WIT"
+  ],
+  "predictionCount": 539548,
+  "promote": false
+}
