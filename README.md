@@ -1,22 +1,37 @@
-# AlphaSwing 15
+# WzyTrade
 
 **美股策略研究工作台** · Equity research, portfolio simulation & walk-forward validation
 
-[開啟互動工作台](https://cy3006121.github.io/alphaswing-research/)　·　[比較選股訊號](https://cy3006121.github.io/alphaswing-research/#lab)　·　[檢視模型驗證](https://cy3006121.github.io/alphaswing-research/#validation)　·　[操作工程案例](https://cy3006121.github.io/alphaswing-research/?view=cases)
+[開啟互動工作台](https://cy3006121.github.io/WzyTrade/)　·　[比較選股訊號](https://cy3006121.github.io/WzyTrade/#lab)　·　[檢視模型驗證](https://cy3006121.github.io/WzyTrade/#validation)　·　[操作工程案例](https://cy3006121.github.io/WzyTrade/?view=cases)
 
-**同一個訊號，少了一年的訓練資料，模型還會做出相同判斷嗎？** AlphaSwing 15 讓訪客從個股判斷一路追到投組結算，再用相同的資金與成本假設檢查模型表現。
+**同一個訊號，少了一年的訓練資料，模型還會做出相同判斷嗎？** WzyTrade 讓訪客從個股判斷一路追到投組結算，再用相同的資金與成本假設檢查模型表現。
 
 ## 兩分鐘體驗
 
 | 頁面 | 可以試的動作 | 觀察重點 |
 | --- | --- | --- |
-| [個股分析](https://cy3006121.github.io/alphaswing-research/#analysis) | 查詢 NOK，切換短、中、長期 | 同一收盤價在不同期間的評分依據 |
-| [波段計畫](https://cy3006121.github.io/alphaswing-research/#signals) | 追蹤 COHR，開啟日 K 線 | 買入區間、止損與兩段目標 |
-| [選股工具](https://cy3006121.github.io/alphaswing-research/#lab) | 點開 ISRG 的 5 / 6，再切到 11 月 19 日 | 最新模擬日若移除 2022 年，方向就會改變。較早的模擬日六次都為正 |
-| [模型驗證](https://cy3006121.github.io/alphaswing-research/#validation) | 將每邊成本從 0.10% 調至 0.20%，移動走勢圖游標 | 比較回撤和成本對三種策略的影響 |
-| [工程案例](https://cy3006121.github.io/alphaswing-research/?view=cases) | 比較同一根日 K 的兩種盤中順序，試試排程重送 | 為何最高價和最低價無法解答哪個價位先成交？ |
+| [個股分析](https://cy3006121.github.io/WzyTrade/#analysis) | 查詢 NOK，切換短、中、長期 | 同一收盤價在不同期間的評分依據 |
+| [波段計畫](https://cy3006121.github.io/WzyTrade/#signals) | 追蹤 COHR，開啟日 K 線 | 買入區間、止損與兩段目標 |
+| [選股工具](https://cy3006121.github.io/WzyTrade/#lab) | 點開 ISRG 的 5 / 6，再切到 11 月 19 日 | 最新模擬日若移除 2022 年，方向就會改變。較早的模擬日六次都為正 |
+| [擴大初篩](https://cy3006121.github.io/WzyTrade/#lab/screen) | 搜尋 NOK、CRWV 和 ASML，也可匯入自己的日線 CSV | 分辨可計算、有資料但未通過，以及缺少資料的股票 |
+| [模型驗證](https://cy3006121.github.io/WzyTrade/#validation) | 將每邊成本從 0.10% 調至 0.20%，移動走勢圖游標 | 比較回撤和成本對三種策略的影響 |
+| [工程案例](https://cy3006121.github.io/WzyTrade/?view=cases) | 比較同一根日 K 的兩種盤中順序，試試排程重送 | 為何最高價和最低價無法解答哪個價位先成交？ |
 
 工作台的市場、財報、持股與消息使用固定模擬資料，行情基準日為 2026 年 11 月 23 日。個股分析可查 66 檔。下方歷史實驗沿用原本 64 檔股票與 SPY，NOK、CRWV 沒有加入這輪回測。短中長期的個股評分用途不同，本頁驗證只涵蓋 15 個交易日的短線投組。
+
+## 研究範圍
+
+| 範圍 | 用途 | 資料界線 |
+| --- | --- | --- |
+| 64 檔與 SPY | 固定短線研究基準，跨年比較策略 | SPY 是大盤參考，沒有列入選股。14 組產業中，半導體、科技硬體、軟體和資安共 21 檔。這份名單具有選樣偏差。 |
+| 66 檔 | 互動個股分析與預設初篩 | 另含 NOK、CRWV，全部使用模擬資料 |
+| 617 個代號 | 在瀏覽器匯入 CSV 並進行價格、流動性和波動初篩 | 2026 年 12 月的固定觀察名單，沒有還原逐年指數成分，不計入模型成績 |
+
+**如何初篩**　開啟[擴大初篩](https://cy3006121.github.io/WzyTrade/#lab/screen)，展開「篩選條件、CSV 格式與下載」，下載模擬範例或代號清單。CSV 欄位為 `date,ticker,open,high,low,close,volume`，採美元、YYYY-MM-DD 和一致的拆股調整基準。交易日曆為 2020-01-02 至 2026-12-18。每次最多 12 MB、150,000 筆資料。請使用有權使用的資料。
+
+程式以名單內股票的最後交易日為共同基準。逐股要求 100 個連續交易日，缺值不補。收盤價至少 5 美元、近 20 日平均每日成交額至少 2,500 萬美元、14 日 ATR 占收盤價 0.5% 至 10%。通過者按 20 日漲跌排序。檔案在瀏覽器中處理，不會上傳，匯入資料不與模擬報價混合。可讀取[初篩程式](research/screen.ts)、[代號和日曆](research/universe.json)及[測試](research/screen.test.mjs)。代號參考 [S&P 500 公司清單](https://github.com/datasets/s-and-p-500-companies)、[SEC](https://www.sec.gov/files/company_tickers.json) 與額外觀察清單。
+
+固定觀察名單有助對照相同輸入的結果。若要用更大名單驗證模型，需考量上市、下市、代號變更、歷史時點可用的成分，重新建立市場廣度、產業均值和股票相對排名，再進行獨立的逐年驗證。過去凍結的研究規格仍保留當時名稱與校驗值，方便稽核。
 
 ## 研究焦點 · 訓練年度敏感度
 
@@ -41,10 +56,10 @@
 
 - [研究規格](research/STUDY.md)與[彙總結果](research/result.json)保留年度切分、費率、兩組對照及逐日重播曲線。22 組模型共比對 324,911 次 Python 與 JavaScript 推論，正負方向均相符。
 - [Python 訓練與時間窗排除](research/stability.py)及[邊界測試](research/test_stability.py)展示如何避免跨年度樣本滲入。各折的訓練資料與權重不隨網頁發布。
-- [JavaScript 篩選函式](research/signal.mjs)與[驗證測試](research/review.test.mjs)展示分數檢查、決策門檻和報表核對。下載儲存庫後，可在根目錄使用 Node.js 24 執行下列測試。此步驟只複核公開的彙總資料，不需要行情金鑰。
+- [JavaScript 篩選函式](research/signal.mjs)與[驗證測試](research/review.test.mjs)展示分數檢查、決策門檻和報表核對。下載儲存庫後，可在根目錄使用 Node.js 24 執行下列測試。測試複核公開彙總資料，並以 61,700 筆合成日線檢查初篩，不需要行情金鑰。
 
 ```sh
-node --test research/review.test.mjs
+node --test research/review.test.mjs research/screen.test.mjs
 ```
 
 ## 前期實驗 · 等權雙因子
