@@ -2,25 +2,52 @@
 
 **美股策略研究工作台** · Equity research, portfolio simulation & walk-forward validation
 
-[開啟互動工作台](https://alphaswing-research.scalyrhubarb6.chatgpt.site/)　·　[比較選股訊號](https://alphaswing-research.scalyrhubarb6.chatgpt.site/#lab)　·　[檢視模型驗證](https://alphaswing-research.scalyrhubarb6.chatgpt.site/#validation)　·　[操作工程案例](https://alphaswing-research.scalyrhubarb6.chatgpt.site/cases.html)
+[開啟互動工作台](https://cy3006121.github.io/alphaswing-research/)　·　[比較選股訊號](https://cy3006121.github.io/alphaswing-research/#lab)　·　[檢視模型驗證](https://cy3006121.github.io/alphaswing-research/#validation)　·　[操作工程案例](https://cy3006121.github.io/alphaswing-research/?view=cases)
 
-當模型預測和近期股價趨勢都看好同一檔股票，合併兩個訊號能否讓投組更穩定？這個專案把問題拆成個股排序、進出場模擬，以及扣除交易成本後的投組驗證。
+**同一個訊號，少了一年的訓練資料，模型還會做出相同判斷嗎？** AlphaSwing 15 讓訪客從個股判斷一路追到投組結算，再用相同的資金與成本假設檢查模型表現。
 
-**本輪結論**　等權雙因子排名未通過升級門檻，現行策略維持原規則。下方可以看到兩組對照、交易成本敏感度與保留原策略的原因。
-
-## 兩分鐘操作路線
+## 兩分鐘體驗
 
 | 頁面 | 可以試的動作 | 觀察重點 |
 | --- | --- | --- |
-| [個股分析](https://alphaswing-research.scalyrhubarb6.chatgpt.site/#analysis) | 查詢 NOK，切換短、中、長期 | 同一收盤價在不同觀察期間的評分依據 |
-| [波段計畫](https://alphaswing-research.scalyrhubarb6.chatgpt.site/#signals) | 追蹤 COHR，開啟日 K 線 | 買入區間、止損、兩段目標和持有期限 |
-| [選股工具](https://alphaswing-research.scalyrhubarb6.chatgpt.site/#lab) | 從 11 月 23 日切到 11 月 19 日，勾選只看合格股 | 固定模擬行情中，通過雙因子條件的股票從 0 檔變成 4 檔 |
-| [模型驗證](https://alphaswing-research.scalyrhubarb6.chatgpt.site/#validation) | 將每邊成本從 0.10% 調至 0.20% | 成本升高後，哪個方法受到最大影響？ |
-| [工程案例](https://alphaswing-research.scalyrhubarb6.chatgpt.site/cases.html) | 比較同一根日 K 的兩種盤中順序，再模擬覆盤重送 | 為什麼僅看最高價和最低價，無法確定哪個價位先成交？ |
+| [個股分析](https://cy3006121.github.io/alphaswing-research/#analysis) | 查詢 NOK，切換短、中、長期 | 同一收盤價在不同期間的評分依據 |
+| [波段計畫](https://cy3006121.github.io/alphaswing-research/#signals) | 追蹤 COHR，開啟日 K 線 | 買入區間、止損與兩段目標 |
+| [選股工具](https://cy3006121.github.io/alphaswing-research/#lab) | 點開 ISRG 的 5 / 6，再切到 11 月 19 日 | 最新模擬日若移除 2022 年，方向就會改變。較早的模擬日六次都為正 |
+| [模型驗證](https://cy3006121.github.io/alphaswing-research/#validation) | 將每邊成本從 0.10% 調至 0.20%，移動走勢圖游標 | 比較回撤和成本對三種策略的影響 |
+| [工程案例](https://cy3006121.github.io/alphaswing-research/?view=cases) | 比較同一根日 K 的兩種盤中順序，試試排程重送 | 為何最高價和最低價無法解答哪個價位先成交？ |
 
 工作台的市場、財報、持股與消息使用固定模擬資料，行情基準日為 2026 年 11 月 23 日。個股分析可查 66 檔。下方歷史實驗沿用原本 64 檔股票與 SPY，NOK、CRWV 沒有加入這輪回測。短中長期的個股評分用途不同，本頁驗證只涵蓋 15 個交易日的短線投組。
 
-## 候選模型如何產生
+## 研究焦點 · 訓練年度敏感度
+
+固定原本 41 項特徵及 Ridge 正則化參數。每年用當時已知的歷史資料重新訓練完整模型，再依次移除一個完整訓練年。凡 100 日特徵窗或 17 日結果窗碰到移除年度，都不納入該次擬合。每次重新估計標準化參數。原模型和所有重訓版本都為正的股票才保留原有分數。
+
+2023–2025 年在套用投組限制前，共有 22,533 筆股票與日期組合取得正分，其中 8,703 筆（38.62%）通過檢查。這些組合會重疊，不能視為獨立交易或獲利機率。
+
+| 每邊成本 | 方法 | 三年平均分數（百分點） | 三年中最差年度回撤 | 2026 年重播報酬 | 2026 年重播最大回撤 |
+|---:|---|---:|---:|---:|---:|
+| 0.10% | Ridge | −1.34 | 7.24% | +7.94% | 4.20% |
+| 0.10% | 20 日動能 | +2.18 | 7.65% | +6.39% | 4.80% |
+| 0.10% | 穩定性篩選 | −1.02 | 4.88% | +0.60% | 5.69% |
+| 0.20% | Ridge | −3.52 | 7.82% | +7.11% | 4.48% |
+| 0.20% | 20 日動能 | −2.54 | 8.38% | +4.15% | 5.37% |
+| 0.20% | 穩定性篩選 | −3.16 | 5.20% | −1.24% | 5.84% |
+
+年度分數採年度投組報酬率減最大回撤幅度。每年以 10 萬美元重設投組。2026 年重播的最後訊號日為 11 月 24 日，結算至 12 月 18 日。所有歷史期間都曾用於研究，這裡沒有全新的樣本外成績。
+
+**決策**　保留原策略。兩種費率下，穩定性篩選都降低了驗證期的最差年度回撤，但平均分數仍落後 20 日動能，沒有一年同時勝過兩項對照。2026 年重播時回撤反而較大。對訓練區間的穩定性和投組獲利能力應分開判讀。
+
+## 工程驗證
+
+- [研究規格](research/STUDY.md)與[彙總結果](research/result.json)保留年度切分、費率、兩組對照及逐日重播曲線。22 組模型共比對 324,911 次 Python 與 JavaScript 推論，正負方向均相符。
+- [Python 訓練與時間窗排除](research/stability.py)及[邊界測試](research/test_stability.py)展示如何避免跨年度樣本滲入。各折的訓練資料與權重不隨網頁發布。
+- [JavaScript 篩選函式](research/signal.mjs)與[驗證測試](research/review.test.mjs)展示分數檢查、決策門檻和報表核對。下載儲存庫後，可在根目錄使用 Node.js 24 執行下列測試。此步驟只複核公開的彙總資料，不需要行情金鑰。
+
+```sh
+node --test research/review.test.mjs
+```
+
+## 前期實驗 · 等權雙因子
 
 每個交易日收盤後，用同一批股票分別計算 Ridge 迴歸的預測值與過去 20 個交易日的報酬。把兩組數值分別轉成當日的百分位排名，避免直接相加時被數值較大的因子主導。任一原始值小於或等於零，當天就跳過該股票。
 
@@ -31,7 +58,7 @@
 
 同分採平均名次，最終排序平手時依股票代號排序。分數只表示相對位置。舉例來說，84 分沒有代表 84% 的獲利機率。
 
-## 逐年驗證
+### 雙因子逐年驗證
 
 以 100 個交易日建立 41 項特徵，每年只用當時可取得的資料重訓。每一年度投組以 100,000 美元重新開始，三個策略共用相同結算與部位規則。下表的分數是**當年投組報酬率減去最大回撤幅度**，單位為百分點。分數越高越好。
 
