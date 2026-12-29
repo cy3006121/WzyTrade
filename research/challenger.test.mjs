@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {existsSync} from 'node:fs';
 import {crossSection,rankUnit,realized} from './challenger/features.mjs';
 import {fit,checkFit,forecast} from './challenger/ridge.mjs';
 import {choose,failures,interval} from './challenger/compare.mjs';
@@ -8,10 +7,18 @@ import {pick,quarter} from './challenger/walk.mjs';
 import {hash,provenance,read,readJSON,root} from './challenger/data.mjs';
 import universe from './universe.json' with {type:'json'};
 import {specs} from './horizons/model.mjs';
+import {implementationDigest} from './challenger/shadow.mjs';
+import {render} from './challenger/report.mjs';
 
 const {dates}=universe;
 const dev=readJSON(root+'development.json');
 const first=200;
+
+test('人讀報告與完整保留區彙總逐字一致',()=>{
+  const report=read(root+'REPORT.md');
+  assert.equal(render(),report);
+  assert.doesNotMatch(report,/undefined|NaN|Infinity/);
+});
 
 test('截面名次採平均同分，常數為中性值，排名不能排除未來缺價股票',()=>{
   assert.deepEqual(rankUnit([3,4,2,3,1]),[.25,1,-.5,.25,-1]);
@@ -104,11 +111,12 @@ test('開發期截止及各期選模符合凍結規格',()=>{
     for(const task of ['equity','swing'])assert.equal(p.selected[task],choose(p.scores[task],specs[period].days));
   }
 });
-if(existsSync(root+'results.json'))test('保留區逐季稽核與模型上線門檻',()=>{
+test('保留區逐季稽核與模型上線門檻',()=>{
   const record=readJSON(root+'results.json');
   checkAudit(record,'2025-01-01','2026-12-18');
   assert.equal(record.developmentSha256,hash(read(root+'development.json')));
   assert.equal(record.codeSha256,dev.codeSha256);
+  assert.equal(record.codeSha256,implementationDigest());
   for(const [period,p] of Object.entries(record.periods)){
     for(const [task,r] of Object.entries(p.records)){
       assert.equal(r.design,dev.periods[period].selected[task]);
