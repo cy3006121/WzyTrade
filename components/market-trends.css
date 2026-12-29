@@ -1,0 +1,71 @@
+.wm-archive,.wm-comparison,.wm-legend,.wm-time-axis,.wm-compare-head,
+.wm-industry h4,.wm-sectors button,.wm-etfs summary,.wm-etf-links,.wm-etf-links a {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.wm-trends {font-size:.9rem;font-variant-numeric:tabular-nums}
+.wm-archive {margin:10px 0 14px;color:#b3c3d7;flex-wrap:wrap}
+.wm-range {display:flex;gap:4px}
+.wm-range button,.wm-compare-head button,.wm-etf-links a,.wm-sectors button {
+  color:#d3dfef;border-radius:7px;border:1px solid #2c394c;background:#111a27;
+  padding:6px 12px;min-height:38px;
+}
+.wm-trends button:hover,.wm-etf-links a:hover {background:#1d2939}
+.wm-trends button[aria-pressed=true] {color:#ffca70;background:#302619;border-color:#76552b}
+.wm-comparison {align-items:stretch;gap:20px}
+.wm-compare-main,.wm-industry {min-width:0}
+.wm-compare-main {flex:1;background:#0b111b;border-radius:9px;padding:14px 18px}
+.wm-compare-head,.wm-legend {flex-wrap:wrap}
+.wm-trends h4 {font-weight:600;font-size:1rem}
+.wm-trends small {color:#a8bacf;font-size:.81rem;font-weight:400}
+.wm-compare-head small {display:inline-block;margin-left:5px}
+.wm-compare-head button {font-size:.82rem}
+.wm-legend {justify-content:flex-start;gap:4px 18px;margin-top:12px;color:#92bdff}
+.wm-selected {color:#ffca70}
+.wm-legend time {margin-left:auto;font-size:.82rem;color:#afc0d5}
+.wm-plot {position:relative;height:180px;margin:26px 10px 0 51px}
+.wm-gridline {position:absolute;width:100%;border-top:1px solid #253145}
+.wm-gridline span {position:absolute;right:calc(100% + 8px);transform:translateY(-50%)}
+.wm-gridline span,.wm-time-axis {color:#98aac1;font: .76rem var(--mono)}
+.wm-plot svg,.wm-plot input {position:absolute;inset:0;width:100%;height:100%;margin:0}
+.wm-plot input {opacity:0;cursor:crosshair}
+.wm-plot:focus-within {outline:2px solid var(--gold);outline-offset:5px}
+.wm-plot svg {overflow:visible;fill:none}
+.wm-plot polyline,.wm-plot line {vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.wm-plot polyline {stroke-width:2.3px}
+.wm-dot,.wm-cursor {position:absolute}
+.wm-cursor {height:100%;border-left:1px dashed #62758f}
+.wm-dot {height:9px;width:9px;border:1px solid #0b111b;border-radius:50%;transform:translate(-50%,-50%)}
+.wm-time-axis {margin:14px 0 0 43px}
+.wm-industry {width:36%;min-width:340px}
+.wm-industry h4 {min-height:40px}
+.wm-sectors {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}
+.wm-sectors button {padding:8px 9px;font-size:.86rem;min-height:42px;flex-wrap:wrap}
+.wm-sectors b {font:560 .85rem var(--mono)}
+.wm-sectors .positive {color:#50dbab}
+.wm-sectors .negative {color:#ff8986}
+.wm-box .wm-method,.wm-compare-main p {font-size:.81rem;color:#9fb1c9;margin-top:12px}
+.wm-etfs {border-top:1px solid var(--border);margin-top:14px;padding-top:6px}
+.wm-etfs summary {min-height:44px;color:#ffca70;font-weight:550;cursor:pointer}
+.wm-etfs summary::-webkit-details-marker {display:none}
+.wm-etfs[open] summary svg {transform:rotate(180deg)}
+.wm-etf-links {flex-wrap:wrap;justify-content:flex-start;margin-top:10px}
+.wm-etf-links a {font-size:.82rem;gap:5px}
+.wm-etf-links b {color:#ffca70}
+@media(max-width:900px){
+  .wm-comparison {display:block}
+  .wm-industry {width:100%;min-width:0;margin-top:12px}
+  .wm-sectors {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:620px){
+  .wm-trends {font-size:.84rem}
+  .wm-sectors {grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .wm-sectors button {font-size:.8rem;gap:2px 4px;padding:7px}
+  .wm-compare-main {padding:12px}
+  .wm-legend {gap:4px 12px}
+  .wm-legend time {width:100%}
+  .wm-plot {height:156px;margin-left:44px}
+  .wm-time-axis {margin-left:36px}
+  .wm-compare-head small {display:block;margin:0}
+  .wm-range {width:100%}
+  .wm-range button {flex:1}
+}

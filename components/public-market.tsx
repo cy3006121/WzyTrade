@@ -2,6 +2,7 @@
 import {lazy,Suspense,useEffect,useState} from 'react';
 import {ArrowUpRight,CalendarCheck2,ChevronDown,ChevronRight,FlaskConical,Radio,RefreshCw} from 'lucide-react';
 import {SectionHeading} from './interface';
+import {MarketTrends} from './market-trends';
 import {listings,type Listing} from './listings';
 import {archived,parseDailyDocument,snapshotUrl,tvChart,tvFrame,type Daily} from '@/lib/public-feed';
 import history from '@/lib/expanded-results.json';
@@ -70,7 +71,7 @@ function Status({feed}:{feed:Feed}){
  return <div className="wm-status" aria-live="polite">
    <CalendarCheck2 size={16}/><b>{date} 美東收盤</b>
    <span>{phase==='loading'?'核對中':phase==='unavailable'?'連線失敗，顯示已保存的統計':phase==='cached'?'離線快照':old?'資料已超過四天，請確認日期':'已核對正式版'}</span>
-   {(phase==='unavailable'||old)&&<button className="wz-why" onClick={retry}><RefreshCw size={14}/>重試</button>}
+   {(phase==='unavailable'||(old&&phase==='verified'))&&<button className="wz-why" onClick={retry}><RefreshCw size={14}/>重試</button>}
  </div>
 }
 export function ProductionSummary({feed,compact=false}:{feed:Feed;compact?:boolean}){
@@ -94,14 +95,27 @@ const market={...common,dateRange:'1M',showChart:true,showSymbolLogo:true,showFl
  tabs:[{title:'美股大盤 ETF',symbols:[['AMEX:SPY','標普 500'],['NASDAQ:QQQ','那斯達克 100'],['AMEX:DIA','道瓊工業'],['AMEX:IWM','羅素 2000'],['NASDAQ:SOXX','半導體']].map(([s,d])=>({s,d}))},
  {title:'11 大產業 ETF',symbols:[['XLK','資訊科技'],['XLC','通訊服務'],['XLY','非必需消費'],['XLP','必需消費'],['XLE','能源'],['XLF','金融'],['XLV','醫療保健'],['XLI','工業'],['XLB','原物料'],['XLRE','房地產'],['XLU','公用事業']].map(([s,d])=>({s:'AMEX:'+s,d}))}]};
 function Widget({widget,settings,title,link}:{widget:Parameters<typeof tvFrame>[0];settings:Record<string,unknown>;title:string;link:string}){
- const [host,setHost]=useState('');
- useEffect(()=>{if(location.protocol!=='file:')setHost(location.origin+location.pathname)},[]);
+ // Mounted only after the visitor explicitly opens a chart. Never put a
+ // local file path, query string or hash in the third-party frame URL.
+ const host=location.protocol==='file:'?'':location.origin+location.pathname;
  return <div className="wm-widget">
-   {host?<iframe key={widget+String(settings.symbol||'market')} loading="lazy" title={title} referrerPolicy="origin" allowFullScreen
-      src={tvFrame(widget,settings,host)} sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms"/>:
-      <div className="wm-empty">連線後可開啟行情</div>}
+   <iframe key={widget+String(settings.symbol||'market')} loading="lazy" title={title} referrerPolicy={host?'origin':'no-referrer'} allowFullScreen
+      src={tvFrame(widget,settings,host)} sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms"/>
    <div className="wm-credit"><a href={link} target="_blank" rel="noreferrer">{title} · TradingView <ArrowUpRight size={14}/></a><span>資料可能延遲</span></div>
  </div>
+}
+function ETFCharts(){
+ const [open,setOpen]=useState(false);
+ return <details className="wm-etfs" onToggle={e=>setOpen(e.currentTarget.open)}>
+   <summary>TradingView 大盤與產業 ETF 行情圖 <ChevronDown size={16}/></summary>
+   <p>外部圖表需要網路，報價可能延遲。若圖表沒有載入，可選擇代號另開圖表。</p>
+   {market.tabs.map(tab=><div key={tab.title} className="wm-etf-links" role="group" aria-label={tab.title}>
+     {tab.symbols.map(({s,d})=><a key={s} href={tvChart(s)} target="_blank" rel="noreferrer">
+       <b>{s.split(':')[1]}</b> {d}<ArrowUpRight size={13}/>
+     </a>)}
+   </div>)}
+   {open&&<Widget widget="market-overview" settings={market} title="美股市場" link={tvChart('AMEX:SPY')}/>}
+ </details>
 }
 export function OfficialOverview({feed}:{feed:Feed}){
  return <section className="wm-live">
@@ -109,8 +123,8 @@ export function OfficialOverview({feed}:{feed:Feed}){
    <ProductionSummary feed={feed}/>
    <article className="panel wm-box">
      <div className="as-top"><h3 className="as-title">美股與產業走勢</h3><a className="wz-why" href="#overview/sim">查看模擬覆盤</a></div>
-     <p>下方顯示 ETF 走勢，報價時間依 TradingView 為準。上方統計在美股盤後更新，兩者時間可能不同。</p>
-     <Widget widget="market-overview" settings={market} title="美股市場" link={tv+'/markets/stocks-usa/'}/>
+     <MarketTrends/>
+     <ETFCharts/>
    </article>
  </section>
 }

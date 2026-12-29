@@ -4,6 +4,7 @@ const {chromium}=require('playwright-core');
 const {createServer}=require('node:http');
 const {readFileSync,mkdirSync}=require('node:fs');
 const {extname}=require('node:path');
+const {pathToFileURL}=require('node:url');
 const assert=require('node:assert/strict');
 const next=process.argv.includes('--next');
 const html=readFileSync(next?'out/index.html':'docs/index.html');
@@ -40,7 +41,7 @@ async function run(){
       p.on('pageerror',e=>errors.push(e.message));
       await p.route('**/*',r=>{
         const u=r.request().url();
-        if(u.startsWith(url+'/'))return r.continue();
+        if(u.startsWith(url+'/')||u.startsWith('file:'))return r.continue();
         requests.push(u);return r.abort();
       });
       const sel=q=>p.locator(q);
@@ -48,7 +49,7 @@ async function run(){
       const ensure=async(state)=>{
         const dims=await p.evaluate(()=>[document.documentElement.clientWidth,document.documentElement.scrollWidth]);
         assert.ok(dims[1]<=dims[0]+1,name+' '+state+' overflow '+dims);
-        const overflow=await p.locator('.hv-panel,.wa-actions,.wa-editor,.wa-shortcuts,.hv-meta,.hv-factor').evaluateAll(els=>els.filter(e=>e.scrollWidth>e.clientWidth+2).map(e=>[e.className,e.clientWidth,e.scrollWidth]));
+        const overflow=await p.locator('.hv-panel,.wa-actions,.wa-editor,.wa-shortcuts,.hv-meta,.hv-factor,.wm-trends,.wm-sectors,.wm-range,.wm-etfs').evaluateAll(els=>els.filter(e=>e.scrollWidth>e.clientWidth+2).map(e=>[e.className,e.clientWidth,e.scrollWidth]));
         assert.deepEqual(overflow,[],name+' '+state+' '+JSON.stringify(overflow));
         assert.deepEqual(errors,[]);
       };
@@ -56,7 +57,65 @@ async function run(){
       const search=sel('.wz-dir-input input');
       const change=async q=>{await search.fill(q);await search.press('Enter')};
       const tab=key=>sel('#hv-'+key).click();
+      async function overview(href, suffix){
+        const start=requests.length;
+        await p.goto(href,{waitUntil:'domcontentloaded'});
+        const chart=sel('.wm-trend-chart svg,svg.wm-trend-chart').first();
+        await chart.waitFor();
+        await p.evaluate(()=>document.fonts.ready);
+        assert.match(await sel('.wm-archive').innerText(),/2026-12-18/);
+        assert.equal(await sel('.wm-sectors button').count(),11);
+        assert.equal(await sel('.wm-range button').count(),3);
+        const lines=()=>chart.locator('path,polyline').evaluateAll(els=>
+          els.map(e=>e.getAttribute('d')||e.getAttribute('points')).join('|'));
+        const initial=await lines();
+        assert.ok(initial.length>0 && !/NaN|Infinity/.test(initial));
+        await ensure('market overview');
+        await sel('.wm-trends').evaluate(el=>{
+          const panel=el.closest('article')||el;
+          const top=panel.getBoundingClientRect().top+scrollY;
+          window.scrollTo({top:top-document.querySelector('.global-nav').offsetHeight-6,behavior:'instant'});
+        });
+        await capture(suffix);
+        const range=n=>sel('.wm-range button').filter({hasText:new RegExp('^'+n+'\\s*日$')}).click();
+        await range(5);
+        const week=await lines();
+        assert.notEqual(week,initial);
+        await range(63);
+        const quarter=await lines();
+        assert.notEqual(quarter,week);
+        assert.notEqual(quarter,initial);
+        await range(20);
+        assert.equal(await lines(),initial);
+        const slider=sel('.wm-plot input');
+        await slider.press('Home');
+        assert.equal(await slider.inputValue(),'0');
+        assert.match(await sel('.wm-selected').innerText(),/0\.00%/);
+        await slider.press('End');
+        assert.equal(await slider.inputValue(),'20');
+        const selected=sel('.wm-selected');
+        const sector=(await selected.innerText()).includes('資訊科技')?'能源':'資訊科技';
+        await sel('.wm-sectors button').filter({hasText:sector}).click();
+        assert.ok((await selected.innerText()).includes(sector));
+        assert.match(await selected.innerText(),/%/);
+        assert.notEqual(await lines(),initial);
+        assert.ok(!requests.slice(start).some(u=>u.includes('tradingview')));
+        const etfs=sel('details.wm-etfs');
+        await etfs.locator('summary').click();
+        const links=etfs.locator('a[href*="/chart/?symbol="]');
+        await links.first().waitFor();
+        const symbols=await links.evaluateAll(els=>els.map(e=>new URL(e.href).searchParams.get('symbol')));
+        assert.equal(new Set(symbols).size,16);
+        assert.ok(symbols.includes('AMEX:SPY') && symbols.includes('AMEX:XLK'));
+        const frame=new URL(await etfs.locator('iframe').getAttribute('src'));
+        assert.equal(frame.pathname,'/embed-widget/market-overview/');
+        if(href.startsWith('file:'))assert.ok(!('page-uri' in JSON.parse(decodeURIComponent(frame.hash.slice(1)))));
+        assert.doesNotMatch(await sel('body').innerText(),/連線後可開啟行情/);
+        await ensure('ETF links');
+      }
       try{
+        if(!next)await overview(pathToFileURL('docs/index.html').href+'#overview','-file-trends');
+        await overview(url+'/#overview','-trends');
         await p.goto(url+'/#analysis',{waitUntil:'domcontentloaded'});
         await sel('.hv-number').waitFor();
         await p.evaluate(()=>document.fonts.ready);
