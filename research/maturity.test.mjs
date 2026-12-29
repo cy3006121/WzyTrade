@@ -2,9 +2,9 @@
 // rejection only. They are never scored in either research evaluation.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {existsSync,readdirSync,readFileSync} from 'node:fs';
 import acceptance from '../scripts/acceptance.cjs';
-import {signalWindow,receipt} from './challenger/shadow.mjs';
+import {signalWindow,receipt,verifyReceipt} from './challenger/shadow.mjs';
 import {dueWindow,verifyIssue,pairedOutcomes} from './challenger/maturity.mjs';
 import {hash,root} from './challenger/data.mjs';
 import {symbols} from './horizons/live.mjs';
@@ -34,6 +34,25 @@ test('前瞻樣本須匹配當時已封存的收據和模型，禁止變更任�
       {fetchedAt:new Date(issued.close).toISOString()},{source:'unreviewed'},{values:{...example.values,short:rows.slice(1)}}]){
     const bad={...example,...patch};
     assert.throws(()=>verifyIssue(api,bad,receipt(bad),models));
+  }
+});
+
+test('公開收據只允許固定欄位、有效數、標準時間和對應的雜湊',()=>{
+  const proof=receipt(example);
+  assert.deepEqual(verifyReceipt(api,proof),issued);
+  for(const change of [{extra:[]},{prices:[]},{source:'other'},{weightsSha256:'x'.repeat(64)},
+    {signalSha256:'1234'},{studySha256:'1'.repeat(64)},{preliminary:false},
+    {issuedAt:proof.issuedAt.replace('.000Z','Z')},{fetchedAt:new Date(date+1).toISOString()},
+    {counts:{...proof.counts,other:556}},{counts:{...proof.counts,long:556.5}},
+    {counts:{...proof.counts,medium:618}},{counts:{...proof.counts,short:555}},
+    {maturity:{...proof.maturity,short:example.entry}},{maturity:{...proof.maturity,other:example.entry}}])
+    assert.throws(()=>verifyReceipt(api,{...proof,...change}));
+  assert.throws(()=>verifyReceipt(api,null));
+  const folder=root+'receipts/';
+  if(existsSync(folder))for(const name of readdirSync(folder)){
+    const raw=readFileSync(folder+name,'utf8'),doc=JSON.parse(raw);
+    assert.equal(name,verifyReceipt(api,doc).day+'.json');
+    assert.equal(raw,JSON.stringify(doc,null,2)+'\n');
   }
 });
 

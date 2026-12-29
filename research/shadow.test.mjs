@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import acceptance from '../scripts/acceptance.cjs';
 import {signalWindow,panel,createOnce,receipt,buildSignal} from './challenger/shadow.mjs';
-import {dailyURL,requestDay} from './challenger/collect.mjs';
+import {dailyURL,requestDay,missingObservation} from './challenger/collect.mjs';
 
 const api=await acceptance.contracts();
 const close=Date.parse('2026-12-29T21:00:00Z'),now=close+60000;
@@ -71,6 +71,16 @@ test('來源禁止存取或限速立即停止，不重新導向或回填舊資�
   result.meta.regularMarketTime=close/1000;
   result.timestamp[0]-=86400;
   assert.equal(await requestDay('SPY',window,fetcher,at),null);
+});
+
+test('單檔逾時或連線中斷列缺，拒絕存取、憑證、轉向和未預期錯誤中止',()=>{
+  const failed=code=>new TypeError('fetch failed',{cause:{code}});
+  for(const error of [failed('ECONNRESET'),failed('ETIMEDOUT'),failed('UND_ERR_SOCKET'),
+    new DOMException('timeout','TimeoutError'),new SyntaxError('invalid feed')])
+    assert.equal(missingObservation(error),true);
+  for(const error of [new Error('Provider refused access 429'),failed('ERR_TLS_CERT_ALTNAME_INVALID'),
+    failed('ENOTFOUND'),new TypeError('fetch failed'),new TypeError('unexpected',{cause:{code:'ETIMEDOUT'}})])
+    assert.equal(missingObservation(error),false);
 });
 
 test('基準缺檔、非法日曆或名單外股票均不能產生候選訊號',()=>{

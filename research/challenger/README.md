@@ -22,12 +22,15 @@ git diff --exit-code -- research/challenger/REPORT.md
 ```sh
 node research/horizons/download.mjs --verify
 npm run challenger:verify
+node --max-old-space-size=4096 research/challenger/check-prefix.mjs
 python -m research.challenger.audit
 ```
 
 - Node.js 重算開發選擇與保留區輸出，逐字比較已提交的 JSON，將最後一次季度擬合留在已忽略的 `scratchpad/h2/`。第二階段單獨由最後 253 個交易日重新推論，逐股對照既有 H1 分數及波段價位，再核對兩個候選的預測指紋。
-- Python 按 `research/expanded/requirements.txt` 安裝環境，從同一份真實行情獨立產生特徵、結果及排序，用 scikit-learn 重做 48 次季度擬合與 36 條投組路徑。比較樣本數、訓練截止日、IC、MAE、方向命中、淨報酬、最大回撤、Sharpe 和成交筆數。
+- Python 按 `research/expanded/requirements.txt` 安裝環境，從同一份真實行情獨立產生特徵、結果及排序，用 scikit-learn 重做 48 次季度擬合與 36 條投組路徑。比較樣本數、訓練截止日、IC、MAE、方向命中、淨報酬、最大回撤、Sharpe 和成交筆數。另核對同期 SPY、分年 IC、零預測誤差及每項 10,000 次按日期配對的區塊重抽，包含同時下界及長期樣本不足的判斷。
 - 既有開發及驗證結果禁止覆寫。`--develop` 和 `--evaluate` 是首次封存步驟，已有結果應使用 `--verify`。正式網站不會載入研究資料或候選權重。
+
+時間截斷檢查移除 2026-03-31 之後所有日線後重算，逐季比對模型指紋、訊號日配對分數、波段價位、已到期標籤與此前完整輪次的配置。同一份資料與原本六項設計未改動。短、中、長期分別核對 37,703、37,656、37,493 筆，未到期的 1,830、7,311、30,302 筆均無結果。這只能排除這個截點下可偵測的未來資料依賴。
 
 ## 時間切分和評量
 
@@ -47,7 +50,7 @@ A 使用 H1 十項特徵。B 使用當日十八項特徵的等級。兩者皆為
 
 ## 研究用配對結算
 
-在入場前另行留存首次公開收據至 `research/challenger/receipts/<交易日>.json`，以版本歷史的時間戳核對它當時已存在。日後若私有預測、收據或封存研究不符，結算應中止。不要用事後重建的檔案替補。
+產生首次私有預測後，在次日開盤前執行 `npm run challenger:receipt`。指令會重讀私有預測，檢查日期、權重、雜湊、交易日曆、筆數及完整欄位，再於 `research/challenger/receipts/<交易日>.json` 建立不可覆寫的公開收據。單一股票連線逾時或中斷算缺價，來源拒絕、憑證錯誤或其他不明錯誤則中止。入場前只提交收據，保留儲存庫的時間證明。日後若私有預測、收據或封存研究不符，結算應中止。不要用事後重建的檔案替補。
 
 ```sh
 npm run challenger:settle -- 2026-12-29 short

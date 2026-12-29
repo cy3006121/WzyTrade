@@ -1,6 +1,7 @@
 // Research only. No trading, public storage or production model changes.
 import {readFileSync,writeFileSync,mkdirSync,renameSync} from 'node:fs';
 import {join} from 'node:path';
+import {isDeepStrictEqual as equal} from 'node:util';
 import {align,predictLive,round,specs} from '../horizons/model.mjs';
 import {inferClose,symbols} from '../horizons/live.mjs';
 import {firstSession} from '../horizons/bar-policy.mjs';
@@ -130,6 +131,26 @@ export function receipt(signal){
     preliminary:signal.preliminary,source:signal.source,weightsSha256:signal.weightsSha256,
     studySha256:signal.studySha256,signalSha256:digest(signal),fetchedAt:signal.fetchedAt,
     counts:Object.fromEntries(periods.map(p=>[p,signal.values[p].length]))};
+}
+
+// The public record is deliberately a closed schema. Never copy a ticker,
+// price, free-form diagnostic, model parameter or extra field into it.
+export function verifyReceipt(api,proof){
+  const issue=Date.parse(proof?.issuedAt),start=Date.parse(proof?.fetchedAt);
+  const validDigest=v=>typeof v==='string'&&/^[0-9a-f]{64}$/.test(v);
+  if(!Number.isSafeInteger(start)||!Number.isSafeInteger(issue)||!validDigest(proof?.weightsSha256)||
+    !validDigest(proof?.signalSha256))throw Error('Invalid receipt metadata');
+  const window=signalWindow(api,issue);
+  const counts=Object.fromEntries(periods.map(key=>[key,proof.counts?.[key]]));
+  const expected={day:window.day,issuedAt:iso(issue),entry:window.entry,maturity:window.maturity,
+    preliminary:start<window.close+45*60000,source:'Yahoo Finance',weightsSha256:proof.weightsSha256,
+    studySha256:hash(readFileSync(root+'results.json')),signalSha256:proof.signalSha256,
+    fetchedAt:iso(start),counts};
+  if(start<window.close+60000||start>issue||issue>=window.nextOpen||
+    window.day<=universe.dates.at(-1)||!window.day.startsWith('2026-12-')||
+    Object.values(counts).some(n=>!Number.isSafeInteger(n)||n<556||n>617)||!equal(proof,expected))
+    throw Error('Invalid receipt schema, counts or time bounds');
+  return window;
 }
 
 // Create a complete immutable first observation or leave no target file.

@@ -9,11 +9,19 @@ import {closedBars} from '../../backend/live/publish.mjs';
 import {symbols} from '../horizons/live.mjs';
 import {chartURL} from '../horizons/download.mjs';
 import universe from '../universe.json' with {type:'json'};
-import {buildSignal,createOnce,frozenModels,receipt,signalWindow,work} from './shadow.mjs';
+import {buildSignal,createOnce,frozenModels,receipt,signalWindow,verifyReceipt,work} from './shadow.mjs';
 
 const minute=60_000;
 const destination=join(work,'private-signals');
 const fatal=new Set([401,403,429]);
+const transportFaults=new Set(['ECONNRESET','ETIMEDOUT','UND_ERR_CONNECT_TIMEOUT','UND_ERR_SOCKET']);
+
+// One missing row is reported as missing, never retried or filled. A
+// refusal, unsafe redirect, configuration error or code defect must abort.
+export function missingObservation(error){
+  return ['TimeoutError','AbortError','SyntaxError'].includes(error?.name)||
+    (error instanceof TypeError&&error.message==='fetch failed'&&transportFaults.has(error.cause?.code));
+}
 
 export function dailyURL(ticker,window,now){
   if(!Number.isSafeInteger(now)||now<window.close+minute||now>=window.nextOpen)
@@ -72,7 +80,7 @@ export async function gather(window){
       let bars;
       try{bars=await load(key)}
       catch(e){
-        if(!['TimeoutError','AbortError','SyntaxError'].includes(e.name)){
+        if(!missingObservation(e)){
           stopped=true;
           throw e;
         }
@@ -97,6 +105,7 @@ export async function main(){
   const {begin,histories}=await gather(window);
   const record=buildSignal(window,models,histories,begin);
   const proof=receipt(record);
+  verifyReceipt(api,proof);
   createOnce(destination,window.day,record);
   console.log(JSON.stringify(proof,null,2));
 }

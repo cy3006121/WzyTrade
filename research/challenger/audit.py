@@ -136,6 +136,30 @@ def replay(dates, picks, spec, task, fee, slip):
             math.sqrt(252)*daily.mean()/daily.std(ddof=1), stats["filled"]]
 
 
+def audit_interval(series, days, ref):
+    """Pair on dates, reconstruct the specified seed, then draw entire blocks."""
+    x = np.asarray(series, dtype=float)
+    n, width = len(x), math.ceil(days / 5)
+    if n < 4 * width or not np.isfinite(x).all():
+        require(ref is None, 'not enough independent blocks')
+        return
+    require(ref and ref['block'] == width and ref['sessions'] == n, 'resampling calendar')
+    blocks, draws = math.ceil(n / width), 10000
+    state = 20261229
+    # Use integer arithmetic to recover the JS sample origins exactly.
+    starts = np.empty(draws * blocks, dtype=np.int64)
+    for k in range(len(starts)):
+        state = (1664525 * state + 1013904223) % 2**32
+        starts[k] = (state * n) // 2**32
+    index = starts.reshape(draws, blocks, 1) + np.arange(width)
+    means = x[index.reshape(draws, -1)[:, :n] % n].mean(axis=1)
+    # The frozen protocol reports order statistics without interpolation.
+    limits = np.sort(means)[[249, 9749, draws // 240 - 1]]
+    np.testing.assert_allclose([x.mean(), *limits],
+                               [ref['estimate'], *ref['ci95'], ref['simultaneousLower']],
+                               atol=5.1e-8, rtol=0, err_msg='paired moving blocks')
+
+
 def audit_period(period, dates, symbols, data, base, selection, report):
     spec = SPECS[period]
     h, look = spec[:2]
@@ -172,26 +196,57 @@ def audit_period(period, dates, symbols, data, base, selection, report):
                                      key=lambda r: (-r[1], r[0]))
                     picks[name].append((t, [s for s, _ in ordered[:10]]))
         loss, hit, ic, old = [], [], [], []
+        zero, prior_loss, prior_hit, gain, stamp, counts = [], [], [], [], [], []
         for t, _, ok, label in samples:
             if t < start:
                 continue
-            pred, actual = scores[t][ok], label[task]
+            pred, actual, prior = scores[t][ok], label[task], signals[t][2][ok]
+            stamp.append(dates[t][:4])
+            counts.append(len(actual))
+            zero.extend(np.abs(actual))
+            if task == "equity":
+                prior_loss.extend(np.abs(prior-actual))
+                prior_hit.extend(np.sign(prior) == np.sign(actual))
+                gain.append(np.mean(np.abs(prior-actual)-np.abs(pred-actual)))
             loss.extend(np.abs(pred-actual))
             hit.extend(np.sign(pred) == np.sign(actual))
             ic.append(spearmanr(pred, actual).statistic)
-            old.append(spearmanr(signals[t][2][ok], actual).statistic)
+            old.append(spearmanr(prior, actual).statistic)
         a = target['all']
         require(len(loss) == a['n'] and len(ic) == a['sessions'], 'evaluation counts')
         np.testing.assert_allclose([np.mean(loss), 100*np.mean(hit), np.mean(ic), np.mean(old)],
                                    [a['candidateMAE'], a['directionPct'], a['candidateIC'], a['baseIC']],
                                    atol=5.1e-8, rtol=0, err_msg=period+' '+task+' scores')
+        np.testing.assert_allclose(np.mean(zero), a['zeroMAE'], atol=5.1e-8, rtol=0)
+        audit_interval(np.subtract(ic, old), h, a['icChange'])
+        if task == "equity":
+            audit_interval(gain, h, a['maeReduction'])
+            np.testing.assert_allclose([np.mean(prior_loss), 100*np.mean(prior_hit)],
+                                       [a['baseMAE'], a['baseDirectionPct']], atol=5.1e-8, rtol=0)
+        else:
+            require(all(a[k] is None for k in ['maeReduction', 'baseMAE', 'baseDirectionPct']),
+                    'incompatible baseline targets')
+        for year, annual in target['years'].items():
+            index = np.asarray(stamp) == year
+            require(annual['n'] == np.asarray(counts)[index].sum() and
+                    annual['sessions'] == index.sum(), 'annual signal dates')
+            if index.any():
+                np.testing.assert_allclose([np.asarray(ic)[index].mean(), np.asarray(old)[index].mean()],
+                                           [annual['candidateIC'], annual['baseIC']], atol=5.1e-8, rtol=0)
+            else:
+                require(annual['candidateIC'] is None and annual['baseIC'] is None, 'unmatured IC')
         for cost, (fee, slip) in COSTS.items():
+            bench = [(t, ['SPY'] * 10) for t in sorted(rebalance)]
+            stats = replay(dates, bench, spec, 'equity', fee, slip)
+            spy = target['portfolios'][cost]['spy']
+            np.testing.assert_allclose(stats[:3], [spy[k] for k in ('netPct', 'maxDrawdownPct', 'sharpe')],
+                                       atol=5.1e-7, rtol=0, err_msg='SPY benchmark')
             for name, selected in picks.items():
                 actual = replay(dates, selected, spec, task, fee, slip)
                 entry = target['portfolios'][cost][name]
                 np.testing.assert_allclose(actual, [entry[k] for k in ('netPct', 'maxDrawdownPct', 'sharpe', 'trades')],
                                            atol=5.1e-7, rtol=0, err_msg=period+' '+task+' '+cost+' '+name)
-        print(period, task, len(loss), 'labels, 8 quarterly refits and 6 portfolios OK', flush=True)
+        print(period, task, len(loss), 'labels, 8 quarterly refits, 6 portfolios, SPY, years and intervals OK', flush=True)
 
 
 def main():

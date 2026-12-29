@@ -10,7 +10,7 @@ import {symbols} from '../horizons/live.mjs';
 import {simulate} from '../performance/execution.mjs';
 import {statistics,planStats} from '../performance/metrics.mjs';
 import {hash,readJSON,root} from './data.mjs';
-import {work,createOnce,panel,frozenModels,signalWindow,receipt} from './shadow.mjs';
+import {work,createOnce,panel,frozenModels,signalWindow,receipt,verifyReceipt} from './shadow.mjs';
 import {gather} from './collect.mjs';
 import {realized,tasks} from './features.mjs';
 import {pick} from './walk.mjs';
@@ -29,12 +29,7 @@ export function verifyIssue(api,signal,proof,models){
      signal.source!=='Yahoo Finance'||signal.weightsSha256!==sha(models)||
      signal.studySha256!==hash(readFileSync(root+'results.json'))||!/^([a-f0-9]{64})$/.test(signal.inputSha256))
     throw Error('Missing or altered first observation');
-  const issue=Date.parse(signal.issuedAt),start=Date.parse(signal.fetchedAt);
-  const window=signalWindow(api,issue);
-  if(!Number.isSafeInteger(start)||start<window.close+minute||start>issue||issue>=window.nextOpen||
-    !/^2026-12-(19|2\d|3[01])$/.test(signal.day)||signal.day!==window.day||signal.entry!==window.entry||
-    !equal(signal.maturity,window.maturity)||signal.preliminary!==(start<window.close+45*minute))
-    throw Error('Invalid issue window');
+  verifyReceipt(api,proof);
   for(const p of Object.keys(specs)){
     const values=signal.values[p];
     if(values.length<556||values.length>617||new Set(values.map(r=>r.ticker)).size!==values.length||
