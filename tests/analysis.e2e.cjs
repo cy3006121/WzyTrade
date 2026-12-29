@@ -1,0 +1,124 @@
+// Exercise the exact artifact read by GitHub Pages. Block upstream services to test
+// offline analysis and to avoid sending the acceptance run's searches to providers.
+const {chromium}=require('playwright-core');
+const {createServer}=require('node:http');
+const {readFileSync,mkdirSync}=require('node:fs');
+const assert=require('node:assert/strict');
+const html=readFileSync('docs/index.html');
+const server=createServer((req,res)=>{
+  res.writeHead(200,{'Content-Type':'text/html;charset=utf-8'});
+  res.end(html);
+});
+async function run(){
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const url='http://127.0.0.1:'+server.address().port;
+  const b=await chromium.launch({channel:'chrome',headless:true});
+  try{
+    for(const [name,width,height] of [['desktop',1440,1080],['mobile',390,844],['compact',320,740]]){
+      const context=await b.newContext({viewport:{width,height},isMobile:width<500,hasTouch:width<500,locale:'zh-TW',deviceScaleFactor:1});
+      const p=await context.newPage();
+      p.setDefaultTimeout(5500);
+      const errors=[],requests=[];
+      p.on('pageerror',e=>errors.push(e.message));
+      await p.route('**/*',r=>{
+        const u=r.request().url();
+        if(u.startsWith(url+'/'))return r.continue();
+        requests.push(u);return r.abort();
+      });
+      const sel=q=>p.locator(q);
+      const button=(label)=>p.getByRole('button',{name:label,exact:true});
+      const ensure=async(state)=>{
+        const dims=await p.evaluate(()=>[document.documentElement.clientWidth,document.documentElement.scrollWidth]);
+        assert.ok(dims[1]<=dims[0]+1,name+' '+state+' overflow '+dims);
+        const overflow=await p.locator('.hv-panel,.wa-actions,.wa-editor,.wa-shortcuts,.hv-meta,.hv-factor').evaluateAll(els=>els.filter(e=>e.scrollWidth>e.clientWidth+2).map(e=>[e.className,e.clientWidth,e.scrollWidth]));
+        assert.deepEqual(overflow,[],name+' '+state+' '+JSON.stringify(overflow));
+        assert.deepEqual(errors,[]);
+      };
+      const capture=async suffix=>p.screenshot({path:'scratchpad/'+name+suffix+'.png',animations:'disabled'});
+      const search=sel('.wz-dir-input input');
+      const change=async q=>{await search.fill(q);await search.press('Enter')};
+      const tab=key=>sel('#hv-'+key).click();
+      try{
+        await p.goto(url+'/#analysis',{waitUntil:'domcontentloaded'});
+        await sel('.hv-number').waitFor();
+        await p.evaluate(()=>document.fonts.ready);
+        await ensure('NOK');
+        await capture('');
+        assert.equal(await sel('.wm-chart iframe').count(),0);
+        await Promise.all([
+          p.waitForRequest(r=>r.url().includes('advanced-chart')),
+          sel('.wm-chart summary').click(),
+        ]);
+        await sel('.wm-chart iframe').waitFor({state:'attached'});
+        await sel('.wm-chart summary').click();
+        assert.equal(await sel('.hv-company h2').innerText(),'NOK');
+        await button('收藏 NOK').click();
+        await change('CRWV');
+        assert.equal(await sel('.hv-company h2').innerText(),'CRWV');
+        await tab('medium');
+        await sel('.hv-evidence summary').click();
+        assert.equal(await sel('.hv-factor').count(),10);
+        await sel('.hv-validation summary').click();
+        const table=sel('.hv-backtest tbody');
+        const ten=await table.innerText();
+        await sel('.hv-test-head button').last().click();
+        assert.notEqual(await table.innerText(),ten);
+        await sel('.hv-test-head button').first().click();
+        assert.equal(await table.innerText(),ten);
+        await ensure('CRWV evidence and performance');
+        await sel('.hv-backtest').scrollIntoViewIfNeeded();
+        await capture('-backtest');
+        await tab('long');
+        await sel('.hv-meta select').selectOption({index:1});
+        assert.equal(await sel('.hv-meta select').inputValue(),'2026-11-30');
+        await ensure('historical');
+        await button('回到最新快照').click();
+        await sel('.wa-actions button').nth(0).click();
+        await ensure('reminder');
+        await button('設定新預測提醒').click();
+        await sel('.wa-actions button').nth(1).click();
+        await ensure('plan');
+        await capture('-plan');
+        await button('加入本機追蹤').click();
+        await p.reload({waitUntil:'domcontentloaded'});
+        await sel('.hv-number').waitFor();
+        assert.equal(await sel('.hv-company h2').innerText(),'CRWV');
+        await sel('.wa-actions button').nth(2).click();
+        assert.equal(await sel('.wa-record').count(),2);
+        await ensure('tracking');
+        await button('取消提醒').click();
+        await button('取消追蹤').click();
+        await button('關閉視窗').click();
+        await p.getByRole('group',{name:'收藏股票'}).getByRole('button',{name:'NOK'}).click();
+        await button('取消收藏 NOK').click();
+        await change('輝達');
+        await sel('.hv-legacy').waitFor();
+        await change('BRK-B');
+        assert.equal(await sel('.hv-company h2').innerText(),'BRK.B');
+        await change('VYLR');
+        await tab('long');
+        await sel('.hv-missing').waitFor();
+        assert.equal(await sel('.hv-number').count(),0);
+        await search.fill('NOT_A_TICKER_888');
+        assert.match(await sel('.wz-dir-count').innerText(),/找不到/);
+        await search.press('Escape');
+        await ensure('missing');
+        await button('清除紀錄').click();
+        await sel('a[href="#analysis/sim"]').first().click();
+        await sel('.wm-switch').waitFor();
+        await sel('.wm-switch a').click();
+        await sel('.hv-panel').waitFor();
+        assert.ok(!requests.some(u=>u.includes('technical-analysis')));
+        assert.ok(requests.some(u=>u.includes('advanced-chart')));
+        assert.deepEqual(errors,[]);
+        console.log('PASS',name,width,height,b.version());
+      }catch(e){
+        await capture('-issue');
+        console.log('ERROR',name,errors,await p.locator('body').innerText().then(t=>t.slice(0,840)));
+        console.error(e);process.exitCode=1;
+      }finally{await context.close()}
+    }
+  } finally {await b.close()}
+}
+mkdirSync('scratchpad',{recursive:true});
+run().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close());

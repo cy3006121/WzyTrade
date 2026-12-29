@@ -104,7 +104,7 @@ export function Directory({selected,onChoose}:{selected:Listing;onChoose:(s:List
           aria-autocomplete="list" aria-controls={menu} aria-expanded={open}
           aria-activedescendant={hasActive?option(index):undefined}
           autoComplete="off" autoCapitalize="characters" spellCheck={false} autoCorrect="off"
-          enterKeyHint="search" placeholder="代號或公司名稱，如 NOK、輝達" maxLength={72}
+          enterKeyHint="search" placeholder="股票代號或公司名稱" maxLength={72}
           value={query} onChange={e=>edit(e.target.value)} onKeyDown={keys}
           onFocus={()=>setOpen(true)} onClick={()=>setOpen(true)}/>
         {query&&<button type="button" aria-label="清除搜尋" onClick={()=>{edit('');input.current?.focus()}}><X size={17}/></button>}

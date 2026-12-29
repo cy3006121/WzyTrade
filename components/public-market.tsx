@@ -1,11 +1,16 @@
 'use client';
-import {useEffect,useState} from 'react';
-import {ArrowUpRight,CalendarCheck2,ChevronRight,ExternalLink,FlaskConical,Radio,RefreshCw} from 'lucide-react';
+import {lazy,Suspense,useEffect,useState} from 'react';
+import {ArrowUpRight,CalendarCheck2,ChevronDown,ChevronRight,FlaskConical,Radio,RefreshCw} from 'lucide-react';
 import {SectionHeading} from './interface';
-import {Directory,listings,type Listing} from './listings';
+import {listings,type Listing} from './listings';
 import {archived,parseDailyDocument,snapshotUrl,tvFrame,type Daily} from '@/lib/public-feed';
 import history from '@/lib/expanded-results.json';
 import './public-market.css';
+// Keep styles in the initial export for the single-file GitHub Pages build.
+import '@/app/analysis-tools.css';
+import '@/app/horizon-view.css';
+
+const ForecastDesk=lazy(()=>import('./horizon-view'));
 
 type Phase='loading'|'cached'|'verified'|'unavailable';
 const key='wzy:official:daily:1';
@@ -92,7 +97,7 @@ function Widget({widget,settings,title,link}:{widget:Parameters<typeof tvFrame>[
  const [host,setHost]=useState('');
  useEffect(()=>{if(location.protocol!=='file:')setHost(location.origin+location.pathname)},[]);
  return <div className="wm-widget">
-   {host?<iframe key={widget+String(settings.symbol||'market')} title={title} referrerPolicy="origin" allowFullScreen
+   {host?<iframe key={widget+String(settings.symbol||'market')} loading="lazy" title={title} referrerPolicy="origin" allowFullScreen
       src={tvFrame(widget,settings,host)} sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms"/>:
       <div className="wm-empty">連線後可開啟行情</div>}
    <div className="wm-credit"><a href={link} target="_blank" rel="noreferrer">{title} · TradingView <ArrowUpRight size={14}/></a><span>資料可能延遲</span></div>
@@ -111,29 +116,47 @@ export function OfficialOverview({feed}:{feed:Feed}){
 }
 const initial=listings.find(s=>s.ticker==='NOK')||listings[0];
 const coverage:Record<string,(string|number|null)[]>=history.coverage;
-export function PublicAnalysis({feed}:{feed:Feed}){
- const [stock,set]=useState<Listing>(initial);
- useEffect(()=>{try{const s=localStorage.getItem('wzy:last-quote');set(listings.find(l=>l.ticker===s)||initial)}catch{}},[]);
- function choose(s:Listing){set(s);try{localStorage.setItem('wzy:last-quote',s.ticker)}catch{}}
- const {ticker,exchange,name,sector}=stock,symbol=exchange+':'+ticker;
+function DailyChart({stock}:{stock:Listing}) {
+ const [open,setOpen]=useState(false);
+ const {ticker,exchange}=stock, symbol=exchange+':'+ticker;
  const link=tv+'/symbols/'+exchange+'-'+ticker+'/';
+ return <details className="panel wm-box wm-chart" onToggle={e=>setOpen(e.currentTarget.open)}>
+   <summary>
+     <span><strong>{ticker}</strong> 日 K 線</span>
+     <span>{exchange} · TradingView <ChevronDown size={17}/></span>
+   </summary>
+   <p>行情時間依圖表來源而定。外部報價不參與推論、提醒或結算。
+     <a href={link} target="_blank" rel="noreferrer">前往來源網站 <ArrowUpRight size={14}/></a>
+   </p>
+   {open && location.protocol!=='file:' &&
+     <Widget widget="advanced-chart" settings={{symbol,autosize:true,interval:'D',timezone:'America/New_York',theme:'dark',style:'1',allow_symbol_change:false,hide_side_toolbar:true,withdateranges:true,save_image:false,support_host:tv}} title={ticker+' 日 K 線'} link={link}/>}
+ </details>;
+}
+export function PublicAnalysis({feed}:{feed:Feed}){
+ const [stock,set]=useState<Listing|null>(null);
+ useEffect(()=>{
+   let last:string|null=null;
+   try{last=localStorage.getItem('wzy:last-quote')}catch{}
+   set(listings.find(s=>s.ticker===last)||initial);
+ },[]);
+ function choose(s:Listing){
+   set(s);
+   try{localStorage.setItem('wzy:last-quote',s.ticker)}catch{}
+ }
+ if(!stock)return <p role="status">正在讀取個股分析…</p>;
+ const {ticker}=stock;
  const h=coverage[ticker];
  return <section className="wm-live">
-   <SectionHeading main english="美股行情" title="個股分析" action={<a href="#analysis/sim" className="secondary-button"><FlaskConical size={15}/>模擬試算</a>}/>
-   <Directory selected={stock} onChoose={choose}/>
-   <article className="panel wm-box">
-     <div className="as-top"><h2><strong>{ticker}</strong> {name}</h2><span>{exchange}　·　{sector}</span></div>
-     <p>股價與技術指標由 TradingView 提供，更新時間以圖表為準。休市、報價延遲或部分代號未支援時，可<a href={link} target="_blank" rel="noreferrer">到來源網站查詢 <ExternalLink size={13}/></a>。</p>
-     <div className="wm-quotes">
-       <Widget widget="advanced-chart" settings={{symbol,autosize:true,interval:'D',timezone:'America/New_York',theme:'dark',style:'1',allow_symbol_change:false,hide_side_toolbar:true,withdateranges:true,save_image:false,support_host:tv}} title={ticker+' 日 K 線'} link={link}/>
-       <Widget widget="technical-analysis" settings={{...common,symbol,interval:'1D',showIntervalTabs:true,displayMode:'single'}} title={ticker+' 技術分析'} link={link+'technicals/'}/>
-     </div>
-   </article>
+   <SectionHeading main english="WzyTrade 自主模型" title="個股分析" action={<a href="#analysis/sim" className="secondary-button"><FlaskConical size={15}/>模擬試算</a>}/>
+   <Suspense fallback={<p role="status">正在讀取歷史模型結果…</p>}>
+     <ForecastDesk stock={stock} onChoose={choose}/>
+   </Suspense>
+   <DailyChart key={ticker} stock={stock}/>
    <article className="panel wm-summary">
-     <div className="as-top"><h3 className="as-title">WzyTrade 研究紀錄</h3><Status feed={feed}/></div>
+     <div className="as-top"><h3 className="as-title">盤後統計與原短線投組研究</h3><Status feed={feed}/></div>
      <div className="wm-foot"><p>正式版最近一期取得 {feed.rows[0].covered} 檔行情，{feed.rows[0].passed} 檔通過初篩。<br/>
-       {ticker} 在截至 {history.end} 的歷史研究中有 {h[1]} 筆日線，{h[3]} 個評分日。個股圖表不會寫入模擬計畫。</p>
-       <a href="#validation/expanded">查看回測 <ChevronRight size={15}/></a></div>
+       {ticker} 在截至 {history.end} 的短線投組研究中有 {h[1]} 筆日線，{h[3]} 個評分日。此研究與三期個股預測分開驗證。</p>
+       <a href="#validation/expanded">查看投組回測 <ChevronRight size={15}/></a></div>
    </article>
  </section>
 }

@@ -23,13 +23,17 @@
 .wm-empty{display:grid;place-items:center;color:#afbccb}
 .wm-credit{margin-top:5px;font-size:.8rem}
 .wm-credit a{color:#8cb6ff}
-.wm-quotes{display:grid;grid-template-columns:minmax(0,2.35fr) minmax(298px,1fr);gap:16px}
 .wm-box+.wm-summary .wm-foot{margin-top:12px}
+.wm-chart summary,.wm-chart summary span{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.wm-chart summary{cursor:pointer;justify-content:space-between;min-height:44px}
+.wm-chart summary::-webkit-details-marker{display:none}
+.wm-chart summary span+span{font-size:.87rem;color:#adbed0}
+.wm-chart summary strong,.wm-chart summary svg{color:var(--gold)}
+.wm-chart[open] summary svg{transform:rotate(180deg)}
+.wm-chart:not([open]){padding-block:8px}
 .wm-switch{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:15px;font-size:.9rem;color:#b7c4d3}
 .wm-switch a{color:var(--gold);font-weight:600}
 @media(max-width:940px){
- .wm-quotes{grid-template-columns:minmax(0,1fr);gap:0}
- .wm-quotes .wm-widget:last-child iframe{height:400px}
  .wm-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
  .wm-grid>div:first-child{grid-column:span 2}
 }
@@ -40,7 +44,6 @@
  .wm-grid>div:first-child{grid-column:span 2}
  .wm-status,.wm-grid span,.wm-box p,.wm-foot p,.wm-credit a{font-size:.82rem}
  .wm-widget iframe{height:418px}
- .wm-quotes .wm-widget:first-child iframe{height:395px}
  .wm-days button{flex:1;padding:6px;font-size:.8rem;white-space:nowrap}
  .wm-status{gap:4px 7px}
  .wm-widget{margin-inline:-5px}
