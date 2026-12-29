@@ -23,11 +23,17 @@ declare
   current_cycle timestamptz:=date_trunc('minute',now())-make_interval(mins=>phase);
   opening timestamptz;
   closing timestamptz;
+  fresh_from timestamptz;
 begin
   if phase=4 or not pg_try_advisory_xact_lock(617,5) then return 0; end if;
   select opens_at,closes_at into opening,closing from public.market_sessions
     where current_cycle between opens_at and closes_at+interval '15 minutes';
   if opening is null then return 0; end if;
+  -- The repair wave is at minute 3 but the published snapshot is at
+  -- minute 4. Include the observed dispatch latency (under five seconds).
+  -- Never age a regular-session trade past the exchange close, or allow
+  -- a quote that has not yet occurred. The worker rechecks actual age.
+  fresh_from:=greatest(opening,least(current_cycle+interval '4 minutes 5 seconds',closing)-interval '15 minutes');
   if exists(select from wzy_private.quotes q join net._http_response r on q.request_id=r.id
     where r.status_code=429 and q.sent_at>now()-interval '30 minutes') then return 0; end if;
   with batches as (
@@ -51,9 +57,11 @@ begin
              and jsonb_typeof(v#>'{response,0,meta,previousClose}')='number'
              and v#>>'{response,0,meta,regularMarketTime}' ~ '^[0-9]{10}$'
              and v#>>'{response,0,meta,regularMarketTime}' between
-               extract(epoch from greatest(opening,least(now(),closing)-interval '15 minutes'))::bigint::text and
+               extract(epoch from fresh_from)::bigint::text and
                extract(epoch from least(now(),closing+interval '5 minutes'))::bigint::text)))))
-    order by b.slot limit 11
+    -- Missing waves and transport failures have priority over aging rows.
+    order by (q.cycle is distinct from current_cycle or r.status_code is distinct from 200 or
+      coalesce(r.timed_out,false)) desc,b.slot limit 11
   )
   insert into wzy_private.quotes(batch,sent_at,request_id,cycle,attempt)
     select slot,now(),net.http_get(url=>'https://query1.finance.yahoo.com/v7/finance/spark?interval=5m&range=1d&symbols='||
