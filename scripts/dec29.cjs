@@ -255,6 +255,12 @@ async function main(){
   for(const c of checks)if(c.status==='rejected')throw c.reason;
   check(equal(checks[0].value,checks[1].value),'桌面與手機模型結果或頁面版本不一致');
   if(w.watching)check(Date.now()<w.deadline,'驗收截止時間已過');
+  if(mode==='close'){
+    const {report}=await import(require('node:url').pathToFileURL(resolve('scripts/plan-report.mjs')).href);
+    const plans=await report(api,w.settled);
+    note(plans.text);
+    if(plans.warning)note('⚠️ P1 附表有資料待核對。');
+  }
   note('PASS '+mode+' · '+(w.watching?'兩個畫面各有三筆完整發布、連續兩次變動且未重載':w.mode==='close'?'已核對當日收盤、推論、封存與結算':'僅為相容性預檢，未驗收盤中更新'));
 }
 module.exports={windowFor};

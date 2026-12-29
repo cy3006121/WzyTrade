@@ -10,6 +10,21 @@ const {symbols}=scope;
 const {windowFor,validateMarket,progress}=acceptance;
 const at=(mode,date)=>windowFor(api,mode,Date.parse(date+'Z'));
 
+test('僅交接日舊檔相容性檢查可缺少首輪盤後狀態，仍拒絕失敗、版本錯誤及降級',()=>{
+  const updatedAt='2026-12-29T19:54:04.135Z';
+  const market={asOf:'2026-12-29',checkedAt:updatedAt,status:'ok',attempts:3,reason:'OK'};
+  const raw={schema:1,updatedAt,market};
+  const w=at('smoke','2026-12-29T20:00');
+  const apiAt={...api,parseHealth:v=>api.parseHealth(v,Date.parse(updatedAt))};
+  const check=(r,window=w,legacy=true)=>acceptance.validateHealth(apiAt,r,window,{updatedAt},legacy);
+  assert.doesNotThrow(()=>check(raw));
+  assert.throws(()=>check(raw,w,false),/推論/);
+  for(const mode of ['watch','close'])assert.throws(()=>check(raw,{...w,mode}),/推論/);
+  assert.throws(()=>check(raw,{...w,settled:market.asOf}),/推論/);
+  assert.throws(()=>check({...raw,market:{...market,status:'degraded'}}),/行情/);
+  assert.throws(()=>check({...raw,close:{...market,status:'failed'}}),/推論/);
+});
+
 test('Pages acceptance protects the existing run and skips exchange holidays',()=>{
   assert.ok(at('watch','2026-12-29T15:07').skip);
   assert.ok(at('close','2026-12-29T23:37').skip);
@@ -33,12 +48,14 @@ test('Pages acceptance separates trading and settled dates across DST, early clo
   assert.throws(()=>at('close','2027-11-26T18:44'),/收盤/);
 });
 test('真實前瞻報告分開未到期、零值與負相關',()=>{
-  const empty={n:0,sessions:0,mae:null,baselineMae:null,hitRate:null,ic:null,drift:'pending'};
+  const empty={n:0,sessions:0,mae:null,baselineMae:null,hitRate:null,ic:null,drift:'pending',late:0,missing:0,unavailable:1};
   const text=acceptance.forwardSummary({asOf:'2026-12-30',periods:{
-    short:{n:617,sessions:1,mae:0,baselineMae:1.1,hitRate:40.2,ic:-.05,drift:'pending'},
+    short:{...empty,n:617,sessions:1,mae:0,baselineMae:1.1,hitRate:40.2,ic:-.05},
     medium:empty,long:empty}});
   assert.match(text,/15 日\|617\|1\|0.0000\|1.1000\|40.2000%\|-0.0500/);
   assert.match(text,/252 日\|0\|0\|待到期/);
+  assert.match(text,/待觀察\|0\|0\/1/);
+  assert.doesNotMatch(text,/NaN|undefined/);
 });
 
 const session={session_date:'2026-12-30',opens_at:'2026-12-30T14:30:00Z',closes_at:'2026-12-30T21:00:00Z'};
