@@ -1,0 +1,47 @@
+name: WzyTrade 2026-12-29 · 發布驗收
+on:
+  push:
+    branches:
+      - codex/release-check-20261229
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wzytrade-check-20261229
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.repository == 'cy3006121/WzyTrade'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify reviewed release artifacts
+        run: |
+          set -eu
+          npm ci --ignore-scripts --no-fund --no-audit
+          node scripts/model-registry.mjs
+          node scripts/build-worker.mjs
+          cmp scratchpad/worker.mjs release/20261229/worker.mjs
+          sha256sum -c release/20261229/checksums.txt
+          node --check scripts/dec29.cjs
+      - name: Check the actual public site using Chrome
+        run: |
+          set -eu
+          mode="$(cat release/20261229/mode)"
+          case "$mode" in
+            preflight|gate|after|close) ;;
+            *) exit 2 ;;
+          esac
+          echo "## Fixed release verification · $mode" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$mode" = after ]; then node release/20261229/ready.mjs; fi
+          node scripts/dec29.cjs "--$mode"
+          echo "WZYTRADE_PASS_$mode" | tee -a "$GITHUB_STEP_SUMMARY"
