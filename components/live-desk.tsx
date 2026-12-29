@@ -211,7 +211,8 @@ export function PlanSection({section, active, period, shortAction, children}:{
 
 export function LiveDesk() {
   const {active, period, expanded}=useDeskSection();
-  const official=useOfficial((!expanded&&['overview','analysis'].includes(active))||['lab','signals','tracking'].includes(active));
+  const interactive=!expanded&&['overview','analysis'].includes(active);
+  const official=useOfficial(interactive||['lab','signals','tracking'].includes(active),interactive);
   // The exported landing page only renders the market view. Activate the
   // browser-local listeners after hydration, before the first navigation.
   const [ready,setReady]=useState(false);

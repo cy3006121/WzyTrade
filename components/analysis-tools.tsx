@@ -3,9 +3,9 @@
 import {useEffect, useMemo, useState, useSyncExternalStore} from 'react';
 import {Bell, BookmarkCheck, History, Star, Target} from 'lucide-react';
 import {Modal} from './interface';
-import {horizons, type Forecast, type Period} from '@/lib/horizon-data';
+import type {horizons,Forecast,Period} from '@/lib/horizon-data';
 import {
-  comparePlan, createToolsStore, due, latestFor, markRead, planFor, planId, price,
+  comparePlan, createToolsStore, due, latestFor, markRead, observeDirections, planFor, planId, price,
   readTools, sameSelection, setReminder, togglePin, togglePlan, toolsKey, visit,
   type Reminder, type SavedPlan, type Tools,
 } from '@/lib/analysis-tools';
@@ -63,8 +63,9 @@ export function AnalysisShortcuts({ticker,onSelect}:{ticker:string; onSelect:(sy
 const terms = {short:'短期', medium:'中期', long:'長期'};
 const rules = {update:'有新預測',positive:'預測轉正',negative:'預測轉負'};
 const identity = (s:{ticker:string; period:Period}) => s.ticker + ' · ' + terms[s.period];
+type Models=typeof horizons;
 
-function ReadStatus({item}:{item:Reminder}) {
+function ReadStatus({item,horizons}:{item:Reminder;horizons:Models}) {
   if (due(horizons,item)) return <>
     <strong role="status">{horizons[item.period].asOf} 符合條件</strong>
     <button type="button" onClick={()=>update(s=>markRead(s,horizons,item))}>標為已讀</button>
@@ -83,6 +84,7 @@ function Levels({plan}:{plan:SavedPlan}) {
 }
 
 type ActionsProps = {
+  models:typeof horizons;
   ticker:string;
   period:Period;
   forecast:Forecast|null;
@@ -90,9 +92,13 @@ type ActionsProps = {
   onSelect:(ticker:string,period:Period)=>void;
 };
 
-export function AnalysisActions({ticker,period,forecast,archived,onSelect}:ActionsProps) {
+export function AnalysisActions({ticker,period,forecast,archived,onSelect,models:horizons}:ActionsProps) {
   const choice = {ticker,period};
   const {reminders,plans} = useTools();
+  useEffect(()=>{
+    if(horizons.short.sessions&&reminders.length)
+      update(s=>observeDirections(s,horizons));
+  },[horizons,reminders]);
   const [panel,show] = useState<'reminder'|'plan'|'list'|null>(null);
   const close = () => show(null);
   const current = latestFor(horizons,choice);
@@ -128,7 +134,7 @@ export function AnalysisActions({ticker,period,forecast,archived,onSelect}:Actio
       <div className="wa-editor">
         {reminder && <div className="wa-record">
           <b>{rules[reminder.condition]}時提醒{reminder.after && ' · 基準日 '+reminder.after}</b>
-          <ReadStatus item={reminder}/>
+          <ReadStatus item={reminder} horizons={horizons}/>
           <button type="button" onClick={()=>{ remove(reminder); close(); }}>取消提醒</button>
         </div>}
         {archived || (forecast && forecast.asOf !== asOf)
@@ -136,7 +142,7 @@ export function AnalysisActions({ticker,period,forecast,archived,onSelect}:Actio
             <button type="button" onClick={()=>{close();onSelect(ticker,period);}}>查看最新一期</button></>
           : <>
             <p>{asOf ? '以 '+asOf+' 為基準日。' : '本期尚無資料。'}
-              下次開啟個股分析時，會用最新一期的模型預測檢查條件。此瀏覽器只在頁內提醒，不會背景推播。</p>
+              開啟個股分析及收到新一期盤後推論時比對。只在頁內提醒，不會背景推播或讀取外部圖表報價。</p>
             <div className="wa-buttons">
               <button type="button" onClick={()=>configure('update')}>{reminder?'重新設定':'設定'}新預測提醒</button>
               {current && current.prediction<=0 && <button type="button" onClick={()=>configure('positive')}>預測轉正時提醒</button>}
@@ -150,7 +156,7 @@ export function AnalysisActions({ticker,period,forecast,archived,onSelect}:Actio
     {panel==='plan' && <Modal title="波段計畫" label={heading} onClose={close}>
       <div className="wa-editor">
         {plan ? <>
-          <b>{plan.asOf} 收盤 {price(plan.close)} · 觀察 {horizons[period].days} 個交易日</b>
+          <b>{plan.asOf} 參考價 {price(plan.close)} · 觀察 {horizons[period].days} 個交易日</b>
           <Levels plan={plan}/>
           <p>風控價位四捨五入至美分，模型預測落後 SPY 時也能觀察。加入後會保留當日價位，供你比對後續快照。此功能不會下單或推算盤中成交。</p>
           <details>
@@ -166,13 +172,13 @@ export function AnalysisActions({ticker,period,forecast,archived,onSelect}:Actio
 
     {panel==='list' && <Modal title="本機追蹤" label="個股分析" onClose={close}>
       <div className="wa-editor">
-        <p>以下比對各期間最新一期資料。波段計畫只比較快照收盤與原始價位，無法確認盤中觸價、成交或損益。</p>
+        <p>以下比對各期間最新一期資料。波段計畫只比較盤後模型參考價與保存的價位，無法確認盤中觸價、成交或損益。</p>
         {!reminders.length && !plans.length && <p>尚無追蹤項目。可在個股分析頁設定提醒或加入波段計畫。</p>}
         {!!reminders.length && <h3>個股提醒 · {reminders.length}</h3>}
         {reminders.map(r=><div className="wa-record" key={identity(r)}>
           <b>{identity(r)} · {rules[r.condition]}</b>
           {r.after ? <p>基準日 {r.after}</p> : !r.readThrough && !signals.includes(r) && <p>等待首筆資料</p>}
-          <ReadStatus item={r}/>
+          <ReadStatus item={r} horizons={horizons}/>
           <div className="wa-buttons">
             <button type="button" onClick={()=>revisit(r)}>查看最新分析</button>
             <button type="button" onClick={()=>remove(r)}>取消提醒</button>

@@ -1,14 +1,23 @@
 import scope from './watch-scope.json';
 import type {Forecast, Period} from './horizon-data';
 
-type Model = Record<Period, {days:number; asOf:string; rows:Record<string, Forecast[]>}>;
+type Model = Record<Period, {days:number; asOf:string; sessions?:string[]; rows:Record<string, Forecast[]>}>;
 type Selection = {ticker:string; period:Period};
-export type Reminder = Selection & {after:string|null; condition:'update'|'positive'|'negative'; readThrough?:string};
+export type Reminder = Selection & {after:string|null; condition:'update'|'positive'|'negative'; readThrough?:string;resetAt?:string};
 export type SavedPlan = Selection & {asOf:string; close:number; levels:NonNullable<Forecast['plan']>};
 export type Tools = {pinned:string[]; recent:string[]; reminders:Reminder[]; plans:SavedPlan[]};
 
 const tickers = new Set(scope.symbols);
 const sessions = new Map(scope.dates.map((day, index) => [day, index]));
+const endOfArchive=scope.dates.at(-1)!;
+function savedDay(day:string) {
+  if(sessions.has(day)) return true;
+  // Later publications can outlive the rolling calendar and must survive
+  // offline reads. Actual day offsets always use confirmed exchange sessions.
+  if(typeof day!=='string'||day<=endOfArchive||!/^\d{4}-\d\d-\d\d$/.test(day)) return false;
+  const date=new Date(day);
+  return date.getUTCDay()>0&&date.getUTCDay()<6&&date.toISOString().slice(0,10)===day;
+}
 const isTicker = (s:unknown):s is string => typeof s === 'string' && tickers.has(s);
 const validSelection = (x:Selection) => isTicker(x?.ticker) && ['short','medium','long'].includes(x.period);
 const validPrice = (n:number) => Number.isFinite(n) && n > 0 && n <= Number.MAX_SAFE_INTEGER;
@@ -24,15 +33,17 @@ function cleanTickers(list:unknown) {
 
 function cleanReminder(r:Reminder):Reminder|null {
   if (!validSelection(r) || !['update','positive','negative'].includes(r.condition) ||
-      !(sessions.has(r.after ?? '') || (r.after === null && r.condition === 'update'))) return null;
+      !(savedDay(r.after ?? '') || (r.after === null && r.condition === 'update'))) return null;
   const result:Reminder = {ticker:r.ticker, period:r.period, after:r.after, condition:r.condition};
-  if (r.readThrough && sessions.has(r.readThrough) && (!r.after || r.readThrough>r.after))
+  if (r.readThrough && savedDay(r.readThrough) && (!r.after || r.readThrough>r.after))
     result.readThrough = r.readThrough;
+  if (result.readThrough&&r.resetAt&&savedDay(r.resetAt)&&r.resetAt>result.readThrough)
+    result.resetAt=r.resetAt;
   return result;
 }
 
 function cleanPlan(p:SavedPlan):SavedPlan|null {
-  if (!validSelection(p) || !sessions.has(p.asOf) || !validPrice(p.close) || !p.levels) return null;
+  if (!validSelection(p) || !savedDay(p.asOf) || !validPrice(p.close) || !p.levels) return null;
   const {ticker,period,asOf,close} = p;
   const {stop,buyLow,buyHigh,tp1,tp2} = p.levels;
   const prices = [stop,buyLow,buyHigh,tp1,tp2];
@@ -135,8 +146,21 @@ export function due(models:Model, reminder:Reminder):boolean {
   if (sign * row.prediction <= 0) return false;
   // After acknowledgement, another same-sign publication is not a reversal.
   // Require an observed intervening reset, never infer one from a missing month.
-  return !readThrough || models[period].rows[ticker].some(r =>
+  return !readThrough || !!(reminder.resetAt&&reminder.resetAt>readThrough&&reminder.resetAt<row.asOf) ||
+    models[period].rows[ticker].some(r =>
     r.asOf > readThrough && r.asOf < row.asOf && Number.isFinite(r.prediction) && sign * r.prediction <= 0);
+}
+
+// The public object rolls forward daily. Remember only the observation date
+// needed to re-arm an acknowledged direction alert, never infer a missing sign.
+export function observeDirections(tools:Tools,models:Model):Tools {
+  const reminders=tools.reminders.map(r=>{
+    if(!r.readThrough||r.resetAt||r.condition==='update') return r;
+    const row=latestFor(models,r);
+    if(!row||row.asOf<=r.readThrough) return r;
+    return (r.condition==='positive'?row.prediction<=0:row.prediction>=0)?{...r,resetAt:row.asOf}:r;
+  });
+  return {...tools,reminders};
 }
 
 export function markRead(tools:Tools, models:Model, reminder:Reminder):Tools {
@@ -144,14 +168,14 @@ export function markRead(tools:Tools, models:Model, reminder:Reminder):Tools {
   if (!current || current.after !== reminder.after || current.condition !== reminder.condition ||
       !due(models,current)) return tools;
   const readThrough = models[current.period].asOf;
-  return {...tools,reminders:tools.reminders.map(item=>item===current ? {...item,readThrough} : item)};
+  return {...tools,reminders:tools.reminders.map(item=>item===current ? {...item,readThrough,resetAt:undefined} : item)};
 }
 
 export function planFor(models:Model, choice:Selection, forecast:Forecast|null):SavedPlan|null {
   if (!forecast || !validSelection(choice)) return null;
   // Resolve from the selected symbol, never reuse another tab's levels.
   const row = models[choice.period].rows[choice.ticker]?.find(item=>item === forecast);
-  if (!row?.plan) return null;
+  if (!row?.plan||row.close===null) return null;
   return cleanPlan({...choice,asOf:row.asOf,close:row.close,levels:row.plan});
 }
 
@@ -159,14 +183,17 @@ export function planFor(models:Model, choice:Selection, forecast:Forecast|null):
 export function comparePlan(models:Model, p:SavedPlan):string {
   const series = models[p.period];
   const base = series.rows[p.ticker]?.find(item=>item.asOf === p.asOf);
-  if (!base) return '已超出快照範圍，保留本機紀錄';
-  if (base.close !== p.close) return '原收盤價基準已改變，暫停比對';
+  if (!base && (p.asOf<=endOfArchive||!series.sessions)) return '已超出快照範圍，保留本機紀錄';
+  if (base&&base.close !== p.close) return '原收盤價基準已改變，暫停比對';
   const fields = ['stop','buyLow','buyHigh','tp1','tp2'] as const;
-  if (fields.some(key=>base.plan?.[key] !== p.levels[key])) return '本機價位與原始快照不符，暫停比對';
+  if (base&&fields.some(key=>base.plan?.[key] !== p.levels[key])) return '本機價位與原始快照不符，暫停比對';
   const now = latestFor(models,p);
-  if (!now || now.asOf < p.asOf || !validPrice(now.close)) return '最新資料不足，暫停比對';
+  if (!now || now.asOf < p.asOf || now.close===null || !validPrice(now.close)) return '最新資料不足，暫停比對';
   if (now.asOf === p.asOf) return '等待下一期資料';
-  const start = sessions.get(p.asOf), end = sessions.get(now.asOf);
+  const dates=series.sessions;
+  if(dates&&p.asOf<dates[0]&&dates.length>series.days) return '已超過 ' + series.days + ' 個交易日的觀察期';
+  const start = dates?.indexOf(p.asOf)??sessions.get(p.asOf), end = dates?.indexOf(now.asOf)??sessions.get(now.asOf);
+  if(start===-1||end===-1) return '交易日曆不足，暫停比對';
   if (start === undefined || end === undefined) return '交易日曆不足，暫停比對';
   if (end-start > series.days) return '已超過 ' + series.days + ' 個交易日的觀察期';
   const {stop,buyLow,buyHigh,tp1,tp2} = p.levels;
@@ -174,5 +201,5 @@ export function comparePlan(models:Model, p:SavedPlan):string {
   const label = close <= stop ? '達停損線或以下' : close >= tp2 ? '達第二目標' :
     close >= tp1 ? '達第一目標' : close < buyLow ? '低於觀察區' :
     close <= buyHigh ? '在觀察區內' : '高於觀察區';
-  return now.asOf + ' 收盤 ' + price(close) + '，' + label;
+  return now.asOf + (dates?' 模型參考價 ':' 收盤 ') + price(close) + '，' + label;
 }

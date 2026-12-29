@@ -1,18 +1,22 @@
 'use client';
 
-import {useState} from 'react';
+import {useMemo,useState,type ReactNode} from 'react';
 import {
   CalendarDays, ChartNoAxesColumn, ChevronDown, CircleAlert, History,
   Scale, ShieldCheck, TrendingDown, TrendingUp,
 } from 'lucide-react';
-import {horizons, type Forecast, type Period} from '@/lib/horizon-data';
+import {horizons,publishedHorizons, type Forecast, type Period} from '@/lib/horizon-data';
+import type {Official} from './use-official';
 import shadow from '@/lib/legacy-analysis.json';
 import {AnalysisActions, AnalysisShortcuts, rememberAnalysis} from './analysis-tools';
 import {Directory, listings, type Listing} from './listings';
 
-export default function ForecastDesk({stock,onChoose}:{stock:Listing;onChoose:(s:Listing)=>void}) {
+export default function ForecastDesk({stock,onChoose,publication,quote}:{
+  stock:Listing;onChoose:(s:Listing)=>void;publication:Official['model'];quote:ReactNode;
+}) {
   const [period,setPeriod]=useState<Period>('short');
   const [date,setDate]=useState('');
+  const models=useMemo(()=>publishedHorizons(publication.data),[publication.data]);
   function choose(item:Listing) {
     rememberAnalysis(item.ticker);
     onChoose(item);
@@ -31,13 +35,23 @@ export default function ForecastDesk({stock,onChoose}:{stock:Listing;onChoose:(s
   return <>
     <Directory selected={stock} onChoose={choose}/>
     <AnalysisShortcuts ticker={stock.ticker} onSelect={revisit}/>
-    <HorizonView stock={stock} period={period} setPeriod={setPeriod} date={date} setDate={setDate} onSelect={revisit}/>
+    <div className="wm-quote-summary">
+      {quote}
+      <div className="wm-status">
+        <b>{models.short.asOf} 美東收盤 · 三期模型</b>
+        {publication.phase==='loading'?'核對中':publication.phase==='unavailable'?
+          <><span>連線失敗，保留已載入資料</span><button className="wz-why" onClick={publication.retry}>重試</button></>:
+          <span>收盤後更新 · 盤中報價不參與模型或提醒</span>}
+      </div>
+    </div>
+    <HorizonView stock={stock} period={period} setPeriod={setPeriod} date={date} setDate={setDate} onSelect={revisit}
+      models={models} source={publication.data?.source}/>
   </>;
 }
 
 const periods: Period[] = ['short', 'medium', 'long'];
 const names = {short: '短期', medium: '中期', long: '長期'};
-const dates = Array.from(new Set(periods.flatMap(key => {
+const archiveDates = Array.from(new Set(periods.flatMap(key => {
   const {asOf, rows} = horizons[key];
   return [asOf, ...Object.values(rows).flatMap(records => records.map(r => r.asOf))];
 }))).filter(Boolean).sort().reverse();
@@ -224,13 +238,17 @@ type ViewProps = {
   date: string;
   setDate: (date:string) => void;
   onSelect: (ticker:string, period?:Period) => void;
+  models?: typeof horizons;
+  source?: string;
 };
 
-export function HorizonView({stock, period, setPeriod, date, setDate, onSelect}: ViewProps) {
+export function HorizonView({stock, period, setPeriod, date, setDate, onSelect,models=horizons,source}: ViewProps) {
   const {ticker, name, exchange, sector} = stock;
-  const model = horizons[period];
+  const model = models[period];
+  const dates=models===horizons?archiveDates:[model.asOf,...archiveDates];
   const day = date || model.asOf;
-  const rowsForDay = (key: Period) => Object.values(horizons[key].rows).flatMap(
+  const live = day>horizons[period].asOf;
+  const rowsForDay = (key: Period) => Object.values(models[key].rows).flatMap(
     rows => rows.filter(r => r.asOf === day)
   );
   // Never carry a forecast across a missing date or between tickers or horizons.
@@ -248,11 +266,11 @@ export function HorizonView({stock, period, setPeriod, date, setDate, onSelect}:
           <div><b>{name}</b><span>{exchange} · {sector}</span></div>
         </div>
         <div className="hv-meta">
-          {row && <p>歷史收盤 <b>${row.close.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:4})}</b></p>}
+          {row?.close!=null && <p>{live?'計畫參考價':'歷史收盤'} <b>${row.close.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:4})}</b></p>}
           <label>
             <CalendarDays size={16}/> {archived ? '歷史推論' : '模型資料日'}
             {day ? <select aria-label="查詢歷史推論日期" value={day}
-              onChange={e => setDate(e.target.value)}>
+              onChange={e => setDate(e.target.value===model.asOf?'':e.target.value)}>
               {dates.map(d => <option key={d} value={d}>{d}</option>)}
             </select> : <span>尚無資料</span>}
           </label>
@@ -260,7 +278,7 @@ export function HorizonView({stock, period, setPeriod, date, setDate, onSelect}:
       </header>
       <div className="hv-tabs" role="tablist" aria-label="分析期間">
         {periods.map((key, i) => {
-          const m = horizons[key];
+          const m = models[key];
           const count = day === m.asOf ? m.count : rowsForDay(key).length;
           return <button key={key} id={'hv-' + key} type="button" role="tab"
             tabIndex={period === key ? 0 : -1} aria-selected={period === key}
@@ -281,7 +299,8 @@ export function HorizonView({stock, period, setPeriod, date, setDate, onSelect}:
       </div>
       <div id="hv-details" role="tabpanel" aria-labelledby={'hv-' + period} key={[ticker, period, day].join(':')}>
         <div className="hv-origin">
-          <span>{archived ? '歷史推論' : '凍結快照'} · Yahoo Finance 拆股調整日線<span className="hv-basis">預測未計股息與費用</span></span>
+          <span>{live ? '盤後推論 · '+source : (archived ? '歷史推論' : '凍結快照')+' · Yahoo Finance 拆股調整日線'}
+            <span className="hv-basis">預測未計股息與費用</span></span>
           {row && <span>Ridge 訓練資料截至 {row.trainedThrough}</span>}
           {archived && <button type="button" onClick={() => setDate('')}>回到最新快照</button>}
         </div>
@@ -299,6 +318,6 @@ export function HorizonView({stock, period, setPeriod, date, setDate, onSelect}:
       </div>
     </article>
     <AnalysisActions key={[ticker, period, day].join(':')} ticker={ticker} period={period}
-      forecast={row} archived={archived} onSelect={onSelect}/>
+      models={models} forecast={row} archived={archived} onSelect={onSelect}/>
   </>;
 }

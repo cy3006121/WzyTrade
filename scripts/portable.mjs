@@ -23,9 +23,10 @@ const result=await build({
 const js=result.outputFiles[0].text.replaceAll('./alpha-icon.svg',icon).replaceAll('./cases.html','?view=cases').replaceAll(/<\/script/ig,'<\\/script');
 const notices=['public/fonts/LICENSE.txt','node_modules/react/LICENSE','node_modules/react-dom/LICENSE','node_modules/lucide-react/LICENSE'].map(f=>txt(f)).join('\n\n').replaceAll('--','–');
 const online=process.argv.includes('--online');
-const publicFeed='https://yrxbzteencnzfxtiwvwf.supabase.co/storage/v1/object/public/wzytrade-daily-public/daily.json';
+const feeds=['wzytrade-daily-public/daily.json','wzytrade-live-public/market.json','wzytrade-live-public/close.json']
+  .map(path=>'https://yrxbzteencnzfxtiwvwf.supabase.co/storage/v1/object/public/'+path);
 const frames=online?"'self' https://www.tradingview-widget.com":"'self'";
-const reads=online?publicFeed:"'none'";
+const reads=online?feeds.join(' '):"'none'";
 const out=`<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; font-src data:; frame-src ${frames}; connect-src ${reads}; base-uri 'none'; form-action 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="WzyTrade"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="`+data('out/apple-touch-icon.png','image/png')+`">
@@ -35,7 +36,7 @@ const out=`<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><m
 <script>if(new URLSearchParams(location.search).get('view')==='cases'){
 const view=document.createElement('iframe');view.title="工程案例集";view.style="position:fixed;inset:0;width:100%;height:100%;border:0";view.srcdoc=`+JSON.stringify(txt('public/cases.html')).replaceAll('<','\\u003c')+`;document.body.append(view);
 }else{`+js+`}</script><!--\n`+notices+`\n--></body></html>`;
-const checked=out.replaceAll(publicFeed,'');
+const checked=feeds.reduce((html,url)=>html.replaceAll(url,''),out);
 if(/\/_next\/|alphaswing-15-desk|supabase\.co|service_role|chatgpt\.site|\/api\/desk|\/fonts\/geist|\.\/cases\.html|\.\/alpha-icon\.svg|eyJhbG/.test(checked))throw Error('Check embedded assets');
 fs.writeFileSync(path.join(dest,'index.html'),out,{flag:'wx'});
 console.log('Single-file export',Buffer.byteLength(out),'bytes');

@@ -127,15 +127,26 @@ export function fit(samples, s, dates, first) {
     trainedThrough:dates[last+s.days],mean,scale,weights,intercept};
 }
 
-export function predict(model, x, date) {
-  if (model.kind!=='ridge' || typeof date!=='string' || date<model.first ||
-      date.slice(0,4)!==model.first.slice(0,4) || !(model.trainedThrough<model.first) ||
+function evaluate(model, x, date) {
+  if (model.kind!=='ridge' || typeof date!=='string' || date<model.first || !(model.trainedThrough<model.first) ||
       x.length!==model.features.length || !x.every(Number.isFinite)) throw Error('Unsafe inference');
   const z=transform(x,model.mean,model.scale);
   const terms=z.map((v,j)=>v*model.weights[j]);
   const prediction=terms.reduce((sum,term)=>sum+term,model.intercept);
   if (!Number.isFinite(prediction)) throw Error('Non-finite prediction');
   return {prediction,terms};
+}
+
+// Backtests are strictly annual. Only the last frozen fit can roll forward
+// for live observations. Its original training cutoff remains on every row.
+export function predict(model, x, date) {
+  if (typeof date!=='string' || date.slice(0,4)!==model.first.slice(0,4)) throw Error('Unsafe inference');
+  return evaluate(model,x,date);
+}
+
+export function predictLive(model, x, date) {
+  if (model.first.slice(0,4)!==years.at(-1)) throw Error('Unsafe inference');
+  return evaluate(model,x,date);
 }
 
 // Ten inputs for every horizon makes a simple vector-length check insufficient.

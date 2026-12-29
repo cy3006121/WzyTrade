@@ -4,7 +4,10 @@ import {ArrowUpRight,CalendarCheck2,ChevronDown,ChevronRight,FlaskConical,Radio,
 import {SectionHeading} from './interface';
 import {MarketTrends} from './market-trends';
 import {listings,type Listing} from './listings';
-import {archived,parseDailyDocument,snapshotUrl,tvChart,tvFrame,type Daily} from '@/lib/public-feed';
+import {tvChart,tvFrame} from '@/lib/public-feed';
+import {marketDay,marketTime} from '@/lib/live-feed';
+import type {Official as Feed} from './use-official';
+export {useOfficial} from './use-official';
 import history from '@/lib/expanded-results.json';
 import './public-market.css';
 // Keep styles in the initial export for the single-file GitHub Pages build.
@@ -13,64 +16,13 @@ import '@/app/horizon-view.css';
 
 const ForecastDesk=lazy(()=>import('./horizon-view'));
 
-type Phase='loading'|'cached'|'verified'|'unavailable';
-const key='wzy:official:daily:1';
-let memory:{rows:Daily[];at:number}|null=null;
-function previous(){
- try{
-   const saved=JSON.parse(localStorage.getItem(key)||'null');
-   const rows=parseDailyDocument(saved);
-   return rows[0].day>=archived[0].day?rows:archived;
- }catch{return archived}
-}
-export function useOfficial(active:boolean){
- const [rows,store]=useState<Daily[]>(archived);
- const [phase,status]=useState<Phase>('loading');
- const [nonce,reload]=useState(0);
- useEffect(()=>{
-   if(!active)return;
-   let alive=true,busy=false;
-   const controller=new AbortController();
-   let best=previous();
-   if(memory&&memory.rows[0].day>=best[0].day)best=memory.rows;
-   store(best);
-   async function refresh(){
-     if(!alive||busy||document.hidden)return;
-     if(location.protocol==='file:'){status('cached');return}
-     if(memory&&Date.now()-memory.at<300000&&memory.rows[0].day>=best[0].day){store(memory.rows);status('verified');return}
-     busy=true;status('loading');
-     const req=new AbortController();
-     const stop=()=>req.abort();
-     controller.signal.addEventListener('abort',stop);
-     const timer=setTimeout(stop,9000);
-     try{
-       const res=await fetch(snapshotUrl,{signal:req.signal,credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',cache:'no-cache'});
-       if(!res.ok)throw Error('unavailable');
-       const raw=await res.text();
-       if(raw.length>4096)throw Error('size');
-       const next=parseDailyDocument(JSON.parse(raw));
-       if(next[0].day<best[0].day)throw Error('older');
-       if(!alive)return;
-       best=next;memory={rows:next,at:Date.now()};store(next);status('verified');
-       try{localStorage.setItem(key,JSON.stringify({schema:1,universe:617,sessions:next}))}catch{}
-     }catch{if(alive)status('unavailable')}
-     finally{clearTimeout(timer);controller.signal.removeEventListener('abort',stop);busy=false}
-   }
-   refresh();
-   const timer=setInterval(refresh,30*60*1000);
-   document.addEventListener('visibilitychange',refresh);
-   return ()=>{alive=false;clearInterval(timer);controller.abort();document.removeEventListener('visibilitychange',refresh)}
- },[active,nonce]);
- return {rows,phase,retry:()=>{memory=null;reload(n=>n+1)}};
-}
-type Feed=ReturnType<typeof useOfficial>;
 function Status({feed}:{feed:Feed}){
  const {rows,phase,retry}=feed;
  const date=rows[0].day;
- const old=Date.now()-Date.parse(date+'T21:00:00Z')>4*86400000;
+ const old=date<(feed.model.data?.asOf??'')||Date.now()-Date.parse(date+'T21:00:00Z')>4*86400000;
  return <div className="wm-status" aria-live="polite">
    <CalendarCheck2 size={16}/><b>{date} 美東收盤</b>
-   <span>{phase==='loading'?'核對中':phase==='unavailable'?'連線失敗，顯示已保存的統計':phase==='cached'?'離線快照':old?'資料已超過四天，請確認日期':'已核對正式版'}</span>
+   <span>{phase==='loading'?'核對中':phase==='unavailable'?'連線失敗，顯示已保存的統計':old?'盤後統計尚待更新':'已核對正式版'}</span>
    {(phase==='unavailable'||(old&&phase==='verified'))&&<button className="wz-why" onClick={retry}><RefreshCw size={14}/>重試</button>}
  </div>
 }
@@ -78,7 +30,7 @@ export function ProductionSummary({feed,compact=false}:{feed:Feed;compact?:boole
  const [selected,select]=useState('');
  const d=feed.rows.find(d=>d.day===selected)||feed.rows[0];
  const nav=<div className="wm-days" role="group" aria-label="正式版盤後統計日期">{feed.rows.map((r,i)=>
-   <button key={r.day} aria-pressed={r.day===d.day} onClick={()=>select(i===0?'':r.day)}>{r.day.slice(5).replace('-','/')}{!i?' 最新':''}</button>)}</div>;
+   <button key={r.day} aria-pressed={r.day===d.day} onClick={()=>select(i===0?'':r.day)}>{r.day.slice(5).replace('-','/')}</button>)}</div>;
  return <article className="panel wm-summary">
    <div className="as-top"><h3 className="as-title"><Radio size={19}/>正式版每日統計</h3><Status feed={feed}/></div>
    {!compact&&nav}
@@ -95,13 +47,48 @@ const market={...common,dateRange:'1M',showChart:true,showSymbolLogo:true,showFl
  tabs:[{title:'美股大盤 ETF',symbols:[['AMEX:SPY','標普 500'],['NASDAQ:QQQ','那斯達克 100'],['AMEX:DIA','道瓊工業'],['AMEX:IWM','羅素 2000'],['NASDAQ:SOXX','半導體']].map(([s,d])=>({s,d}))},
  {title:'11 大產業 ETF',symbols:[['XLK','資訊科技'],['XLC','通訊服務'],['XLY','非必需消費'],['XLP','必需消費'],['XLE','能源'],['XLF','金融'],['XLV','醫療保健'],['XLI','工業'],['XLB','原物料'],['XLRE','房地產'],['XLU','公用事業']].map(([s,d])=>({s:'AMEX:'+s,d}))}]};
 function Widget({widget,settings,title,link}:{widget:Parameters<typeof tvFrame>[0];settings:Record<string,unknown>;title:string;link:string}){
- // Mounted only after the visitor explicitly opens a chart. Never put a
- // local file path, query string or hash in the third-party frame URL.
- const host=location.protocol==='file:'?'':location.origin+location.pathname;
- return <div className="wm-widget">
-   <iframe key={widget+String(settings.symbol||'market')} loading="lazy" title={title} referrerPolicy={host?'origin':'no-referrer'} allowFullScreen
+ // Never include the local file path, query, fragment or any personal data.
+ const [host,setHost]=useState<string|null>(null);
+ useEffect(()=>{
+   const connect=()=>setHost(navigator.onLine?(location.protocol==='file:'?'':location.origin+location.pathname):null);
+   connect();
+   window.addEventListener('online',connect);
+   window.addEventListener('offline',connect);
+   return ()=>{window.removeEventListener('online',connect);window.removeEventListener('offline',connect)};
+ },[]);
+ return <div className={'wm-widget wm-'+widget}>
+   {host!==null&&<iframe key={widget+String(settings.symbol||'market')} loading="lazy" title={title} referrerPolicy={host?'origin':'no-referrer'} allowFullScreen
       src={tvFrame(widget,settings,host)} sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms"/>
-   <div className="wm-credit"><a href={link} target="_blank" rel="noreferrer">{title} · TradingView <ArrowUpRight size={14}/></a><span>資料可能延遲</span></div>
+   }
+   <div className="wm-credit"><a href={link} target="_blank" rel="noreferrer">{title} · TradingView <ArrowUpRight size={14}/></a><span>{host===null?'外部報價需連線':'外部報價可能延遲'}</span></div>
+ </div>
+}
+const tapeSettings={...common,showSymbolLogo:true,displayMode:'compact',
+ symbols:market.tabs.flatMap(tab=>tab.symbols.map(({s,d})=>({proName:s,title:d})))};
+
+function Breadth({tape}:{tape:Feed['tape']}){
+ const {data,phase,retry}=tape;
+ if(!data) return <div className="wm-status" role="status">{phase==='loading'?'正在核對 617 檔漲跌…':'暫無盤中統計，請參考下方盤後資料。'}
+   {phase==='unavailable'&&<button className="wz-why" onClick={retry}><RefreshCw size={14}/>重試</button>}</div>;
+ const {count,up,down,flat,changePct,at}=data.groups.all;
+ const now=Date.now(), today=marketDay(now);
+ const weekend=[0,6].includes(new Date(today).getUTCDay());
+ const state=today!==data.asOf?(weekend?'休市':'最近資料'):now<Date.parse(data.closeAt)?'盤中':'盤後';
+ const stale=phase==='unavailable'||(state==='盤中'&&now-Date.parse(data.updatedAt)>15*60_000)||
+   now-Date.parse(data.closeAt)>4*86400_000;
+ const oldest=at&&marketTime(at);
+ return <div className="wm-breadth">
+   <div className="wm-status">
+     <Radio size={16}/><b>{state} · {data.asOf} 美東</b>
+     <span>{count} / 617 檔 · 等權漲跌 {changePct!==null?(changePct>0?'+':'')+changePct.toFixed(2)+'%':'—'}</span>
+     {stale&&<><span>{phase==='unavailable'?'連線失敗，保留已載入統計':'更新延遲'}</span>
+       <button className="wz-why" onClick={retry}><RefreshCw size={14}/>重試</button></>}
+   </div>
+   <div className="wm-balance">
+     <span>上漲 {up}</span><span>持平 {flat}</span><span>下跌 {down}</span>
+     <div aria-hidden><i style={{flex:up}}/><i style={{flex:flat}}/><i style={{flex:down}}/></div>
+   </div>
+   <small>{data.source} · 相對前收 · 最早一筆 {oldest} ET · 彙整於 {marketDay(Date.parse(data.updatedAt))} {marketTime(data.updatedAt)} ET，報價可能延遲</small>
  </div>
 }
 function ETFCharts(){
@@ -119,13 +106,17 @@ function ETFCharts(){
 }
 export function OfficialOverview({feed}:{feed:Feed}){
  return <section className="wm-live">
-   <SectionHeading main english="美股盤後" title="市場概況" action={<a className="secondary-button" href="#validation/expanded"><FlaskConical size={16}/>歷史回測</a>}/>
-   <ProductionSummary feed={feed}/>
+   <SectionHeading main english="美股市場" title="市場概況" action={<a className="secondary-button" href="#validation/expanded"><FlaskConical size={16}/>歷史回測</a>}/>
+   <article className="panel wm-summary" aria-label="大盤 ETF 與股票池行情">
+     <Widget widget="ticker-tape" settings={tapeSettings} title="大盤與產業 ETF" link={tvChart('AMEX:SPY')}/>
+     <Breadth tape={feed.tape}/>
+   </article>
    <article className="panel wm-box">
      <div className="as-top"><h3 className="as-title">美股與產業走勢</h3><a className="wz-why" href="#overview/sim">查看模擬覆盤</a></div>
-     <MarketTrends/>
+     <MarketTrends model={feed.model} market={feed.tape.data}/>
      <ETFCharts/>
    </article>
+   <ProductionSummary feed={feed}/>
  </section>
 }
 const initial=listings.find(s=>s.ticker==='NOK')||listings[0];
@@ -142,7 +133,7 @@ function DailyChart({stock}:{stock:Listing}) {
    <p>行情時間依圖表來源而定。外部報價不參與推論、提醒或結算。
      <a href={link} target="_blank" rel="noreferrer">開啟外部圖表 <ArrowUpRight size={14}/></a>
    </p>
-   {open && location.protocol!=='file:' &&
+   {open &&
      <Widget widget="advanced-chart" settings={{symbol,autosize:true,interval:'D',timezone:'America/New_York',theme:'dark',style:'1',allow_symbol_change:false,hide_side_toolbar:true,withdateranges:true,save_image:false,support_host:tv}} title={ticker+' 日 K 線'} link={link}/>}
  </details>;
 }
@@ -163,7 +154,9 @@ export function PublicAnalysis({feed}:{feed:Feed}){
  return <section className="wm-live">
    <SectionHeading main english="WzyTrade 自主模型" title="個股分析" action={<a href="#analysis/sim" className="secondary-button"><FlaskConical size={15}/>模擬試算</a>}/>
    <Suspense fallback={<p role="status">正在讀取歷史模型結果…</p>}>
-     <ForecastDesk stock={stock} onChoose={choose}/>
+     <ForecastDesk stock={stock} onChoose={choose} publication={feed.model}
+       quote={<Widget key={ticker} widget="single-quote" settings={{...common,symbol:stock.exchange+':'+ticker}}
+         title={ticker+' 行情'} link={tvChart(stock.exchange+':'+ticker)}/>}/>
    </Suspense>
    <DailyChart key={ticker} stock={stock}/>
    <article className="panel wm-summary">

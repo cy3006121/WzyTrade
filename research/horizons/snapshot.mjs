@@ -1,7 +1,7 @@
 import {features, marketFeatures} from '../../scripts/engine/features.mjs';
 import {model as original, score} from '../../scripts/engine/ranker.mjs';
 import {universe} from '../../scripts/engine/universe.mjs';
-import {observe, predict, round} from './model.mjs';
+import {observe, predict, predictLive, round} from './model.mjs';
 
 const eligible = new Set(universe.map(([ticker])=>ticker));
 
@@ -39,6 +39,25 @@ export function levels(close, volatility, days) {
   return {stop,buyLow,buyHigh,tp1,tp2};
 }
 
+export function forecastRow({ticker,bars,spy,t,date,model,market,live=false}) {
+  const obs=observe(bars,spy,t,model.spec);
+  if (!obs) return null;
+  const {prediction,terms}=(live ? predictLive : predict)(model,obs.x,date);
+  const row={
+    asOf:date, close:round(obs.close,4), prediction:round(prediction),
+    volatility:round(100*obs.volatility,4), drawdown:round(100*obs.drawdown,4),
+    contributions:terms.map((v,i)=>[model.features[i],round(v)]),
+    intercept:round(model.intercept), trainedThrough:model.trainedThrough,
+    plan:levels(obs.close,obs.volatility,model.spec.days),
+  };
+  // The original 25-feature score has a different target and a much smaller universe.
+  if (market && eligible.has(ticker) && date>original.fit.through) {
+    const legacy=features(bars.slice(t-99,t+1),market);
+    if (legacy) row.legacy=round(score(legacy.x));
+  }
+  return row;
+}
+
 export function snapshot(data, period, models, validation) {
   const {dates, pool, spy}=data;
   const asOf=dates.at(-1), latest=models[asOf.slice(0,4)];
@@ -50,21 +69,8 @@ export function snapshot(data, period, models, validation) {
     const t=dates.indexOf(date), model=models[date.slice(0,4)];
     const market=period==='short' ? marketFeatures(spy.slice(t-99,t+1)) : null;
     for (const [ticker,bars] of pool) {
-      const obs=observe(bars,spy,t,model.spec);
-      if (!obs) continue;
-      const {prediction,terms}=predict(model,obs.x,date);
-      const row={
-        asOf:date, close:round(obs.close,4), prediction:round(prediction),
-        volatility:round(100*obs.volatility,4), drawdown:round(100*obs.drawdown,4),
-        contributions:terms.map((v,i)=>[model.features[i],round(v)]),
-        intercept:round(model.intercept), trainedThrough:model.trainedThrough,
-        plan:levels(obs.close,obs.volatility,days),
-      };
-      // The original 25-feature score has a different target and a much smaller universe.
-      if (market && eligible.has(ticker) && date>original.fit.through) {
-        const legacy=features(bars.slice(t-99,t+1),market);
-        if (legacy) row.legacy=round(score(legacy.x));
-      }
+      const row=forecastRow({ticker,bars,spy,t,date,model,market});
+      if (!row) continue;
       (rows[ticker]??=[]).push(row);
       if (date===asOf) count++;
     }

@@ -28,8 +28,8 @@ export function ProjectNotes({close}:{close:()=>void}){
   <h3>模型該不該升級？</h3>
   <p>在<a onClick={close} href="#lab">選股工具</a>點開個股的重訓結果，再到<a onClick={close} href="#validation/expanded">模型驗證</a>切換交易成本，檢查逐年報酬與最大回撤。也能打開<a href="./cases.html" target="_blank" rel="noopener noreferrer">工程案例集</a>，試試同一根日 K 的兩種可能走勢和排程重送。</p>
   <h3>技術與資料</h3>
-  <p>首頁讀取正式版盤後彙總。個股預測使用 WzyTrade 自行訓練的三組 Ridge 模型及凍結日線。TradingView 提供外部行情圖，可能延遲。交易日誌示例、持股及消息使用獨立模擬情境。訪客無法存取私人帳本或觸發選股排程。<a href="https://github.com/cy3006121/WzyTrade" target="_blank" rel="noreferrer">查看 GitHub 專案與研究方法</a>。</p>
-  <p>操作只記在瀏覽器。請勿在公用裝置輸入真實個資。所有內容僅供研究，不構成投資建議。</p>
+  <p>首頁會自動讀取 617 檔的漲跌統計、產業走勢和盤後彙總。WzyTrade 自行訓練的三組 Ridge 模型以收盤後日線推論。斷線時保留已載入的資料及日期。交易日誌示例、持股及消息使用獨立模擬情境。訪客無法存取私人帳本或觸發選股排程。<a href="https://github.com/cy3006121/WzyTrade" target="_blank" rel="noreferrer">查看 GitHub 專案與研究方法</a>。</p>
+  <p>TradingView 提供外部行情元件，會收到要顯示的股票代號，報價可能延遲。收藏、提醒與追蹤紀錄保存在瀏覽器。請勿在公用裝置輸入真實個資。所有內容僅供研究，不構成投資建議。</p>
   <div className="as-buttons">{!confirm?<button className="secondary-button" onClick={()=>ask(true)}><RotateCcw size={15}/>重設展示資料</button>:<>
   <p>這會清除本機的虛擬交易、日誌、追蹤與偏好設定，無法復原。</p>
   <button className="secondary-button" onClick={()=>ask(false)}>取消</button>

@@ -1,10 +1,12 @@
 import {gunzipSync,strFromU8} from 'fflate';
 import archive from './horizon-snapshot.json';
+import type {Publication} from './live-feed';
 
 export type Period='short'|'medium'|'long';
 export type Forecast={
   asOf:string;
-  close:number;
+  // Daily publications only contain cent-rounded plan references.
+  close:number|null;
   prediction:number;
   volatility:number;
   drawdown:number;
@@ -23,6 +25,7 @@ type Series={
   lookback:number;
   count:number;
   asOf:string;
+  sessions?:string[];
   rows:Record<string,Forecast[]>;
   concentration:Record<'10'|'20',{
     rounds:number;best:{entry:string;exit:string;netPct:number;ticker:string;points:number}|null;
@@ -41,3 +44,18 @@ function unpack(): Record<Period,Series> {
 }
 
 export const horizons=unpack();
+
+// Keep the audited holdout, backtest and historical rows immutable. A symbol
+// missing from today's run never inherits its previous prediction as today's.
+export function publishedHorizons(publication:Publication|null) {
+  if (!publication||publication.asOf<=horizons.short.asOf) return horizons;
+  const merged={...horizons};
+  for (const period of Object.keys(horizons) as Period[]) {
+    const current=publication.horizons[period];
+    const rows={...horizons[period].rows};
+    for (const [ticker,items] of Object.entries(current.rows))
+      rows[ticker]=[...items,...(rows[ticker]??[])];
+    merged[period]={...horizons[period],...current,sessions:publication.sessions,rows};
+  }
+  return merged;
+}

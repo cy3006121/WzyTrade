@@ -99,7 +99,8 @@ async function run(){
         assert.ok((await selected.innerText()).includes(sector));
         assert.match(await selected.innerText(),/%/);
         assert.notEqual(await lines(),initial);
-        assert.ok(!requests.slice(start).some(u=>u.includes('tradingview')));
+        assert.ok(!requests.slice(start).some(u=>u.includes('technical-analysis')));
+        assert.equal(await sel('.wm-ticker-tape iframe').count(),1);
         const etfs=sel('details.wm-etfs');
         await etfs.locator('summary').click();
         const links=etfs.locator('a[href*="/chart/?symbol="]');
