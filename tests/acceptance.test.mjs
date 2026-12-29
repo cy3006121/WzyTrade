@@ -74,3 +74,43 @@ test('A final release cannot be replaced by a fresh pre-close poll, or rejected 
   assert.throws(()=>validateMarket(api,fixture('20:59'),window,now),/收盤行情/);
   assert.throws(()=>validateMarket(api,fixture('20:40'),window,now),/過期/);
 });
+
+const watchWindow=at('watch','2026-12-30T15:00');
+const watch=(raw,time,previous,legacy=false)=>acceptance.watchMarket(api,raw,watchWindow,
+  Date.parse('2026-12-30T'+time+'Z'),previous,legacy);
+function withOldest(doc,time) {
+  const sector=Object.keys(doc.groups).find(k=>k!=='all');
+  doc.groups.all.at=doc.groups[sector].at='2026-12-30T'+time+'.000Z';
+  return doc;
+}
+test('23:04 regression: an unchanged minute poll is not a new stale publication',()=>{
+  const a=withOldest(fixture('15:01'),'14:48:03');
+  delete a.quality;
+  const first=watch(a,'15:01:04',undefined,true);
+  assert.equal(first.eligible,true);
+  const poll=watch(a,'15:04:01',first,true);
+  assert.equal(poll.duplicate,true);
+  assert.equal(poll.tradeWarning,true);
+  assert.equal(poll.streak,0);
+  const second=watch(fixture('15:06',102),'15:06:05',poll);
+  assert.equal(second.streak,1);
+  assert.equal(watch(fixture('15:11',103),'15:11:05',second).streak,2);
+  assert.throws(()=>watch(a,'15:16:01',poll,true),/發布過期/);
+  assert.throws(()=>watch(a,'15:01:04'),/品質/);
+});
+test('a genuinely stale new batch breaks the streak and cannot be turned fresh by polling',()=>{
+  const first=watch(fixture('15:01'),'15:01:04');
+  const b=withOldest(fixture('15:06',102),'14:50:00');
+  const bad=watch(b,'15:06:05',first);
+  assert.equal(bad.eligible,false);
+  const poll=watch(b,'15:07:00',bad);
+  assert.equal(poll.eligible,false);
+  const third=watch(fixture('15:11',103),'15:11:05',poll);
+  assert.equal(third.streak,0);
+  assert.equal(watch(fixture('15:16',104),'15:16:00',third).streak,1);
+  assert.throws(()=>watch(fixture('15:16',104,616),'15:16:00',third),/617/);
+  assert.throws(()=>watch(fixture('15:11',103),'15:21:00',third),/時段/);
+  const conflict=fixture('15:11',103);
+  conflict.quality.unchangedCycles=1;
+  assert.throws(()=>watch(conflict,'15:12:00',third),/矛盾/);
+});

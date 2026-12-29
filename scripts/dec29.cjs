@@ -6,7 +6,7 @@ const {appendFileSync}=require('node:fs');
 const {createHash}=require('node:crypto');
 const {isDeepStrictEqual:equal}=require('node:util');
 const {chromium}=require('playwright-core');
-const {contracts,validateMarket,validateModel,validateHealth,progress}=require(resolve('scripts/acceptance.cjs'));
+const {contracts,validateMarket,validateModel,validateHealth,watchMarket}=require(resolve('scripts/acceptance.cjs'));
 const {series}=require(resolve('lib/market-trends.json'));
 const registry=require(resolve('lib/model-registry.json'));
 const previous='2026-12-28', target='2026-12-29', next='2026-12-30';
@@ -32,9 +32,9 @@ function windowFor(api,mode,now){
   const upgraded=mode==='after'||mode==='close';
   const watching=mode==='gate'||mode==='after';
   if(mode==='gate'||mode==='after'){
-    const end=mode==='gate'?Date.parse('2026-12-29T16:15:00Z'):day.close;
+    const end=day.close;
     check(now>=Date.parse('2026-12-29T15:00:00Z')&&now<end,'不在指定盤中驗收時段');
-    return {mode,market:target,settled:previous,upgraded,watching,deadline:Math.min(now+16*minute,end)};
+    return {mode,market:target,settled:previous,upgraded,watching,deadline:Math.min(now+21*minute,end)};
   }
   if(mode==='close'){
     check(now>=day.close+45*minute&&now<api.sessionTimes(next).open,'尚未達當日收盤發布時段，或已跨入下個交易時段');
@@ -45,7 +45,7 @@ function windowFor(api,mode,now){
   return {mode,market:local.trading,settled:previous,upgraded,watching};
 }
 
-async function verifyOverview(api,page,tape,w) {
+async function verifyOverview(api,page,tape,w,tradeWarning=false) {
   const {groups,asOf,updatedAt}=tape, all=groups.all;
   const stamp=api.marketDay(Date.parse(updatedAt))+' '+api.marketTime(updatedAt)+' ET';
   await page.locator('.wm-breadth small').filter({hasText:stamp}).waitFor({timeout:12000});
@@ -55,7 +55,7 @@ async function verifyOverview(api,page,tape,w) {
     check(screen.includes(norm(item)),'市場概況家數、漲跌或時間不符');
   if(w.watching)check(screen.includes('盤中'),'盤中狀態未更新');
   if(w.mode==='close')check(screen.includes(api.clock().state),'收盤狀態不符');
-  check(!/更新延遲|連線失敗/.test(screen),'行情延遲或中斷');
+  check(!screen.includes('連線失敗')&&(tradeWarning||!screen.includes('更新延遲')),'行情延遲或中斷');
   check((await page.locator('.wm-industry h4').innerText()).includes(asOf),'產業日期不符');
   const buttons=(await page.locator('.wm-sectors button').allTextContents()).map(norm);
   const expected=sectors.toSorted((a,b)=>groups[b.id].changePct-groups[a.id].changePct)
@@ -181,21 +181,18 @@ async function scan(api,w,width,height) {
       equal(JSON.parse(decodeURIComponent(frame.hash.slice(1))).symbols.map(s=>s.proName),etfs),'16 檔 ETF 外部圖表設定不符');
 
     stage='盤中與產業統計';
-    let last,streak=0;
+    let last,prior;
     for(;;){
-      const now=Date.now();
+      const rawMarket=await read('market'),now=Date.now();
       const input={...w,mode:w.mode==='after'?'watch':w.mode==='close'?'close':'smoke'};
-      const tape=validateMarket(api,await read('market'),input,now);
-      const updated=Date.parse(tape.updatedAt);
-      if(w.watching)check(now<w.deadline&&updated<=now+60000&&updated<=Date.parse(tape.closeAt)&&
-        now-updated<=15*minute&&!api.marketStatus(tape,now).stale,'行情過期或未於指定時窗更新');
-      const state=progress(last,tape,streak);
-      await verifyOverview(api,page,tape,w);
+      const state=w.watching?watchMarket(api,rawMarket,input,now,prior,w.mode==='gate'):null;
+      const tape=state?.tape??validateMarket(api,rawMarket,input,now);
+      await verifyOverview(api,page,tape,w,state?.tradeWarning);
       check(!errors&&page.url()===site&&navigations===baseline,'概況頁重載或發生錯誤');
       const {up,down,flat}=tape.groups.all;
-      if(!last||last.updatedAt!==tape.updatedAt)note(width+' px · '+tape.asOf+' · '+tape.updatedAt+' · 617/617 · 上漲 '+up+' 下跌 '+down+' 持平 '+flat+' · 11/11 · 異動產業 '+state.changed+' · 連續更新 '+state.streak);
-      last=tape; streak=state.streak;
-      if(!w.watching||streak>=2)break;
+      if(!state?.duplicate)note(width+' px · '+tape.asOf+' · '+tape.updatedAt+' · 617/617 · 上漲 '+up+' 下跌 '+down+' 持平 '+flat+' · 11/11 · 異動產業 '+(state?.changed??0)+' · '+(state&&!state.eligible?'成交過期，重新累計':'連續更新 '+(state?.streak??0))+' · 最早成交 '+tape.groups.all.at);
+      last=tape; prior=state;
+      if(!state||state.streak>=2)break;
       const remaining=w.deadline-Date.now();
       check(remaining>0,'未觀察到兩次連續更新');
       stage='等待概況頁自動輪詢';

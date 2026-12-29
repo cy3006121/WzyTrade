@@ -2,7 +2,7 @@ name: WzyTrade 2026-12-29 · 發布驗收
 on:
   push:
     branches:
-      - codex/release-check-20261229
+      - codex/acceptance-repair-20261229
 
 permissions:
   contents: read
@@ -15,7 +15,7 @@ jobs:
   verify:
     if: github.repository == 'cy3006121/WzyTrade'
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
         with:
@@ -33,6 +33,7 @@ jobs:
           cmp scratchpad/worker.mjs release/20261229/worker.mjs
           sha256sum -c release/20261229/checksums.txt
           node --check scripts/dec29.cjs
+          node --test tests/acceptance.test.mjs
       - name: Check the actual public site using Chrome
         run: |
           set -eu

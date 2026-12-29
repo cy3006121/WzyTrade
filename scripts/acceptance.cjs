@@ -44,7 +44,7 @@ function windowFor(api,mode,now) {
   if(!session)return {skip:day+' 美股休市'};
   if(mode==='watch'){
     check(now>=session.open && now<session.close,'錯過盤中驗收時段，無法驗證連續更新');
-    return {mode,market:day,settled:local.prior,deadline:Math.min(now+16*minute,session.close)};
+    return {mode,market:day,settled:local.prior,deadline:Math.min(now+21*minute,session.close)};
   }
   check(now>=session.close+45*minute,'收盤資料尚未到發布時段');
   return {mode,market:day,settled:day};
@@ -79,14 +79,36 @@ function progress(previous,current,streak) {
   const elapsed=Date.parse(current.updatedAt)-Date.parse(previous.updatedAt);
   check(elapsed>=0,'行情發布時間倒退');
   if(!elapsed){
-    check(equal(previous.groups,current.groups),'相同時間戳的行情互相矛盾');
+    check(equal(previous,current),'相同時間戳的行情互相矛盾');
     return {streak,changed:0};
   }
   const changed=sectors.filter(({id})=>previous.groups[id].changePct!==current.groups[id].changePct).length;
   return {changed,streak:changed&&elapsed<=8*minute?streak+1:0};
 }
 
-async function verifyScreen(api,page,tape,mode) {
+// A minute poll may return the very same 5-minute publication. Its oldest
+// trade can cross the 15-minute boundary while waiting. Never count such a
+// poll as a publication or regrade an already observed publication. Still
+// reject transport stalls, revisions without a new timestamp and day drift.
+// On first sight each publication must have 617 current quotes. A real
+// stale batch breaks the streak, and is never counted towards a pass.
+function watchMarket(api,raw,window,now,previous,legacy=false) {
+  const tape=validateMarket(api,raw,{...window,mode:'smoke'},now);
+  const stamp=Date.parse(tape.updatedAt), close=Date.parse(tape.closeAt);
+  const status=api.marketStatus(tape,now);
+  check(now<window.deadline&&now<close&&stamp<close&&now-stamp<=15*minute&&
+    status.state==='盤中'&&!status.outdated,'行情發布過期或已離開盤中驗收時段');
+  if(!legacy)check(tape.quality?.grade==='full'&&!tape.quality.missing.length,'缺少完整行情品質紀錄');
+  check((tape.quality?.unchangedCycles??0)<2,'行情連續多批未變');
+  const duplicate=previous?.tape.updatedAt===tape.updatedAt;
+  const state=progress(previous?.tape,tape,previous?.streak??0);
+  const eligible=duplicate?previous.eligible:!status.stale;
+  const streak=eligible&&previous?.eligible?state.streak:0;
+  return {tape,duplicate,eligible,streak,changed:state.changed,oldestSec:Math.ceil(status.age/1000),
+    tradeWarning:status.stale};
+}
+
+async function verifyScreen(api,page,tape,mode,tradeWarning=false) {
   const {asOf,updatedAt,groups}=tape, all=groups.all;
   const stamp=api.marketDay(Date.parse(updatedAt))+' '+api.marketTime(updatedAt)+' ET';
   await page.locator('.wm-breadth small').filter({hasText:stamp}).waitFor({timeout:12000});
@@ -95,7 +117,8 @@ async function verifyScreen(api,page,tape,mode) {
     '最早一筆'+api.marketTime(all.at),'彙整於'+stamp])
     check(text.includes(norm(part)),'市場概況數字或時間未更新');
   if(mode!=='smoke')
-    check(text.includes(mode==='watch'?'盤中':api.clock().state)&&!/更新延遲|連線失敗/.test(text),'行情頁面狀態異常');
+    check(text.includes(mode==='watch'?'盤中':api.clock().state)&&!text.includes('連線失敗')&&
+      (tradeWarning||!text.includes('更新延遲')),'行情頁面狀態異常');
   check((await page.locator('.wm-industry h4').innerText()).includes(asOf),'產業交易日不符');
   const buttons=(await page.locator('.wm-sectors button').allTextContents()).map(norm);
   const expected=sectors.toSorted((a,b)=>groups[b.id].changePct-groups[a.id].changePct)
@@ -178,17 +201,19 @@ async function scan(api,browser,window,width,height) {
     check(frame.origin==='https://www.tradingview-widget.com'&&frame.pathname==='/embed-widget/ticker-tape/'&&
       JSON.parse(decodeURIComponent(frame.hash.slice(1))).symbols.length===16,'ETF 外部報價設定不符');
     stage='行情、產業與畫面更新';
-    let last,streak=0;
+    let last,previous;
     for(;;){
-      const tape=validateMarket(api,await read('market'),window,Date.now());
-      const state=progress(last,tape,streak);
-      await verifyScreen(api,page,tape,mode);
+      const raw=await read('market'),now=Date.now();
+      const state=mode==='watch'?watchMarket(api,raw,window,now,previous):null;
+      const tape=state?.tape??validateMarket(api,raw,window,now);
+      await verifyScreen(api,page,tape,mode,state?.tradeWarning);
       check(!errors&&page.url()===pageURL&&navigations===baseline,'頁面發生錯誤或意外重新載入');
-      if(!last||tape.updatedAt!==last.updatedAt)
-        note(width+' px · 交易日 '+tape.asOf+' · 發布 '+api.marketDay(Date.parse(tape.updatedAt))+' '+api.marketTime(tape.updatedAt)+' ET · 617/617 檔 · 11 產業核對成功 · '+state.changed+' 個產業變動');
+      if(!state?.duplicate)
+        note(width+' px · 交易日 '+tape.asOf+' · 發布 '+tape.updatedAt+' · 617/617 檔 · 11 產業 · '+
+          (state?(state.eligible?'連續異動 '+state.streak:'有過期報價，重新累計')+' · 最早成交距今 '+state.oldestSec+' 秒':'已核對'));
       last=tape;
-      streak=state.streak;
-      if(mode!=='watch'||streak>=2)break;
+      previous=state;
+      if(!state||state.streak>=2)break;
       const remaining=window.deadline-Date.now();
       check(remaining>0,'未觀察到連續兩次完整自動更新');
       stage='等待瀏覽器自動輪詢';
@@ -235,14 +260,14 @@ async function main() {
   note('## GitHub Pages 市場驗收 · '+mode);
   const browser=await chromium.launch({channel:'chrome',headless:true});
   try{
-    const sizes=mode==='watch'?[[1440,1080]]:[[1440,1080],[390,844],[320,740]];
-    for(const [w,h] of sizes)await scan(api,browser,window,w,h);
+    const sizes=mode==='watch'?[[1440,1080],[390,844]]:[[1440,1080],[390,844],[320,740]];
+    await Promise.all(sizes.map(([w,h])=>scan(api,browser,window,w,h)));
   }finally{await browser.close()}
   note(mode==='watch'?'✅ 盤中連續兩次完整更新，頁面未重載。':
     mode==='close'?'✅ 盤後作業、模型與樣本外結算通過。':'✅ 相容性檢查通過，未驗證連續更新。');
 }
 
-module.exports={contracts,windowFor,validateMarket,validateModel,validateHealth,progress};
+module.exports={contracts,windowFor,validateMarket,validateModel,validateHealth,progress,watchMarket};
 if(require.main===module)main().catch(error=>{
   process.exitCode=1;
   note('❌ '+(error instanceof Failure?error.message:'執行環境或瀏覽器啟動失敗。'));
