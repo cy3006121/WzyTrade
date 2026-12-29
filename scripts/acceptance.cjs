@@ -1,5 +1,6 @@
-// Read-only production acceptance. Observe only the requests made by the
-// public UI. Never log response bodies, browser errors, user data or prices.
+// Read-only production acceptance. Browser checks observe the public UI's
+// own requests. The optional P1 summary then reads first releases and daily
+// bars. Never log response bodies, browser errors, user data or prices.
 const {appendFileSync}=require('node:fs');
 const {resolve}=require('node:path');
 const {isDeepStrictEqual:equal}=require('node:util');
@@ -134,10 +135,17 @@ async function verifyScreen(api,page,tape,mode,tradeWarning=false) {
     '.wm-breadth,.wm-sectors,.wm-archive,.wm-comparison,.wq-grid')].every(n=>n.scrollWidth<=n.clientWidth+1)),'版面超出視窗');
 }
 
-function validateHealth(api,raw,window,tape) {
+function validateHealth(api,raw,window,tape,unversioned=false) {
   const {market,close}=api.parseHealth(raw);
   check(market?.asOf===window.market&&market.status==='ok','行情作業日期或健康狀態異常');
   check(Date.parse(market.checkedAt)>=Date.parse(tape.updatedAt)-8*minute,'行情作業紀錄過期');
+  // On cutover the market writer became active before its first nightly job.
+  // This exception cannot authorize a release, a failed job or a new model.
+  if(window.mode==='smoke'&&window.settled==='2026-12-28'&&window.market==='2026-12-29'&&
+    unversioned&&!close){
+    note('舊版 12/28 推論已載入，12/29 收盤作業尚未發布。這次只檢查相容性。');
+    return;
+  }
   check(close?.asOf===window.settled&&close.status!=='failed'&&
     Date.parse(close.checkedAt)>=api.sessionTimes(window.settled).close+45*minute,'推論作業失敗或日期不符');
   if(close.status==='degraded')note('⚠️ 盤後推論已發布，後端仍有資料待修復。');
@@ -221,7 +229,10 @@ async function scan(api,browser,window,width,height) {
       stage='行情、產業與畫面更新';
     }
     stage='作業健康紀錄';
-    if(strict||responses.get('health')?.ok())validateHealth(api,await read('health'),window,last);
+    if(strict||responses.get('health')?.ok()){
+      const unversioned=!strict&&!lean&&!(await read('close')).version;
+      validateHealth(api,await read('health'),window,last,unversioned);
+    }
     if(strict||lean){
       // The overview intentionally loads only trends. Exercise the real
       // navigation to trigger detail and forward requests after the live test.
@@ -266,18 +277,33 @@ async function main() {
   }finally{await browser.close()}
   note(mode==='watch'?'✅ 盤中連續兩次完整更新，頁面未重載。':
     mode==='close'?'✅ 盤後作業、模型與樣本外結算通過。':'✅ 相容性檢查通過，未驗證連續更新。');
+  if(mode==='close')await printPlans(api,window.settled);
+}
+
+async function printPlans(api,day){
+  // A secondary provider outage must be visible but cannot change whether
+  // the public market and first-release model checks above actually passed.
+  try{
+    const {report}=await import('./plan-report.mjs');
+    const result=await report(api,day);
+    note(result.text);
+    if(!result.warning)return;
+  }catch{
+    note('⚠️ P1 波段附表無法核對首版或行情，未列計本次績效。');
+  }
+  console.log('::warning::P1 波段附表有未能核對的紀錄，請查看摘要。');
 }
 
 function forwardSummary(report){
   const value=(v,suffix='')=>Number.isFinite(v)?v.toFixed(4)+suffix:'待到期';
   const fmt={pending:'待觀察',watch:'留意',stable:'穩定'};
   return ['### 盤後真實前瞻績效 · '+report.asOf,'',
-    '|期間|已到期筆數|交易日|MAE（百分點）|零基準 MAE|方向命中|排序 IC|漂移|',
-    '|---|---:|---:|---:|---:|---:|---:|---|',
+    '|期間|已到期筆數|交易日|MAE（百分點）|零基準 MAE|方向命中|排序 IC|漂移|缺價筆數|逾時／無首版日數|',
+    '|---|---:|---:|---:|---:|---:|---:|---|---:|---:|',
     ...periods.map((key,i)=>{
       const v=report.periods[key];
       return '|'+[[15,63,252][i]+' 日',v.n,v.sessions,value(v.mae),value(v.baselineMae),value(v.hitRate,'%'),
-        value(v.ic),fmt[v.drift]].join('|')+'|';
+        value(v.ic),fmt[v.drift],v.missing,v.late+'/'+v.unavailable].join('|')+'|';
     }),'','僅計已到期的首次發布個股預測，未到期不計入。'].join('\n');
 }
 
