@@ -128,11 +128,36 @@ export function fit(samples, s, dates, first) {
 }
 
 export function predict(model, x, date) {
-  if (model.kind!=='ridge' || date<model.first || !(model.trainedThrough<model.first) ||
+  if (model.kind!=='ridge' || typeof date!=='string' || date<model.first ||
+      date.slice(0,4)!==model.first.slice(0,4) || !(model.trainedThrough<model.first) ||
       x.length!==model.features.length || !x.every(Number.isFinite)) throw Error('Unsafe inference');
   const z=transform(x,model.mean,model.scale);
   const terms=z.map((v,j)=>v*model.weights[j]);
   const prediction=terms.reduce((sum,term)=>sum+term,model.intercept);
   if (!Number.isFinite(prediction)) throw Error('Non-finite prediction');
   return {prediction,terms};
+}
+
+// Ten inputs for every horizon makes a simple vector-length check insufficient.
+// Reject swapped artifacts, invalid normalization and incorrect label cutoffs
+// before computing even the first displayed observation.
+export const years = ['2023','2024','2025','2026'];
+export function validateFits(period, models, dates) {
+  const spec=specs[period];
+  if (!spec || !models || Object.keys(models).length!==years.length) throw Error('Incomplete model set');
+  const features=names(spec);
+  for (const year of years) {
+    const m=models[year];
+    const signal=dates.indexOf(m?.lastSignal);
+    const first=dates.findIndex(d=>d.startsWith(year));
+    if (!m || m.kind!=='ridge' || m.alpha!==alpha || !Number.isInteger(m.n) || m.n<=features.length ||
+        first<0 || m.first!==dates[first] || signal<spec.lookback-1 || signal%5!==0 ||
+        signal+spec.days>=first || dates[signal+spec.days]!==m.trainedThrough ||
+        !Object.keys(spec).every(k=>m.spec?.[k]===spec[k]) ||
+        !Array.isArray(m.features) || m.features.length!==features.length ||
+        !features.every((name,i)=>m.features[i]===name) ||
+        !Number.isFinite(m.intercept) || ![m.mean,m.scale,m.weights].every(
+          vector=>Array.isArray(vector) && vector.length===features.length && vector.every(Number.isFinite)
+        ) || m.scale.some(v=>v<=0)) throw Error('Invalid '+period+' model for '+year);
+  }
 }

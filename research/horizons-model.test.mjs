@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {align, alpha, fit, observe, outcome, predict, specs} from './horizons/model.mjs';
-import {replay, selections} from './horizons/validate.mjs';
+import {experiment, replay, selections} from './horizons/validate.mjs';
 import {levels} from './horizons/snapshot.mjs';
 import calendar from './universe.json' with {type:'json'};
 
@@ -30,6 +30,20 @@ test('Calendar preserves holes, rejects duplicate or non-session input',()=>{
 });
 
 for (const [key,s] of Object.entries(specs)) {
+  test(key+' annual weights cannot see data at or beyond the evaluation boundary',()=>{
+    const run = bars=>experiment({dates,spy,pool:new Map([['NOK',bars]])},s);
+    const base=run(stock);
+    const cut=dates.findIndex(d=>d.startsWith('2025'));
+    // Change every future OHLC and the missingness pattern. The 2026 fold
+    // may use resolved 2025 outcomes, but the earlier fits must be identical.
+    const altered=stock.map((b,i)=>i<cut ? b : i===cut+10 ? null :
+      {...b,open:b.open*2,close:b.close*2,low:b.low*2,high:b.high*2});
+    const later=run(altered);
+    for (const year of [2023,2024,2025]) assert.deepEqual(later.models[year],base.models[year]);
+    assert.deepEqual(later.development,base.development);
+    assert.notDeepEqual(later.models[2026],base.models[2026]);
+  });
+
   test(key+' observations cannot access tomorrow, outcomes span next open through H closes',()=>{
     const obs=observe(sealed(stock,t),sealed(spy,t),t,s);
     assert.deepEqual(obs,observe(stock,spy,t,s));

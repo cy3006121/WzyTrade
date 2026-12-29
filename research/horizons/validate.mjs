@@ -1,4 +1,4 @@
-import {observe, outcome, fit, predict, round} from './model.mjs';
+import {observe, outcome, fit, predict, round, years} from './model.mjs';
 
 function ranks(values) {
   const order=values.map((value,i)=>({value,i})).sort((a,b)=>a.value-b.value);
@@ -38,22 +38,33 @@ function summarize(rows, dates, days) {
 
 export function experiment({dates, pool, spy}, spec) {
   const samples=[];
-  const years=['2023','2024','2025','2026'];
   const models={}, folds={};
-  for (let t=0; t<dates.length; t+=5) {
-    if (t<spec.lookback-1) continue;
-    for (const bars of pool.values()) {
-      const obs=observe(bars,spy,t,spec);
-      if (!obs) continue;
-      samples.push({t,x:obs.x,y:outcome(bars,spy,t,spec.days,dates.length-1)});
+  // Refit at the first session, even when that session is not a sampling day.
+  // Labels stay unavailable until their entire holding window has closed.
+  let pending=0;
+  function settle(through) {
+    while (pending<samples.length && samples[pending].t+spec.days<=through) {
+      const row=samples[pending++];
+      row.y=outcome(pool.get(row.ticker),spy,row.t,spec.days,through);
     }
   }
+  for (let t=0; t<dates.length; t++) {
+    const year=dates[t].slice(0,4);
+    if (years.includes(year) && !models[year]) {
+      settle(t-1);
+      models[year]=fit(samples.slice(0,pending),spec,dates,t);
+    }
+    if (t%5!==0 || t<spec.lookback-1) continue;
+    for (const [ticker,bars] of pool) {
+      const obs=observe(bars,spy,t,spec);
+      if (!obs) continue;
+      const prediction=models[year] ? predict(models[year],obs.x,dates[t]).prediction : null;
+      samples.push({t,ticker,x:obs.x,prediction,y:null});
+    }
+  }
+  settle(dates.length-1);
   for (const year of years) {
-    const first=dates.findIndex(d=>d.startsWith(year));
-    const model=fit(samples,spec,dates,first);
-    models[year]=model;
     const fold=samples.filter(r=>dates[r.t].startsWith(year));
-    for (const row of fold) row.prediction=predict(model,row.x,dates[row.t]).prediction;
     folds[year]=summarize(fold,dates,spec.days);
   }
   const historical=samples.filter(r=>dates[r.t]>='2023' && dates[r.t]<'2026');

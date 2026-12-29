@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {gzipSync} from 'node:zlib';
 import universe from '../universe.json' with {type:'json'};
-import {align, specs} from './model.mjs';
+import {align, specs, validateFits} from './model.mjs';
 import {experiment, backtest} from './validate.mjs';
 import {auditRounds,snapshot} from './snapshot.mjs';
 import {chartURL,verifySeries} from './download.mjs';
@@ -16,8 +16,12 @@ const root='research/horizons/';
 const read=file=>readFileSync(file,'utf8');
 const json=file=>JSON.parse(read(file));
 const hash=text=>createHash('sha256').update(text).digest('hex');
+const protocol=hash(read(root+'PROTOCOL.md'));
+if (protocol!==read(root+'PROTOCOL.sha256').trim().split(/\s+/)[0])
+  throw Error('Frozen H1 protocol changed. Use a separate study for a new design.');
 const manifest=json('research-data/manifest.json');
 if (manifest.source!==new URL('.',chartURL('SPY')).href ||
+    manifest.basis!=='USD regular-session split-adjusted OHLCV, excluding dividends' ||
     manifest.start!==dates[0] || manifest.end!==dates.at(-1) ||
     Object.keys(manifest.errors).length || Object.keys(manifest.symbols).length!==symbols.length+1)
   throw Error('Incomplete or incompatible source manifest');
@@ -39,7 +43,7 @@ if (pool.size!==617 || spy.some(b=>!b)) throw Error('Incomplete universe or benc
 const data={dates,pool,spy};
 const provenance={
   source:manifest.source, start:dates[0], through:dates.at(-1), bars,gaps,
-  sha256:hash(fingerprints),protocol:hash(read(root+'PROTOCOL.md')),
+  sha256:hash(fingerprints),protocol,
 };
 const resultsFile=root+'results.json', modelsFile=root+'models.json';
 const save=(file,object)=>writeFileSync(file,JSON.stringify(object,null,2)+'\n');
@@ -47,22 +51,26 @@ if (mode==='train') {
   const results={}, weights={};
   for (const [period,spec] of Object.entries(specs)) {
     const {models,...stats}=experiment(data,spec);
+    validateFits(period,models,dates);
     weights[period]=models;
     const portfolio=backtest(data,models);
     results[period]={...stats,portfolio};
     console.log(period,stats.validation,portfolio[10].ridge.status);
   }
   save(modelsFile,{provenance,weights});
-  save(resultsFile,{provenance,results});
+  save(resultsFile,{provenance,weightsSha256:hash(JSON.stringify(weights)),results});
 } else {
   const trained=json(modelsFile), report=json(resultsFile);
   for (const doc of [trained,report]) {
     if (JSON.stringify(doc.provenance)!==JSON.stringify(provenance))
       throw Error('Snapshot inputs differ from training data or frozen protocol');
   }
+  if (report.weightsSha256!==hash(JSON.stringify(trained.weights)))
+    throw Error('Backtest and inference weights differ');
   const horizons={};
   for (const period of Object.keys(specs)) {
     const models=trained.weights[period];
+    validateFits(period,models,dates);
     const {validation,portfolio}=report.results[period];
     const snap=snapshot(data,period,models,validation.n ? validation : null);
     snap.concentration={};
@@ -85,7 +93,9 @@ if (mode==='train') {
   const file='lib/horizon-snapshot.json';
   if (mode==='verify') {
     const {gunzipSync}=await import('node:zlib');
-    if (gunzipSync(Buffer.from(json(file).payload,'base64')).toString()!==text)
+    const saved=json(file);
+    if (saved.schema!==1 || saved.sha256!==hash(text) ||
+        gunzipSync(Buffer.from(saved.payload,'base64')).toString()!==text)
       throw Error('Saved forecasts disagree with fitted model predictions');
     console.log('All archived forecasts reproduced.');
   } else {

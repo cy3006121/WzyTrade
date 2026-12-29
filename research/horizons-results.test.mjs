@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
-import {alpha,names,specs} from './horizons/model.mjs';
+import {alpha,names,specs,validateFits,predict} from './horizons/model.mjs';
 import {universe} from '../scripts/engine/universe.mjs';
 import scope from './universe.json' with {type:'json'};
 import report from './horizons/results.json' with {type:'json'};
@@ -21,9 +21,23 @@ test('Published research binds protocol, input digest, weights and forecast arch
   assert.equal(archive.schema,1);
   assert.equal(archive.sha256,hash(raw));
   assert.equal(report.provenance.protocol,hash(readFileSync('research/horizons/PROTOCOL.md')));
+  assert.equal(report.provenance.protocol,readFileSync('research/horizons/PROTOCOL.sha256','utf8').split(' ')[0]);
   assert.deepEqual(report.provenance,fitted.provenance);
+  assert.equal(report.weightsSha256,hash(JSON.stringify(fitted.weights)));
   assert.equal(report.provenance.through,scope.dates.at(-1));
   assert.equal(Object.keys(snapshots).length,3);
+});
+
+test('A wrong horizon, calendar, year or normalization cannot silently replace a fold',()=>{
+  const models=fitted.weights.short;
+  validateFits('short',models,scope.dates);
+  assert.throws(()=>validateFits('medium',models,scope.dates),/Invalid/);
+  const m=models[2025];
+  for (const change of [
+    {first:m.trainedThrough}, {trainedThrough:m.first}, {scale:m.scale.with(2,0)},
+    {lastSignal:m.trainedThrough}, {weights:m.weights.with(5,NaN)}, {features:m.features.toReversed()},
+  ]) assert.throws(()=>validateFits('short',{...models,2025:{...m,...change}},scope.dates),/Invalid/);
+  assert.throws(()=>predict(m,m.mean,models[2026].first),/Unsafe/);
 });
 
 for (const [key,spec] of Object.entries(specs)) {

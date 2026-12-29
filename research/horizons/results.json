@@ -8,6 +8,7 @@
     "sha256": "7abcbbdc504b339b25cdecc37c18ebc2df149f1632de87786336572c6ca8d069",
     "protocol": "6114f8b1478a2c0632e6a0f4329014c1e8decbeea6db9a9dea7e585dc5a62f37"
   },
+  "weightsSha256": "66336e3b7360cf152909a86e8e9440e5aad6230cd6bdbd501c605203215c0902",
   "results": {
     "short": {
       "folds": {

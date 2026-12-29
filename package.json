@@ -11,8 +11,8 @@
     "test:analysis": "node tests/analysis.e2e.cjs",
     "horizons:download": "node research/horizons/download.mjs",
     "horizons:train": "node research/horizons/run.mjs train",
-    "horizons:infer": "node research/horizons/run.mjs infer",
-    "horizons:verify": "node research/horizons/run.mjs verify",
+    "horizons:infer": "node research/horizons/run.mjs infer && node scripts/legacy-inference.mjs research-data",
+    "horizons:verify": "node research/horizons/run.mjs verify && node scripts/legacy-inference.mjs research-data --verify",
     "check": "npm test && npm run test:research && npm run build",
     "pages:check": "node scripts/pages.mjs --check",
     "pages:update": "node scripts/pages.mjs --update"
