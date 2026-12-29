@@ -6,6 +6,7 @@ import {
   Scale, ShieldCheck, TrendingDown, TrendingUp,
 } from 'lucide-react';
 import {horizons, type Forecast, type Period} from '@/lib/horizon-data';
+import shadow from '@/lib/legacy-analysis.json';
 import {AnalysisActions, AnalysisShortcuts, rememberAnalysis} from './analysis-tools';
 import {Directory, listings, type Listing} from './listings';
 
@@ -13,7 +14,6 @@ export default function ForecastDesk({stock,onChoose}:{stock:Listing;onChoose:(s
   const [period,setPeriod]=useState<Period>('short');
   const [date,setDate]=useState('');
   function choose(item:Listing) {
-    setDate('');
     rememberAnalysis(item.ticker);
     onChoose(item);
   }
@@ -21,7 +21,12 @@ export default function ForecastDesk({stock,onChoose}:{stock:Listing;onChoose:(s
     const match=listings.find(s=>s.ticker===ticker);
     if (!match) return;
     choose(match);
-    if (target) setPeriod(target);
+    // Preserve the research date while comparing symbols. Only the explicit
+    // latest-analysis links in a reminder or saved plan supply a target period.
+    if (target) {
+      setPeriod(target);
+      setDate('');
+    }
   }
   return <>
     <Directory selected={stock} onChoose={choose}/>
@@ -65,8 +70,24 @@ function ForecastRank({rank, count}: {rank:number; count:number}) {
   </figure>;
 }
 
-function Projection({row, peers, days}: {row:Forecast; peers:Forecast[]; days:number}) {
-  const {prediction, legacy} = row;
+const shadowScores: Record<string,number> = shadow.scores;
+function PriorScores({ticker, row}: {ticker:string; row:Forecast}) {
+  const original = row.legacy;
+  const candidate = row.asOf === shadow.asOf && shadow.through < row.asOf
+    ? shadowScores[ticker] : undefined;
+  if (!Number.isFinite(original) && !Number.isFinite(candidate)) return null;
+  return <div className="hv-legacy">
+    {original !== undefined && Number.isFinite(original) &&
+      <p>原版 AS15 · 25 項特徵 <b>{signed(original)}</b></p>}
+    {candidate !== undefined && Number.isFinite(candidate) &&
+      <p>{shadow.version} · 41 項特徵 <b>{signed(candidate)}</b></p>}
+    <span>原 64 檔研究模型各自計分，訓練至 2025 年底。分數不代表報酬率，也不參與上方排名。</span>
+  </div>;
+}
+
+function Projection({ticker, row, peers, period}: {ticker:string; row:Forecast; peers:Forecast[]; period:Period}) {
+  const {prediction} = row;
+  const {days} = horizons[period];
   const rank = 1 + peers.filter(p => p.prediction > prediction).length;
   const Icon = prediction > 0 ? TrendingUp : prediction < 0 ? TrendingDown : Scale;
   return <div className="hv-projection">
@@ -83,9 +104,7 @@ function Projection({row, peers, days}: {row:Forecast; peers:Forecast[]; days:nu
       {peers.length > 1 && <ForecastRank rank={rank} count={peers.length}/>}
     </div>
     <p className="hv-note">從次日開盤到第 {days} 個交易日收盤，比較個股和 SPY 的報酬差。排名依當日預測值由高至低排列。</p>
-    {legacy !== undefined && Number.isFinite(legacy) &&
-      <p className="hv-legacy">原版 AS15 訊號分數 <b>{signed(legacy)}</b>
-        <span>原 64 檔模型以 25 項特徵獨立計分，訓練至 2025 年底。分數不代表報酬率。</span></p>}
+    {period === 'short' && <PriorScores ticker={ticker} row={row}/>}
   </div>;
 }
 
@@ -168,14 +187,15 @@ function Backtest({period}: {period:Period}) {
 
 function ErrorSummary({title, result}: {title:string; result:typeof horizons.short.validation}) {
   if (!result) return <p>{title}暫無可驗證的資料。</p>;
-  const {from, to, settledThrough, pending, missing, n, hitRate, mae, baselineMae} = result;
+  const {from, to, settledThrough, pending, missing, n, hitRate, mae, baselineMae, meanDailyIC} = result;
   return <div>
     <h3>{title}</h3>
-    <p>訊號日 {from} 至 {to}<br/>結算至 {settledThrough}</p>
+    <p>已結算訊號日 {from} 至 {to}<br/>結算至 {settledThrough}</p>
     <p>有效 {n.toLocaleString('zh-TW')} 筆，未到期 {pending.toLocaleString('zh-TW')} 筆，缺價 {missing.toLocaleString('zh-TW')} 筆。</p>
     <p>方向命中率 {hitRate.toFixed(1)}%。平均絕對誤差為 {mae.toFixed(3)} 個百分點。
       若一律預測與 SPY 持平，誤差為 {baselineMae.toFixed(3)} 個百分點。
       {mae.toFixed(3) === baselineMae.toFixed(3) ? '兩者誤差相近。' : mae < baselineMae ? '模型誤差較低。' : '模型誤差較高。'}</p>
+    {meanDailyIC !== null && <p>平均單日排名相關係數 {meanDailyIC.toFixed(4)}</p>}
   </div>;
 }
 
@@ -187,12 +207,12 @@ function Validation({period}: {period:Period}) {
       <span>事後統計{validation && ' · 平均絕對誤差 ' + validation.mae.toFixed(3) + ' 個百分點'}</span>
       <ChevronDown size={16}/>
     </summary>
-    <p>以下為整個股票池的事後統計，含歷史推論當天可能還不知道的結果。各年只用當年開始前已知的結果訓練。</p>
+    <p>以下為整個股票池的事後統計，含歷史推論當天尚未知曉的結果。每年只用年初前已知的結果訓練。2025 年保留組包含在三年統計內，這段行情已用於過往研究。</p>
     <div className="hv-errors">
       <ErrorSummary title="2023–2025 時序驗證" result={validation}/>
       <ErrorSummary title="其中 2025 年保留比較" result={holdout}/>
     </div>
-    <p className="hv-note">固定名單有選樣偏差，重疊的預測期間也會讓樣本彼此相關。命中率不代表個股獲利機率。</p>
+    <p className="hv-note">每個取樣日比較預測與實際超額報酬的排名，相關係數越接近 1，兩者順序越一致。固定名單有選樣偏差，重疊的預測期間也會讓樣本彼此相關。命中率不代表個股獲利機率。</p>
     <Backtest period={period}/>
   </details>;
 }
@@ -266,7 +286,7 @@ export function HorizonView({stock, period, setPeriod, date, setDate, onSelect}:
           {archived && <button type="button" onClick={() => setDate('')}>回到最新快照</button>}
         </div>
         {row ? <div className="hv-body">
-          <Projection row={row} peers={peers} days={model.days}/>
+          <Projection ticker={ticker} row={row} peers={peers} period={period}/>
           <Evidence row={row}/>
           <Risk row={row} lookback={model.lookback}/>
         </div> : <div className="hv-missing" role="status">

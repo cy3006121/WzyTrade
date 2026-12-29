@@ -5,19 +5,15 @@ import {Bell, BookmarkCheck, History, Star, Target} from 'lucide-react';
 import {Modal} from './interface';
 import {horizons, type Forecast, type Period} from '@/lib/horizon-data';
 import {
-  comparePlan, due, latestFor, planFor, planId, readTools, sameSelection,
-  setReminder, togglePin, togglePlan, visit, type Reminder, type SavedPlan, type Tools,
+  comparePlan, createToolsStore, due, latestFor, markRead, planFor, planId, price,
+  readTools, sameSelection, setReminder, togglePin, togglePlan, toolsKey, visit,
+  type Reminder, type SavedPlan, type Tools,
 } from '@/lib/analysis-tools';
 
-const key = 'wzy:analysis:tools:v1';
-const changed = key + ':changed';
-let temporary:string|null = null;
-function snapshot() {
-  if (temporary !== null) return temporary;
-  try { return window.localStorage.getItem(key); } catch { return null; }
-}
+const changed = toolsKey + ':changed';
+const store = createToolsStore(()=>window.localStorage);
 function subscribe(notify:()=>void) {
-  function storage(e:StorageEvent) { if (e.key === key || e.key === null) notify(); }
+  function storage(e:StorageEvent) { if (e.key === toolsKey || e.key === null) notify(); }
   window.addEventListener('storage',storage);
   window.addEventListener(changed,notify);
   return () => {
@@ -26,18 +22,10 @@ function subscribe(notify:()=>void) {
   };
 }
 function update(edit:(tools:Tools)=>Tools) {
-  const raw = snapshot();
-  let legacy = null;
-  if (raw === null) {
-    try { legacy = localStorage.getItem('as15:showcase:analysis'); } catch {}
-  }
-  const data = JSON.stringify(edit(readTools(raw ?? legacy,raw === null)));
-  if (data === raw && temporary === null) return;
-  try { localStorage.setItem(key,data); temporary = null; } catch { temporary = data; }
-  window.dispatchEvent(new Event(changed));
+  if (store.update(edit)) window.dispatchEvent(new Event(changed));
 }
 function useTools() {
-  const raw = useSyncExternalStore(subscribe,snapshot,()=>null);
+  const raw = useSyncExternalStore(subscribe,store.snapshot,()=>null);
   return useMemo(()=>readTools(raw),[raw]);
 }
 
@@ -47,7 +35,7 @@ export function rememberAnalysis(ticker:string) {
 
 export function AnalysisShortcuts({ticker,onSelect}:{ticker:string; onSelect:(symbol:string)=>void}) {
   const {pinned,recent} = useTools();
-  useEffect(()=>{ if (snapshot() === null) update(tools=>tools); },[]);
+  useEffect(()=>{ if (store.snapshot() === null) update(tools=>tools); },[]);
   const saved = pinned.includes(ticker);
   function chip(t:string, label:string) {
     return <button key={t} type="button" aria-label={label + ' ' + t} aria-current={t===ticker || undefined}
@@ -68,14 +56,21 @@ export function AnalysisShortcuts({ticker,onSelect}:{ticker:string; onSelect:(sy
       <span><History size={15}/>最近查詢</span>{recent.map(t=>chip(t,'重新查詢'))}
       <button type="button" className="wa-clear" onClick={clearRecent}>清除紀錄</button>
     </div>}
-    {temporary !== null && <p role="status">此瀏覽器無法寫入儲存空間，收藏、紀錄與追蹤僅保留至頁面重新載入。</p>}
+    {store.isTemporary() && <p role="status">此瀏覽器無法存取儲存空間，收藏、紀錄與追蹤僅保留至頁面重新載入。</p>}
   </div>;
 }
 
 const terms = {short:'短期', medium:'中期', long:'長期'};
 const rules = {update:'有新預測',positive:'預測轉正',negative:'預測轉負'};
-const price = (value:number) => '$' + value.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:value<1?4:2});
 const identity = (s:{ticker:string; period:Period}) => s.ticker + ' · ' + terms[s.period];
+
+function ReadStatus({item}:{item:Reminder}) {
+  if (due(horizons,item)) return <>
+    <strong role="status">{horizons[item.period].asOf} 符合條件</strong>
+    <button type="button" onClick={()=>update(s=>markRead(s,horizons,item))}>標為已讀</button>
+  </>;
+  return item.readThrough ? <p role="status">已讀至 {item.readThrough}</p> : null;
+}
 
 function Levels({plan}:{plan:SavedPlan}) {
   const {buyLow,buyHigh,stop,tp1,tp2} = plan.levels;
@@ -133,7 +128,7 @@ export function AnalysisActions({ticker,period,forecast,archived,onSelect}:Actio
       <div className="wa-editor">
         {reminder && <div className="wa-record">
           <b>{rules[reminder.condition]}時提醒{reminder.after && ' · 基準日 '+reminder.after}</b>
-          {due(horizons,reminder) && <p role="status">{asOf} 最新資料符合條件。</p>}
+          <ReadStatus item={reminder}/>
           <button type="button" onClick={()=>{ remove(reminder); close(); }}>取消提醒</button>
         </div>}
         {archived || (forecast && forecast.asOf !== asOf)
@@ -147,7 +142,7 @@ export function AnalysisActions({ticker,period,forecast,archived,onSelect}:Actio
               {current && current.prediction<=0 && <button type="button" onClick={()=>configure('positive')}>預測轉正時提醒</button>}
               {current && current.prediction>=0 && <button type="button" onClick={()=>configure('negative')}>預測轉負時提醒</button>}
             </div>
-            {current && <p>正負方向依模型預測的相對 SPY 超額報酬判定。每檔股票的每個期間可保留一項提醒。</p>}
+            {current && <p>正負方向依模型預測的相對 SPY 超額報酬判定。轉向提醒已讀後，需在後續快照中看到預測離開該方向再轉回，才會再次提醒。每檔股票的每個期間可保留一項提醒。</p>}
           </>}
       </div>
     </Modal>}
@@ -157,7 +152,7 @@ export function AnalysisActions({ticker,period,forecast,archived,onSelect}:Actio
         {plan ? <>
           <b>{plan.asOf} 收盤 {price(plan.close)} · 觀察 {horizons[period].days} 個交易日</b>
           <Levels plan={plan}/>
-          <p>價位由風控規則計算，模型預測落後 SPY 時也能觀察。加入後會保留當日價位，供你比對後續快照。此功能不會下單或推算盤中成交。</p>
+          <p>風控價位四捨五入至美分，模型預測落後 SPY 時也能觀察。加入後會保留當日價位，供你比對後續快照。此功能不會下單或推算盤中成交。</p>
           <details>
             <summary>價位如何計算？</summary>
             <p>將年化波動率乘以 √({horizons[period].days} / 252)，限制在 1% 至 25%。以收盤價乘上此比率得到波幅。觀察區從收盤價往下延伸半個波幅，停損線低 1.5 個波幅，兩個目標分別高 1 和 2 個波幅。</p>
@@ -176,8 +171,8 @@ export function AnalysisActions({ticker,period,forecast,archived,onSelect}:Actio
         {!!reminders.length && <h3>個股提醒 · {reminders.length}</h3>}
         {reminders.map(r=><div className="wa-record" key={identity(r)}>
           <b>{identity(r)} · {rules[r.condition]}</b>
-          <p>{r.after ? '基準日 '+r.after : '等待首筆資料'}
-            {signals.includes(r) && <strong> · {horizons[r.period].asOf} 符合條件</strong>}</p>
+          {r.after ? <p>基準日 {r.after}</p> : !r.readThrough && !signals.includes(r) && <p>等待首筆資料</p>}
+          <ReadStatus item={r}/>
           <div className="wa-buttons">
             <button type="button" onClick={()=>revisit(r)}>查看最新分析</button>
             <button type="button" onClick={()=>remove(r)}>取消提醒</button>

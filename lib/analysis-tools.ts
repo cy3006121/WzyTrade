@@ -3,7 +3,7 @@ import type {Forecast, Period} from './horizon-data';
 
 type Model = Record<Period, {days:number; asOf:string; rows:Record<string, Forecast[]>}>;
 type Selection = {ticker:string; period:Period};
-export type Reminder = Selection & {after:string|null; condition:'update'|'positive'|'negative'};
+export type Reminder = Selection & {after:string|null; condition:'update'|'positive'|'negative'; readThrough?:string};
 export type SavedPlan = Selection & {asOf:string; close:number; levels:NonNullable<Forecast['plan']>};
 export type Tools = {pinned:string[]; recent:string[]; reminders:Reminder[]; plans:SavedPlan[]};
 
@@ -15,6 +15,8 @@ const validPrice = (n:number) => Number.isFinite(n) && n > 0 && n <= Number.MAX_
 const selected = (x:Selection) => x.ticker + '/' + x.period;
 export const planId = (x:SavedPlan) => selected(x) + '/' + x.asOf;
 export const sameSelection = (a:Selection, b:Selection) => selected(a) === selected(b);
+export const price = (value:number) =>
+  '$' + value.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4});
 
 function cleanTickers(list:unknown) {
   return Array.isArray(list) ? [...new Set(list.filter(isTicker))] : [];
@@ -23,7 +25,10 @@ function cleanTickers(list:unknown) {
 function cleanReminder(r:Reminder):Reminder|null {
   if (!validSelection(r) || !['update','positive','negative'].includes(r.condition) ||
       !(sessions.has(r.after ?? '') || (r.after === null && r.condition === 'update'))) return null;
-  return {ticker:r.ticker, period:r.period, after:r.after, condition:r.condition};
+  const result:Reminder = {ticker:r.ticker, period:r.period, after:r.after, condition:r.condition};
+  if (r.readThrough && sessions.has(r.readThrough) && (!r.after || r.readThrough>r.after))
+    result.readThrough = r.readThrough;
+  return result;
 }
 
 function cleanPlan(p:SavedPlan):SavedPlan|null {
@@ -56,6 +61,36 @@ export function readTools(raw:string|null, legacy=false):Tools {
   };
 }
 
+export const toolsKey = 'wzy:analysis:tools:v1';
+
+// A failed read must never cause a write of an empty state over saved data.
+// Keep the last known state in memory for this tab until the next reload.
+export function createToolsStore(storage:()=>Pick<Storage,'getItem'|'setItem'>) {
+  let raw:string|null = null;
+  let temporary = false;
+  function snapshot() {
+    if (!temporary) {
+      try { raw = storage().getItem(toolsKey); } catch { temporary = true; }
+    }
+    return raw;
+  }
+  function update(edit:(tools:Tools)=>Tools) {
+    const current = snapshot();
+    let legacy = null;
+    if (!temporary && current === null) {
+      try { legacy = storage().getItem('as15:showcase:analysis'); } catch {}
+    }
+    const next = JSON.stringify(edit(readTools(current ?? legacy,current === null)));
+    if (next === current) return false;
+    if (!temporary) {
+      try { storage().setItem(toolsKey,next); } catch { temporary = true; }
+    }
+    raw = next;
+    return true;
+  }
+  return {snapshot,update,isTemporary:()=>temporary};
+}
+
 export function visit(tools:Tools, ticker:string):Tools {
   if (!isTicker(ticker) || tools.recent[0] === ticker) return tools;
   return {...tools,recent:[ticker,...tools.recent.filter(t=>t !== ticker)].slice(0,8)};
@@ -69,9 +104,10 @@ export function togglePin(tools:Tools,ticker:string):Tools {
 }
 
 export function setReminder(tools:Tools, target:Selection, next:Reminder|null):Tools {
-  if (next && (!sameSelection(next,target) || !cleanReminder(next))) return tools;
+  const item = next && cleanReminder(next);
+  if (next && (!item || !sameSelection(item,target))) return tools;
   const reminders = tools.reminders.filter(item=>!sameSelection(item,target));
-  if (next) reminders.unshift(next);
+  if (item) reminders.unshift(item);
   return {...tools,reminders};
 }
 
@@ -92,9 +128,23 @@ export function latestFor(models:Model, {ticker, period}:Selection) {
 export function due(models:Model, reminder:Reminder):boolean {
   const row = latestFor(models,reminder);
   if (!row || (reminder.after && row.asOf <= reminder.after)) return false;
-  if (reminder.condition === 'positive') return row.prediction > 0;
-  if (reminder.condition === 'negative') return row.prediction < 0;
-  return true;
+  const {readThrough, condition, period, ticker} = reminder;
+  if (readThrough && row.asOf <= readThrough) return false;
+  if (condition === 'update') return true;
+  const sign = condition === 'positive' ? 1 : -1;
+  if (sign * row.prediction <= 0) return false;
+  // After acknowledgement, another same-sign publication is not a reversal.
+  // Require an observed intervening reset, never infer one from a missing month.
+  return !readThrough || models[period].rows[ticker].some(r =>
+    r.asOf > readThrough && r.asOf < row.asOf && Number.isFinite(r.prediction) && sign * r.prediction <= 0);
+}
+
+export function markRead(tools:Tools, models:Model, reminder:Reminder):Tools {
+  const current = tools.reminders.find(item=>sameSelection(item,reminder));
+  if (!current || current.after !== reminder.after || current.condition !== reminder.condition ||
+      !due(models,current)) return tools;
+  const readThrough = models[current.period].asOf;
+  return {...tools,reminders:tools.reminders.map(item=>item===current ? {...item,readThrough} : item)};
 }
 
 export function planFor(models:Model, choice:Selection, forecast:Forecast|null):SavedPlan|null {
@@ -124,5 +174,5 @@ export function comparePlan(models:Model, p:SavedPlan):string {
   const label = close <= stop ? '達停損線或以下' : close >= tp2 ? '達第二目標' :
     close >= tp1 ? '達第一目標' : close < buyLow ? '低於觀察區' :
     close <= buyHigh ? '在觀察區內' : '高於觀察區';
-  return now.asOf + ' 收盤 $' + close.toFixed(2) + '，' + label;
+  return now.asOf + ' 收盤 ' + price(close) + '，' + label;
 }

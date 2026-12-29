@@ -5,6 +5,7 @@ import {pathToFileURL} from 'node:url';
 import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {build} from 'esbuild';
+import shadow from '../lib/legacy-analysis.json' with {type:'json'};
 
 const require = createRequire(import.meta.url);
 const {outputFiles} = await build({
@@ -13,7 +14,7 @@ const {outputFiles} = await build({
       export {HorizonView} from './components/horizon-view';
       export {horizons} from './lib/horizon-data';
       export {listings} from './components/listings';
-      export {tvFrame} from './lib/public-feed';
+      export {tvChart,tvFrame} from './lib/public-feed';
     `,
     resolveDir: process.cwd(),
   },
@@ -26,7 +27,7 @@ const {outputFiles} = await build({
     }));
   }}],
 });
-const {HorizonView,horizons,listings,tvFrame} =
+const {HorizonView,horizons,listings,tvChart,tvFrame} =
   await import('data:text/javascript;base64,' + Buffer.from(outputFiles[0].contents).toString('base64'));
 
 function view(ticker, period, date='') {
@@ -53,6 +54,10 @@ test('Each period shows the selected ticker, its own dated forecast, attribution
         assert.ok(html.includes('事後統計'));
         assert.ok(html.includes('2025 年保留比較'));
         for (const result of [model.validation,model.holdout]) if (result) {
+          assert.ok(html.includes('已結算訊號日 '+result.from+' 至 '+result.to));
+          assert.ok(html.includes('未到期 '+result.pending.toLocaleString('zh-TW')+' 筆'));
+          if (result.meanDailyIC !== null)
+            assert.ok(html.includes('平均單日排名相關係數 '+result.meanDailyIC.toFixed(4)));
           assert.ok(html.includes(result.settledThrough));
           assert.ok(html.includes(result.mae.toFixed(3)));
           assert.ok(html.includes(result.baselineMae.toFixed(3)));
@@ -67,6 +72,21 @@ test('Each period shows the selected ticker, its own dated forecast, attribution
   }
 });
 
+test('AS15 shadow scores only accompany the matching short forecast, independently of original scores',()=>{
+  for (const ticker of ['NVDA','DIS']) {
+    const html = view(ticker,'short',shadow.asOf);
+    const score = shadow.scores[ticker];
+    const displayed = (score>0 ? '+' : '−') + Math.abs(score).toFixed(2);
+    assert.ok(html.includes('原版 AS15 · 25 項特徵'));
+    assert.ok(html.includes(shadow.version+' · 41 項特徵 <b>'+displayed+'</b></p>'));
+    const older = view(ticker,'short',horizons.short.rows[ticker][1].asOf);
+    assert.ok(older.includes('原版 AS15'));
+    assert.ok(!older.includes(shadow.version));
+    for (const period of ['medium','long']) assert.ok(!view(ticker,period).includes('AS15'));
+  }
+  for (const ticker of ['NOK','CRWV','VYLR']) assert.ok(!view(ticker,'short').includes('AS15'));
+});
+
 test('An unavailable date never falls back to another forecast, price, risk or direction',()=>{
   for (const [period,model] of Object.entries(horizons)) {
     const missing = listings.find(({ticker}) => !model.rows[ticker]?.some(r => r.asOf === model.asOf));
@@ -77,6 +97,10 @@ test('An unavailable date never falls back to another forecast, price, risk or d
 });
 
 test('Only the chart and market overview can load an external widget',()=>{
+  const external = new URL(tvChart('NYSE:BRK.B'));
+  assert.equal(external.origin,'https://tw.tradingview.com');
+  assert.equal(external.pathname,'/chart/');
+  assert.equal(external.searchParams.get('symbol'),'NYSE:BRK.B');
   for (const name of ['advanced-chart','market-overview']) {
     assert.ok(tvFrame(name,{},'https://example.com').includes('/'+name+'/'));
   }

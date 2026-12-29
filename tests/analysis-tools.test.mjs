@@ -7,6 +7,7 @@ const {outputFiles} = await build({
 });
 const {
   readTools,visit,togglePin,setReminder,togglePlan,due,latestFor,planFor,comparePlan,
+  createToolsStore,toolsKey,markRead,price,
 } = await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].contents).toString('base64'));
 
 // Unit fixtures only. No test observation is bundled with model forecasts.
@@ -23,6 +24,75 @@ const models = {
   long:{days:252,asOf:day,rows:{}},
 };
 const empty = {pinned:[],recent:[],reminders:[],plans:[]};
+
+test('Storage migrates shortcuts once and preserves in-tab edits if access fails',()=>{
+  const disk = new Map([['as15:showcase:analysis',JSON.stringify({pinned:['NOK'],plans:[saved]})]]);
+  let canRead=true, canWrite=true;
+  const storage=()=>({
+    getItem(key) {
+      if (!canRead) throw Error('blocked');
+      return disk.get(key) ?? null;
+    },
+    setItem(key,value) {
+      if (!canWrite) throw Error('quota');
+      disk.set(key,value);
+    },
+  });
+  const store=createToolsStore(storage);
+  store.update(t=>visit(t,'CRWV'));
+  assert.deepEqual(readTools(store.snapshot()),{...empty,pinned:['NOK'],recent:['CRWV']});
+  assert.equal(store.update(t=>visit(t,'CRWV')),false);
+  disk.set(toolsKey,JSON.stringify({...empty,pinned:['AMD']}));
+  assert.deepEqual(readTools(store.snapshot()).pinned,['AMD']);
+  canRead=false;
+  store.update(t=>togglePin(t,'AAPL'));
+  assert.equal(store.isTemporary(),true);
+  assert.deepEqual(readTools(store.snapshot()).pinned,['AAPL','AMD']);
+  assert.deepEqual(readTools(disk.get(toolsKey)).pinned,['AMD']);
+  canRead=true;
+  canWrite=false;
+  const full=createToolsStore(storage);
+  full.update(t=>visit(t,'MSFT'));
+  full.update(t=>togglePlan(t,saved));
+  assert.equal(full.isTemporary(),true);
+  assert.deepEqual(readTools(full.snapshot()),{...empty,pinned:['AMD'],recent:['MSFT'],plans:[saved]});
+  const blocked=createToolsStore(()=>{throw Error('storage unavailable')});
+  blocked.update(t=>togglePin(t,'BRK.B'));
+  assert.deepEqual(readTools(blocked.snapshot()).pinned,['BRK.B']);
+  assert.equal(blocked.isTemporary(),true);
+});
+
+test('Acknowledgement persists and directional alerts wait for a new sign change',()=>{
+  const initial=setReminder(empty,choice,reminder);
+  const state=readTools(JSON.stringify(markRead(initial,models,reminder)));
+  const [seen]=state.reminders;
+  assert.equal(seen.readThrough,day);
+  assert.equal(due(models,seen),false);
+  assert.equal(markRead(state,models,seen),state);
+  assert.equal(markRead(empty,models,reminder),empty);
+  const changed=setReminder(initial,choice,{...reminder,condition:'update'});
+  assert.equal(markRead(changed,models,reminder),changed);
+
+  const prior={...seen,readThrough:'2026-12-01'};
+  assert.equal(due(models,prior),false);
+  assert.equal(due(models,{...prior,condition:'update'}),true);
+  const flip={...old,asOf:'2026-12-10'};
+  const series={...models.short,rows:{NOK:[now,flip,old]}};
+  assert.equal(due({...models,short:series},prior),true);
+  assert.equal(due({...models,short:{...series,rows:{NOK:[now,{...flip,asOf:'2026-12-21'},old]}}},prior),false);
+  for (const readThrough of [old.asOf,'2026-12-19',{},[day],null]) {
+    const data=JSON.stringify({reminders:[{...reminder,readThrough,extra:true}]});
+    assert.deepEqual(readTools(data).reminders,[reminder]);
+  }
+});
+
+test('Displayed closes retain snapshot precision around a cent-rounded target',()=>{
+  assert.equal(price(6.555),'$6.555');
+  assert.equal(price(1111.1101),'$1,111.1101');
+  assert.equal(price(15),'$15.00');
+  const series={...models.short,rows:{NOK:[{...now,close:7.9999},old]}};
+  assert.ok(comparePlan({...models,short:series},saved).includes('$7.9999，高於觀察區'));
+});
 
 test('Migrate only whitelisted tickers and keep dedicated per-browser analysis storage',()=>{
   const data = JSON.stringify({pinned:['NOK','SPY','CRWV','NOK',42],recent:['unknown','BRK.B'],

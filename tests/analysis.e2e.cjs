@@ -1,11 +1,29 @@
-// Exercise the exact artifact read by GitHub Pages. Block upstream services to test
+// Exercise GitHub Pages or the Next.js static export. Block upstream services to test
 // offline analysis and to avoid sending the acceptance run's searches to providers.
 const {chromium}=require('playwright-core');
 const {createServer}=require('node:http');
 const {readFileSync,mkdirSync}=require('node:fs');
+const {extname}=require('node:path');
 const assert=require('node:assert/strict');
-const html=readFileSync('docs/index.html');
+const next=process.argv.includes('--next');
+const html=readFileSync(next?'out/index.html':'docs/index.html');
+const types={'.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.svg':'image/svg+xml',
+  '.png':'image/png','.webmanifest':'application/manifest+json'};
 const server=createServer((req,res)=>{
+  const path=new URL(req.url,'http://127.0.0.1').pathname;
+  if (path!=='/') {
+    const type=types[extname(path)];
+    if (next && type && /^\/[a-zA-Z0-9_./-]+$/.test(path) && !path.includes('..')) {
+      try {
+        const content=readFileSync('out'+path);
+        res.writeHead(200,{'Content-Type':type});
+        res.end(content);
+        return;
+      } catch {}
+    }
+    res.writeHead(404).end();
+    return;
+  }
   res.writeHead(200,{'Content-Type':'text/html;charset=utf-8'});
   res.end(html);
 });
@@ -34,7 +52,7 @@ async function run(){
         assert.deepEqual(overflow,[],name+' '+state+' '+JSON.stringify(overflow));
         assert.deepEqual(errors,[]);
       };
-      const capture=async suffix=>p.screenshot({path:'scratchpad/'+name+suffix+'.png',animations:'disabled'});
+      const capture=async suffix=>p.screenshot({path:'scratchpad/'+(next?'next-':'')+name+suffix+'.png',animations:'disabled'});
       const search=sel('.wz-dir-input input');
       const change=async q=>{await search.fill(q);await search.press('Enter')};
       const tab=key=>sel('#hv-'+key).click();
@@ -71,6 +89,9 @@ async function run(){
         await tab('long');
         await sel('.hv-meta select').selectOption({index:1});
         assert.equal(await sel('.hv-meta select').inputValue(),'2026-11-30');
+        await change('NOK');
+        assert.equal(await sel('.hv-meta select').inputValue(),'2026-11-30');
+        await change('CRWV');
         await ensure('historical');
         await button('回到最新快照').click();
         await sel('.wa-actions button').nth(0).click();
@@ -86,13 +107,30 @@ async function run(){
         await sel('.wa-actions button').nth(2).click();
         assert.equal(await sel('.wa-record').count(),2);
         await ensure('tracking');
+        // Start the same local rule at the preceding real snapshot. No
+        // forecast or quote is changed to manufacture a notification.
+        await p.evaluate(()=>{
+          const key='wzy:analysis:tools:v1';
+          const state=JSON.parse(localStorage.getItem(key));
+          state.reminders[0].after='2026-11-30';
+          localStorage.setItem(key,JSON.stringify(state));
+        });
+        await p.reload({waitUntil:'domcontentloaded'});
+        await sel('.wa-actions strong').waitFor();
+        await sel('.wa-actions button').nth(2).click();
+        await button('標為已讀').click();
+        assert.match(await sel('.wa-record').first().innerText(),/已讀至 2026-12-18/);
+        assert.equal(await sel('.wa-actions strong').count(),0);
         await button('取消提醒').click();
         await button('取消追蹤').click();
         await button('關閉視窗').click();
         await p.getByRole('group',{name:'收藏股票'}).getByRole('button',{name:'NOK'}).click();
         await button('取消收藏 NOK').click();
         await change('輝達');
-        await sel('.hv-legacy').waitFor();
+        await tab('short');
+        await sel('.hv-legacy').first().waitFor();
+        assert.match(await sel('.hv-projection').innerText(),/41 項特徵/);
+        await ensure('original AS15 and shadow model');
         await change('BRK-B');
         assert.equal(await sel('.hv-company h2').innerText(),'BRK.B');
         await change('VYLR');
@@ -111,7 +149,7 @@ async function run(){
         assert.ok(!requests.some(u=>u.includes('technical-analysis')));
         assert.ok(requests.some(u=>u.includes('advanced-chart')));
         assert.deepEqual(errors,[]);
-        console.log('PASS',name,width,height,b.version());
+        console.log('PASS',next?'Next':'Pages',name,width,height,b.version());
       }catch(e){
         await capture('-issue');
         console.log('ERROR',name,errors,await p.locator('body').innerText().then(t=>t.slice(0,840)));

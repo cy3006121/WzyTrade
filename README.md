@@ -30,9 +30,9 @@
 | 中期 | 63 | 150 | 613 | ECHO、FDXF、HONA、VYLR |
 | 長期 | 252 | 253 | 612 | ECHO、FDXF、HONA、P、VYLR |
 
-個股頁可查 2026-09-30、10-30、11-30、12-18 四個凍結日期。原 64 檔股票在符合條件時另列既有 25 特徵 AS15 的短期訊號分數。原 41 特徵投組與 66 檔模擬試算保持獨立。正式版排程沒有接入這個靜態研究頁。
+個股頁可查 2026-09-30、10-30、11-30、12-18 四個凍結日期。同日換股會保留歷史日期。原 64 檔股票符合初篩時，短期頁另列既有 25 特徵 AS15 訊號。12 月 18 日另列 [41 特徵 AS15-2.0-shadow.1](scripts/legacy-inference.mjs) 的研究分數。後者沿用原 64 檔股票池、產業、90% 覆蓋門檻與 SPY，兩模型當天各有 64 檔獲評。兩組分數均不混入三期預測。66 檔固定權重試算留在獨立的模擬頁。正式版排程沒有接入這個靜態研究頁。
 
-首次開啟會帶入舊試算頁仍在名單內的收藏及最近查詢代號。個股提醒與波段計畫分開保存於本機。重新開啟分析頁會檢查是否有新版快照及是否符合方向條件。頁面不提供即時通知或自動交易。觀察區、停損線及兩段目標依歷史波動與收盤價換算，計算方式可在計畫內展開。追蹤只比較快照收盤，無法推斷盤中成交。
+首次開啟會帶入舊試算頁仍在名單內的收藏及最近查詢代號。個股提醒與波段計畫分開保存於本機。重新開啟分析頁會檢查是否有新版快照及是否符合方向條件。提醒可標為已讀，同一方向不重複通知。快照隨網站建置更新，單靠重新整理或外部圖表報價不會產生新預測。頁面不提供即時通知或自動交易。觀察區、停損線及兩段目標依歷史波動與收盤價換算，計算方式可在計畫內展開。追蹤只比較快照收盤，無法推斷盤中成交。
 
 ### 如何解讀研究結果
 
@@ -70,7 +70,11 @@ npm run horizons:verify
 npm run check
 ```
 
-行情保存在已忽略的 `research-data/`。下載器逐檔檢查來源、日期、交易所、OHLCV、缺口與指紋。使用[固定研究規格](research/horizons/PROTOCOL.md)和[訓練程式](research/horizons/model.mjs)產生[年度權重](research/horizons/models.json)及[含兩種費率的逐輪結果](research/horizons/results.json)。[推論流程](research/horizons/run.mjs)核對資料與規格指紋，重新驗算每輪資金，再匯出壓縮的個股摘要。公開儲存庫不包含原始行情。
+行情保存在已忽略的 `research-data/`。已有完整封存資料時可略過下載。下載器逐檔檢查來源、日期、交易所、OHLCV、缺口與指紋。使用[固定研究規格](research/horizons/PROTOCOL.md)和[訓練程式](research/horizons/model.mjs)產生[年度權重](research/horizons/models.json)及[含兩種費率的逐輪結果](research/horizons/results.json)。每年首個交易日只結算前一日以前到期的標籤，再以該折資料估計標準化參數及 Ridge。每五日取樣，截斷標準分數至 ±4，正則化係數固定為 4000。[推論流程](research/horizons/run.mjs)核對行情、規格與權重指紋，確認每折特徵順序與結果窗，再驗算每輪資金、匯出個股摘要。公開儲存庫不包含原始行情。
+
+可另用 Python 3.10 以上和 [研究相依套件](research/expanded/requirements.txt) 執行 `python research/horizons/audit.py`。此[獨立驗算](research/horizons/audit.py)從日線重建特徵、標籤及 12 組 scikit-learn Ridge，檢查每年平均絕對誤差、方向命中、選股、費用、資金與逐日最大回撤，不寫入權重或行情。原始輸入的雜湊值與缺口數記錄在結果檔的 `provenance`。
+
+建置後以 `npm run test:analysis -- --next` 測試 Next.js 靜態輸出。更新本機 Pages 單檔後執行 `npm run pages:check` 與 `npm run test:analysis`。瀏覽器測試使用本機 Chrome，封鎖外部請求，涵蓋桌面及兩種手機寬度。
 
 ## 讀懂資料來源
 

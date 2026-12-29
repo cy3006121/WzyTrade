@@ -16,7 +16,7 @@ export type Forecast={
 };
 type Validation={
   n:number;mae:number;baselineMae:number;hitRate:number;from:string;to:string;
-  settledThrough:string;pending:number;missing:number;
+  settledThrough:string;pending:number;missing:number;meanDailyIC:number|null;
 };
 type Series={
   days:number;

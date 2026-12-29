@@ -3,7 +3,7 @@ import {lazy,Suspense,useEffect,useState} from 'react';
 import {ArrowUpRight,CalendarCheck2,ChevronDown,ChevronRight,FlaskConical,Radio,RefreshCw} from 'lucide-react';
 import {SectionHeading} from './interface';
 import {listings,type Listing} from './listings';
-import {archived,parseDailyDocument,snapshotUrl,tvFrame,type Daily} from '@/lib/public-feed';
+import {archived,parseDailyDocument,snapshotUrl,tvChart,tvFrame,type Daily} from '@/lib/public-feed';
 import history from '@/lib/expanded-results.json';
 import './public-market.css';
 // Keep styles in the initial export for the single-file GitHub Pages build.
@@ -119,14 +119,14 @@ const coverage:Record<string,(string|number|null)[]>=history.coverage;
 function DailyChart({stock}:{stock:Listing}) {
  const [open,setOpen]=useState(false);
  const {ticker,exchange}=stock, symbol=exchange+':'+ticker;
- const link=tv+'/symbols/'+exchange+'-'+ticker+'/';
+ const link=tvChart(symbol);
  return <details className="panel wm-box wm-chart" onToggle={e=>setOpen(e.currentTarget.open)}>
    <summary>
      <span><strong>{ticker}</strong> 日 K 線</span>
      <span>{exchange} · TradingView <ChevronDown size={17}/></span>
    </summary>
    <p>行情時間依圖表來源而定。外部報價不參與推論、提醒或結算。
-     <a href={link} target="_blank" rel="noreferrer">前往來源網站 <ArrowUpRight size={14}/></a>
+     <a href={link} target="_blank" rel="noreferrer">開啟外部圖表 <ArrowUpRight size={14}/></a>
    </p>
    {open && location.protocol!=='file:' &&
      <Widget widget="advanced-chart" settings={{symbol,autosize:true,interval:'D',timezone:'America/New_York',theme:'dark',style:'1',allow_symbol_change:false,hide_side_toolbar:true,withdateranges:true,save_image:false,support_host:tv}} title={ticker+' 日 K 線'} link={link}/>}
