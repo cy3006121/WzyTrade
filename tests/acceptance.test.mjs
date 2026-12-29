@@ -27,8 +27,18 @@ test('Pages acceptance separates trading and settled dates across DST, early clo
   assert.equal(at('watch','2027-07-06T15:07').settled,'2027-07-02');
   assert.equal(at('close','2027-11-26T18:46').settled,'2027-11-26');
   assert.equal(at('close','2027-11-27T05:30').settled,'2027-11-26');
+  assert.equal(at('close','2027-03-16T04:17').settled,'2027-03-15');
+  assert.equal(at('close','2027-11-09T04:17').settled,'2027-11-08');
   assert.throws(()=>at('watch','2027-11-26T18:01'),/盤中/);
   assert.throws(()=>at('close','2027-11-26T18:44'),/收盤/);
+});
+test('真實前瞻報告分開未到期、零值與負相關',()=>{
+  const empty={n:0,sessions:0,mae:null,baselineMae:null,hitRate:null,ic:null,drift:'pending'};
+  const text=acceptance.forwardSummary({asOf:'2026-12-30',periods:{
+    short:{n:617,sessions:1,mae:0,baselineMae:1.1,hitRate:40.2,ic:-.05,drift:'pending'},
+    medium:empty,long:empty}});
+  assert.match(text,/15 日\|617\|1\|0.0000\|1.1000\|40.2000%\|-0.0500/);
+  assert.match(text,/252 日\|0\|0\|待到期/);
 });
 
 const session={session_date:'2026-12-30',opens_at:'2026-12-30T14:30:00Z',closes_at:'2026-12-30T21:00:00Z'};
@@ -73,4 +83,44 @@ test('A final release cannot be replaced by a fresh pre-close poll, or rejected 
   assert.equal(validateMarket(api,final,window,now).groups.all.count,617);
   assert.throws(()=>validateMarket(api,fixture('20:59'),window,now),/收盤行情/);
   assert.throws(()=>validateMarket(api,fixture('20:40'),window,now),/過期/);
+});
+
+const watchWindow=at('watch','2026-12-30T15:00');
+const watch=(raw,time,previous,legacy=false)=>acceptance.watchMarket(api,raw,watchWindow,
+  Date.parse('2026-12-30T'+time+'Z'),previous,legacy);
+function withOldest(doc,time) {
+  const sector=Object.keys(doc.groups).find(k=>k!=='all');
+  doc.groups.all.at=doc.groups[sector].at='2026-12-30T'+time+'.000Z';
+  return doc;
+}
+test('23:04 regression: an unchanged minute poll is not a new stale publication',()=>{
+  const a=withOldest(fixture('15:01'),'14:48:03');
+  delete a.quality;
+  const first=watch(a,'15:01:04',undefined,true);
+  assert.equal(first.eligible,true);
+  const poll=watch(a,'15:04:01',first,true);
+  assert.equal(poll.duplicate,true);
+  assert.equal(poll.tradeWarning,true);
+  assert.equal(poll.streak,0);
+  const second=watch(fixture('15:06',102),'15:06:05',poll);
+  assert.equal(second.streak,1);
+  assert.equal(watch(fixture('15:11',103),'15:11:05',second).streak,2);
+  assert.throws(()=>watch(a,'15:16:01',poll,true),/發布過期/);
+  assert.throws(()=>watch(a,'15:01:04'),/品質/);
+});
+test('a genuinely stale new batch breaks the streak and cannot be turned fresh by polling',()=>{
+  const first=watch(fixture('15:01'),'15:01:04');
+  const b=withOldest(fixture('15:06',102),'14:50:00');
+  const bad=watch(b,'15:06:05',first);
+  assert.equal(bad.eligible,false);
+  const poll=watch(b,'15:07:00',bad);
+  assert.equal(poll.eligible,false);
+  const third=watch(fixture('15:11',103),'15:11:05',poll);
+  assert.equal(third.streak,0);
+  assert.equal(watch(fixture('15:16',104),'15:16:00',third).streak,1);
+  assert.throws(()=>watch(fixture('15:16',104,616),'15:16:00',third),/617/);
+  assert.throws(()=>watch(fixture('15:11',103),'15:21:00',third),/時段/);
+  const conflict=fixture('15:11',103);
+  conflict.quality.unchangedCycles=1;
+  assert.throws(()=>watch(conflict,'15:12:00',third),/矛盾/);
 });
