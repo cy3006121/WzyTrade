@@ -1,13 +1,8 @@
--- UTC wakes the scheduler. XNYS closes, including half days, determine work.
-select cron.schedule('wzy-stage-close','* 0-8,17-23 * * *',$job$
-  select wzy_private.stage()
-  from (
-    select closes_at from public.market_sessions where closes_at<=now()-interval '45 minutes'
-    order by session_date desc limit 1
-  ) s where now()<s.closes_at+interval '12 hours'
-   and not exists(select from storage.objects where bucket_id='wzytrade-live-public'
-     and name='close.json' and updated_at>s.closes_at)
-   and exists(select from wzy_private.input i where i.sent_at is null
-     or i.sent_at<s.closes_at or i.attempts<3 and i.sent_at<now()-interval '12 minutes'
-       and i.sent_at>now()-interval '2 hours');
+-- Retry missing and rejected documents even after a partial first release.
+-- All reads and revisions finish within pg_net's six-hour retention budget.
+select cron.schedule('wzy-stage-close','* 0-1,17-23 * * *',$job$
+  select wzy_private.stage() from public.market_sessions s
+  where now() between s.closes_at+interval '45 minutes' and s.closes_at+interval '4 hours'
+    and exists(select from wzy_private.input i where i.day is distinct from s.session_date
+      or (i.attempts<3 and i.sent_at<now()-interval '12 minutes'));
 $job$);

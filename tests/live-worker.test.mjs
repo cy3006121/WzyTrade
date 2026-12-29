@@ -35,16 +35,19 @@ test('No inference or data access before release, no publication for a partial p
   assert.equal(reads,31);
 });
 test('Staged quote input rejects duplicates and mixed dates and exports aggregates only',()=>{
-  const rows=listings.map(({ticker})=>{
+  const rows=listings.map(({ticker,exchange})=>{
     const symbol=ticker.replace('.','-');
-    return {symbol,meta:{...meta,symbol,dataGranularity:'5m',range:'1d',regularMarketPrice:42,previousClose:40}};
+    const exchangeName={NYSE:'NYQ',NASDAQ:'NMS',AMEX:'ASE',BATS:'BTS'}[exchange];
+    return {symbol,meta:{...meta,symbol,exchangeName,dataGranularity:'5m',range:'1d',regularMarketPrice:42,previousClose:40}};
   });
   const first=rows[0];
   assert.deepEqual(parseStagedQuotes([first.symbol],[first,first],day,now),{});
   assert.deepEqual(parseStagedQuotes([first.symbol],[first],'2026-12-23',now),{});
-  assert.throws(()=>buildMarket(session,rows.slice(0,555)),/Insufficient/);
-  const doc=buildMarket(session,rows);
+  assert.throws(()=>buildMarket(session,rows.slice(0,555),now),/Insufficient/);
+  const doc=buildMarket(session,rows,now);
   assert.equal(doc.groups.all.up,617);
   assert.equal(doc.groups.all.changePct,5);
   assert.doesNotMatch(JSON.stringify(doc),/previousClose|regularMarketPrice|NOK|CRWV|ticker|payload/);
+  rows.find(row=>row.symbol==='NOK').meta.exchangeName='NMS';
+  assert.deepEqual(buildMarket(session,rows,now).quality.missing,['NOK']);
 });

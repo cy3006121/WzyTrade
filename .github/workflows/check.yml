@@ -1,0 +1,38 @@
+name: 驗證工作台與研究報告
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --no-audit --no-fund
+      - run: npm run check
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+      - run: npm run pages:check
+      - name: 隔離的排程與資料庫測試
+        run: |
+          npm install --prefix scratchpad/pg-lab --no-save --ignore-scripts --no-audit --no-fund @electric-sql/pglite@0.3.14
+          npm run test:database
+      - name: 單檔與 Next.js 離線驗收
+        run: |
+          npm run test:analysis
+          npm run test:analysis -- --next
+          npm run test:desk
+          npm run test:desk -- --next
+          npm run test:publication

@@ -5,13 +5,13 @@
  */
 import listings from '../lib/listings.json' with {type:'json'};
 import {sectors} from '../research/horizons/live-trends.mjs';
+import {firstSession,symbolFor,venueOK} from '../research/horizons/bar-policy.mjs';
 
 export const etfs = Object.freeze([
   'SPY','QQQ','DIA','IWM','SOXX', ...Object.keys(sectors)
 ]);
 const venues = new Set(['NYQ','NMS','NCM','NGM','ASE','BTS','PCX']);
 const positive = n => Number.isFinite(n) && n > 0;
-const symbolFor = ticker => ticker.replace('.', '-');
 const batchSize = 20;
 
 // The Spark response order is unrelated to request order. Use regular-session
@@ -28,7 +28,13 @@ function readQuote(ticker, row, session, now) {
       regularMarketTime <= 0 || regularMarketTime * 1000 > now) return;
   const at = new Date(regularMarketTime * 1000).toISOString();
   // US regular hours fall on the same UTC calendar day as the trading day.
-  if (session && at.slice(0,10) !== session) return;
+  const bounded=session && typeof session==='object';
+  if (session && at.slice(0,10) !== (bounded?session.session_date:session)) return;
+  if (bounded && !etfs.includes(ticker) && (!venueOK(ticker,m.exchangeName)||session.session_date<firstSession(ticker))) return;
+  // Allow consolidated closing prints, never pre-market or late extended
+  // hours. The application still distinguishes receipt from trade time.
+  if (bounded && !(regularMarketTime*1000>=Date.parse(session.opens_at) &&
+                   regularMarketTime*1000<=Date.parse(session.closes_at)+300000)) return;
   return {price, prev, at};
 }
 
@@ -44,6 +50,31 @@ export function parseStagedQuotes(symbols,rows,session,now=Date.now()) {
     if(quote)quotes[ticker]=quote;
   }
   return quotes;
+}
+
+export function quoteQuality(symbols,quotes,groups,previous,session,now) {
+  const missing=[],delayedSymbols=[],staleSymbols=[],ages=[];
+  const until=Math.min(now,Date.parse(session.closes_at));
+  for(const symbol of symbols){
+    const q=quotes[symbol];
+    if(!q){missing.push(symbol);continue}
+    const age=Math.max(0,Math.floor((until-Date.parse(q.at))/1000));
+    ages.push(age);
+    if(age>900) staleSymbols.push(symbol);
+    else if(age>300) delayedSymbols.push(symbol);
+  }
+  ages.sort((a,b)=>a-b);
+  const count=ages.length;
+  const delayed=delayedSymbols.length,stale=staleSymbols.length;
+  const weakSectors=Object.keys(sectors).filter(k=>groups[k].count<.9*groups[k].total);
+  const unchanged=!!previous&&previous.asOf===session.session_date&&Object.entries(groups).every(([id,g])=>
+    Object.entries(g).every(([key,value])=>previous.groups?.[id]?.[key]===value));
+  return {
+    grade:count===symbols.length?'full':count>=611?'minor':count>=587?'partial':'limited',
+    fresh:count-delayed-stale,delayed,stale,missing,delayedSymbols,staleSymbols,
+    p50Sec:ages[Math.ceil(count*.5)-1]??null,p95Sec:ages[Math.ceil(count*.95)-1]??null,
+    unchangedCycles:unchanged?(previous.quality?.unchangedCycles??0)+1:0,weakSectors
+  };
 }
 
 export async function fetchQuotes(symbols, {session, now, signal, fetcher = fetch} = {}) {

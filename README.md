@@ -13,7 +13,10 @@
 | [市場概況](https://cy3006121.github.io/WzyTrade/#overview) | 切換盤後統計日期，選擇產業及 5、20 或 63 個交易日 | 比較股票池與 SPY 的歷史漲跌，另可展開 ETF 行情 |
 | [個股分析](https://cy3006121.github.io/WzyTrade/#analysis) | 搜尋 617 檔中的 NOK、CRWV 等代號，切換短、中、長期與歷史日期 | 查看 WzyTrade 預測、同日排名、風險、特徵貢獻及回測。TradingView 僅提供行情圖 |
 | [模擬試算](https://cy3006121.github.io/WzyTrade/#analysis/sim) | 比較 NOK 短、中、長期 | 同一模擬收盤價在不同期間的評分依據 |
-| [波段計畫](https://cy3006121.github.io/WzyTrade/#signals) | 追蹤 COHR，開啟日 K 線 | 買入區間、止損與兩段目標 |
+| [波段計畫](https://cy3006121.github.io/WzyTrade/#signals) | 切換三期、正值前十、全部候選與收藏，加入[計畫追蹤](https://cy3006121.github.io/WzyTrade/#tracking) | 保留資料日、觀察區、停損與兩段目標，與新參考價比較 |
+| [我的持股](https://cy3006121.github.io/WzyTrade/#portfolio) | 手動登錄成交、費用及股數，修改或刪除紀錄 | 使用移動平均成本，估值以有日期的盤後模型參考價計算。未連接券商 |
+| [我的收藏](https://cy3006121.github.io/WzyTrade/#favorites) | 跨期比較預測，從[通知中心](https://cy3006121.github.io/WzyTrade/#alerts)設定更新或方向提醒 | 個人設定只存在此瀏覽器。正式和[模擬研究](https://cy3006121.github.io/WzyTrade/#demo)的帳本分開 |
+| [模型績效](https://cy3006121.github.io/WzyTrade/#performance) | 切換 Ridge、波段、SPY 及動能，拖曳月份查看淨值、回撤及滾動報酬 | [P1 波段研究](research/performance/README.md)列出 51 項壓力測試與獨立驗算。新發布的到期資料另列 |
 | [選股工具](https://cy3006121.github.io/WzyTrade/#lab) | 點開 ISRG 的 5 / 6，再切到 11 月 19 日 | 最新模擬日若移除 2022 年，方向就會改變。較早的模擬日六次都為正 |
 | [擴大初篩](https://cy3006121.github.io/WzyTrade/#lab/screen) | 搜尋 NOK、CRWV 和 ASML，也可匯入自己的日線 CSV | 分辨可計算、有資料但未通過，以及缺少資料的股票 |
 | [617 檔歷史回測](https://cy3006121.github.io/WzyTrade/#validation/expanded) | 查 NOK 和 CRWV，切換成本與年份 | 比較同一股票池的模型、產業留出和 20 日動能 |
@@ -36,15 +39,27 @@
 
 ### 市場自動更新
 
-本機 HTML 與 Pages 共用三個公開檔案。開啟頁面、切回分頁或恢復連線時會重新核對日期。讀取失敗或資料倒退會保留已通過檢查的版本。
+本機 HTML 與 Pages 共用公開檔案。開啟頁面、切回分頁或恢復連線時會重新核對日期。讀取失敗或資料倒退會保留已通過檢查的版本。按「資料品質」可查閱日期、缺漏、延遲和作業狀態。產業熱力圖使用盤中漲跌，個股色塊顯示三期模型預測，兩者各自標明資料日。
 
 | 資料 | 產生時機 | 頁面檢查 |
 | --- | --- | --- |
-| 市場及 11 產業等權漲跌、家數 | XNYS 開盤至收盤後 20 分鐘，每 5 分鐘採集，隔一分鐘彙整 | 每分鐘 |
-| 15、63、252 日預測與 64 日相對指數 | 收盤 45 分鐘後分批核對日線，每日成功發布一次 | 每 5 分鐘 |
+| 市場及 11 產業等權漲跌、家數 | XNYS 開盤至收盤後 20 分鐘，每 5 分鐘分批採集、補抓及彙整 | 每分鐘 |
+| 15、63、252 日預測與 64 日相對指數 | 收盤 45 分鐘後分批核對日線，55 分鐘後檢查發布條件，後續修復另立版本 | 每 5 分鐘 |
+| 作業健康及到期結果 | 每輪作業記錄健康狀態。收盤推論後結算到期預測 | 每分鐘核對健康，詳細頁每 5 分鐘核對結算 |
 | 正式策略的盤後統計 | 完成初篩、覆盤與結算後獨立發布 | 每 5 分鐘 |
 
 個股、指數 ETF 與產業 ETF 報價由 TradingView 外部元件顯示，可能延遲。網頁不擷取圖表內容。後端只公開運算結果。盤中統計與收盤推論各自標示資料時間。產業圖的離線基準見下方。日常更新不需重新部署，後端作業與檢查方式見[排程文件](backend/live/README.md)。
+
+前端相容舊版公開檔案。後端升級後，概況優先讀精簡走勢。個股頁按需取得首版歷史，最近 12 份歷史檔可存入 IndexedDB。提醒開啟時最多回看 10 份先前發布，超出範圍或缺檔可能漏接。不同瀏覽器、網域及本機檔案不共用帳本。僅計美元現股與輸入的費用，不含稅、股息及匯差。缺少拆併股資料或持有期間超過可核對範圍時，暫停受影響的估值。
+
+舊代號可導向現行個股。依 [Everpure 公告](https://www.everpuredata.com/company/newsroom/press-releases/everpure-to-change-ticker-symbol.html)與 [EchoStar 公告](https://echostar.gcs-web.com/news-releases/news-release-details/echostar-changing-stocker-ticker-sats-echo-marking-companys-next)，PSTG 對應 P，SATS 對應 ECHO。H1 對 P 與 ECHO 的可用歷史分別始於 2026-04-17 和 2026-06-24。變更代號須查核發行人、交易所和生效日，登錄於 [issuer-changes.json](lib/issuer-changes.json)，重跑合約測試。舊代號的交易與價格不會自動合併。
+
+### 每日雲端驗收與版本管理
+
+- [每日驗收](.github/workflows/market-acceptance.yml)使用 GitHub Actions，合併到預設分支並啟用 Actions 後生效。平日 UTC 15:07 驗證連續兩次涵蓋 617 檔的盤中更新，UTC 23:37 驗證盤後統計、三期推論、走勢與到期結算。使用美東交易日曆，略過休市與 2026-12-29 當日及更早的定時檢查。執行時間可能延後。日曆收錄至 2031 年，需按交易所異動更新。
+- 驗收在失敗時回傳非零狀態並寫入 Actions 摘要。通知方式依 GitHub Actions 個人設定。網站通知中心亦會顯示作業異常。正式環境需先完成[獨立後端升級](backend/live/README.md)，否則嚴格驗收會因缺少新檔案失敗。手動執行 `npm run test:production` 可在舊站檢查當前畫面與相容性，無法證明盤中連續更新。
+- [模型登錄](lib/model-registry.json)記載 H1 的 12 組權重摘要、特徵順序、訓練截止日和驗證用途。更新模型先固定新研究規格與版本號，產生對應報告，調整 Worker 與登錄產生器，執行 `node scripts/model-registry.mjs --write` 及 `npm run models:check`。回復時要一起回復相符的前端、登錄及 Worker。首版歷史與既有結果不得覆寫。
+- 前瞻結果只納入下個交易日開盤前發布的首版訊號。按模型和權重識別不同版本，顯示最近 252 個結算日內最新到期版本的結果。近 20 個有效日期平均絕對誤差高於零超額基準或平均排名相關為負時標記觀察。未滿 20 日先等待，不自動調參或換模。
 
 ### 如何解讀研究結果
 
@@ -237,3 +252,5 @@ npm run dev
 修改後用 `npm run check` 確認測試和建置通過。若要發布到 GitHub Pages，接著執行 `npm run pages:update`，檢查並提交 `docs/index.html`。只修改原始碼不會自動覆寫已發布的單檔網頁。
 
 安裝 Chrome 的環境可用 `npm run pages:check` 比對本機建置，再以 `npm run test:analysis` 對單檔頁執行桌面 1440×1080、直式 390×844 及 320×740 驗收。測試隔離外部服務，檢查搜尋、期間、歷史、費率切換、缺資料、收藏、提醒、追蹤及版面。截圖留在已忽略的 `scratchpad/`。
+
+執行 `npm run test:desk` 驗收正式工具與績效頁。上述兩個瀏覽器測試加上 `-- --next` 可測試 Next.js 輸出。`npm run test:publication` 在封鎖外網的測試環境檢查精簡摘要、首版歷史、重試及快取。`npm run test:live` 使用正式公開資料檢查本機候選頁。研究原始日線不納入 Git，具備原封存時另執行 `npm run horizons:verify` 及 `npm run performance:verify`。

@@ -193,6 +193,11 @@ async function run(){
         await ensure('original AS15 and shadow model');
         await change('BRK-B');
         assert.equal(await sel('.hv-company h2').innerText(),'BRK.B');
+        for(const [former,current] of [['SATS','ECHO'],['PSTG','P']]){
+          await change(former);
+          assert.equal(await sel('.hv-company h2').innerText(),current);
+          assert.ok((await sel('.wm-live').innerText()).includes('原代號 '+former));
+        }
         await change('VYLR');
         await tab('long');
         await sel('.hv-missing').waitFor();
@@ -204,7 +209,7 @@ async function run(){
         await button('清除紀錄').click();
         await sel('a[href="#analysis/sim"]').first().click();
         await sel('.wm-switch').waitFor();
-        await sel('.wm-switch a').click();
+        await sel('.wm-switch a[href="#analysis"]').click();
         await sel('.hv-panel').waitFor();
         assert.ok(!requests.some(u=>u.includes('technical-analysis')));
         assert.ok(requests.some(u=>u.includes('advanced-chart')));

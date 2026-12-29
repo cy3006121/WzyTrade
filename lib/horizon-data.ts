@@ -1,6 +1,6 @@
 import {gunzipSync,strFromU8} from 'fflate';
 import archive from './horizon-snapshot.json';
-import type {Publication} from './live-feed';
+import type {Publication,Actions} from './live-feed';
 
 export type Period='short'|'medium'|'long';
 export type Forecast={
@@ -20,7 +20,7 @@ type Validation={
   n:number;mae:number;baselineMae:number;hitRate:number;from:string;to:string;
   settledThrough:string;pending:number;missing:number;meanDailyIC:number|null;
 };
-type Series={
+type Series=Actions&{
   days:number;
   lookback:number;
   count:number;
@@ -53,9 +53,14 @@ export function publishedHorizons(publication:Publication|null) {
   for (const period of Object.keys(horizons) as Period[]) {
     const current=publication.horizons[period];
     const rows={...horizons[period].rows};
-    for (const [ticker,items] of Object.entries(current.rows))
-      rows[ticker]=[...items,...(rows[ticker]??[])];
-    merged[period]={...horizons[period],...current,sessions:publication.sessions,rows};
+    const ordered=[publication,...(publication.history??[])].filter(s=>s.asOf>horizons[period].asOf);
+    for (const day of ordered.slice().reverse()){
+      for (const [ticker,items] of Object.entries(day.horizons[period].rows))
+        rows[ticker]=[...items,...(rows[ticker]??[])];
+    }
+    const {sessions,revision,splitVerified,splits,historyIncomplete}=publication;
+    merged[period]={...horizons[period],...current,sessions,revision,splitVerified,splits,historyIncomplete,
+      historyDays:ordered.map(d=>d.asOf),rows};
   }
   return merged;
 }

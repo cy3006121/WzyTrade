@@ -1,0 +1,129 @@
+// Optional local PostgreSQL integration test. No network, credentials, API
+// calls, market data or connections to production. See backend/live/README.
+import {PGlite} from '../scratchpad/pg-lab/node_modules/@electric-sql/pglite/dist/index.js';
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import universe from '../research/universe.json' with {type:'json'};
+
+test('SQL scheduling, role grants, repair and retention boundaries',async()=>{
+  const db=new PGlite();
+  try{
+    const execute=sql=>db.exec(sql);
+    const first=async(sql,p)=> (await db.query(sql,p)).rows[0];
+    const at=iso=>db.query('update public.test_clock set stamp=$1',[iso]);
+    await execute(`
+      create role anon; create role authenticated; create role service_role bypassrls;
+      create table public.test_clock(stamp timestamptz);
+      insert into public.test_clock values('2026-12-18T14:30:00Z');
+      create function public.fixture_clock() returns timestamptz language sql stable security definer as $$
+        select stamp from public.test_clock $$;
+      create table public.market_sessions(session_date date,opens_at timestamptz,closes_at timestamptz);
+      create schema net;
+      create table net._http_response(id bigint generated always as identity primary key,status_code int,content text,timed_out boolean default false);
+      create function net.http_get(url text, timeout_milliseconds int) returns bigint language plpgsql as $$
+      declare rid bigint; doc text:='{}';
+      begin
+        if url like '%spark%' then
+          select jsonb_build_object('spark',jsonb_build_object('result',jsonb_agg(
+            jsonb_build_object('symbol',s,'response',jsonb_build_array(jsonb_build_object('meta',
+              jsonb_build_object('symbol',s,'regularMarketPrice',2,'previousClose',1,
+                'regularMarketTime',extract(epoch from public.fixture_clock())::bigint)))))))::text into doc
+            from unnest(string_to_array(split_part(url,'symbols=',2),'%2C')) s;
+        end if;
+        insert into net._http_response(status_code,content) values(200,doc) returning id into rid;
+        return rid;
+      end $$;
+      create table net.posted(mode text);
+      create function net.http_post(url text,headers jsonb,body jsonb,timeout_milliseconds int) returns int
+        language sql as $$ insert into net.posted values(body->>'mode');select 1 $$;
+      create schema vault; create table vault.decrypted_secrets(name text,decrypted_secret text);
+      create schema cron; create table cron.jobs(label text primary key,expression text,body text);
+      create function cron.schedule(label text, expression text,body text) returns int language sql as $$
+        insert into cron.jobs values(label,expression,body) on conflict(label) do nothing; select 1 $$;
+    `);
+    await db.query(`insert into public.market_sessions
+      select d::date,(d||'T09:30:00')::timestamp at time zone 'America/New_York',
+        (d||case when d='2026-11-27' then 'T13:00:00' else 'T16:00:00' end)::timestamp at time zone 'America/New_York'
+      from unnest($1::text[]) d`,[universe.dates.slice(-260)]);
+    for(let pass=0;pass<2;pass++)for(const name of ['scratchpad/queue','backend/live/quotes','backend/live/stage','backend/live/schedule']){
+      const sql=readFileSync(name+'.sql','utf8').replace(/\b(now|clock_timestamp)\(\)/g,'public.fixture_clock()');
+      await execute(sql);
+    }
+    const job=async label=>execute((await first('select body from cron.jobs where label=$1',[label])).body);
+    assert.equal((await first('select count(*) n from wzy_private.input')).n,618);
+    for(const role of ['anon','authenticated']){
+      await execute('set role '+role);
+      for(const sql of ['select * from public.wzy_quote_inputs()', "select * from public.wzy_close_inputs('2026-12-18',0)",
+                        "select public.wzy_live_start('market','2026-12-18')", 'select * from wzy_private.runs'])
+        await assert.rejects(first(sql),/permission denied/);
+      await execute('reset role');
+    }
+    // Half-day closure and response-set freshness.
+    await at('2026-11-27T18:30:00Z');
+    await job('wzy-market-input');
+    assert.equal((await first('select count(*) n from wzy_private.quotes')).n,0);
+    await job('wzy-stage-close');
+    assert.equal((await first('select count(*) n from wzy_private.input where attempts>0')).n,0);
+    for(const [phase,n] of [[0,11],[1,21],[2,31]]){
+      await at('2026-12-18T14:3'+phase+':00Z');
+      await job('wzy-market-input');
+      assert.equal((await first('select count(*) n from wzy_private.quotes')).n,n);
+    }
+    await execute(`update net._http_response set content='{' where id=(select request_id from wzy_private.quotes where batch=0)`);
+    await execute(`update net._http_response set content=jsonb_set(content::jsonb,'{spark,result,0,response,0,meta,previousClose}','0')::text
+        where id=(select request_id from wzy_private.quotes where batch=1);
+      update net._http_response set content=jsonb_set(content::jsonb,'{spark,result,0,response,0,meta,regularMarketTime}','1000000000')::text
+        where id=(select request_id from wzy_private.quotes where batch=2)`);
+    await at('2026-12-18T14:33:00Z');
+    await job('wzy-market-input');
+    assert.equal((await first('select count(*) n from wzy_private.quotes where attempt=2')).n,3);
+    await at('2026-12-18T14:34:00Z');
+    await job('wzy-market-publish');
+    assert.equal((await first('select mode from net.posted')).mode,'market');
+    await execute('set role service_role');
+    assert.equal((await first('select count(*) n from public.wzy_quote_inputs()')).n,617);
+    await execute('reset role');
+    await execute(`update net._http_response set status_code=429 where id=(select request_id from wzy_private.quotes where batch=0)`);
+    await at('2026-12-18T14:35:00Z');
+    assert.equal((await first('select public.wzy_rate_limited() limited')).limited,true);
+    assert.equal((await first('select wzy_private.refresh_quotes() n')).n,0);
+    assert.equal((await first('select count(*) n from public.wzy_quote_inputs()')).n,0);
+    // A complete staging run and HTTP-200 semantic failure repair.
+    for(let i=45;i<55;i++){
+      await at('2026-12-18T21:'+i+':00Z');
+      await job('wzy-stage-close');
+    }
+    assert.equal((await first('select count(*) n from wzy_private.input where attempts=1')).n,618);
+    await at('2026-12-18T22:00:00Z');
+    await job('wzy-horizons-publish');
+    assert.equal((await first("select count(*) n from net.posted where mode='close'")).n,1);
+    const start="select public.wzy_live_start('close','2026-12-18') lease";
+    const finish=id=>first("select public.wzy_live_finish($1,'degraded','REPAIR_NEEDED',array[616,613,612],array['A']) done",[id]);
+    await execute('set role service_role');
+    assert.equal((await first("select count(*) n from public.wzy_close_inputs('2026-12-18',0)")).n,20);
+    const {lease}=await first(start);
+    assert.equal(lease.attempts,1);
+    assert.equal((await first(start)).lease,null);
+    await first(`select public.wzy_close_review('2026-12-18','{"A":"STALE"}')`);
+    assert.equal((await finish(lease.token)).done,true);
+    await execute('reset role');
+    await job('wzy-horizons-publish');
+    assert.equal((await first("select count(*) n from net.posted where mode='close'")).n,1);
+    await at('2026-12-18T22:02:00Z');
+    assert.equal((await first('select wzy_private.stage() n')).n,1);
+    assert.equal((await first("select attempts from wzy_private.input where ticker='A'")).attempts,2);
+    await at('2026-12-18T22:10:00Z');
+    await job('wzy-horizons-publish');
+    assert.equal((await first("select count(*) n from net.posted where mode='close'")).n,2);
+    const pending=(await first(start)).lease;
+    await at('2026-12-18T22:14:00Z');
+    assert.equal((await first(start)).lease.attempts,3);
+    assert.equal((await first('select reason from wzy_private.runs where id=$1',[pending.token])).reason,'WORKER_TIMEOUT');
+    await at('2026-12-19T03:00:01Z');
+    await job('wzy-horizons-publish');
+    assert.equal((await first("select count(*) n from net.posted where mode='close'")).n,2);
+  }finally{
+    await db.close();
+  }
+});

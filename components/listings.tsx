@@ -2,6 +2,7 @@
 import {useEffect, useId, useRef, useState, type KeyboardEvent} from 'react';
 import {Check, ChevronDown, Search, X} from 'lucide-react';
 import issuers from '@/lib/listings.json';
+import {tickerChange} from '@/lib/issuer';
 import '@/app/listings.css';
 
 export type Listing = {ticker:string; name:string; exchange:string; sector:string};
@@ -28,7 +29,7 @@ const normalize = (s:string) => s.normalize('NFKC').trim().toUpperCase()
   .replace(/^(?:NASDAQ|NYSE|BATS|AMEX):/, '').replace(/^\$/, '').replace(/[\s._/\-·&]+/g, '');
 const indexed = listings.map(item=>({
   item, symbol:normalize(item.ticker), name:normalize(item.name),
-  aliases:(aliases[item.ticker]||'').split(' ').map(normalize),
+  aliases:[...(aliases[item.ticker]||'').split(' '),tickerChange(item.ticker)?.former??''].map(normalize),
 }));
 export function searchListings(query:string):Listing[]{
   const key=normalize(query);
@@ -119,7 +120,7 @@ export function Directory({selected,onChoose}:{selected:Listing;onChoose:(s:List
           {open&&rows.map((s,i)=>
             <div role="option" key={s.ticker} id={option(i)} aria-selected={s.ticker===selected.ticker}
               data-active={index===i} onMouseDown={e=>e.preventDefault()} onClick={()=>choose(s)}>
-              <b>{s.ticker}</b><span>{s.name}</span><small>{s.sector}</small>
+              <b>{s.ticker}</b><span>{s.name}{tickerChange(s.ticker)&&' · 原 '+tickerChange(s.ticker)?.former}</span><small>{s.sector}</small>
               {s.ticker===selected.ticker&&<Check size={16} aria-hidden/>}
             </div>)}
         </div>

@@ -11,6 +11,7 @@ import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
 import universe from '../universe.json' with {type:'json'};
 import previous from '../expanded/summary.json' with {type:'json'};
+import {symbolFor,fields,firstSession,venueOK,validOHLCV,dailyIdentity} from './bar-policy.mjs';
 import listings from '../../lib/listings.json' with {type:'json'};
 
 const {dates, symbols} = universe;
@@ -20,19 +21,7 @@ const directory = 'research-data/daily';
 const ledger = 'research-data/manifest.json';
 const source = 'https://query1.finance.yahoo.com/v8/finance/chart/';
 const sha = data => createHash('sha256').update(data).digest('hex');
-const symbolFor = ticker => ticker.replace('.', '-');
 const seconds = day => Date.parse(day + 'T00:00:00Z') / 1000;
-const fields = ['open','high','low','close','volume'];
-const venues = {NYSE:['NYQ'], NASDAQ:['NMS','NGM','NCM'], BATS:['BTS'], AMEX:['ASE']};
-const venueOK = (ticker, exchange) => ticker === 'SPY' ? exchange === 'PCX'
-  : venues[issuers.get(ticker)?.exchange]?.includes(exchange);
-const firstSession = ticker => ticker === 'SPY' ? dates[0] : previous.coverage[ticker][0];
-
-function validOHLCV({open,high,low,close,volume}) {
-  return [open,high,low,close].every(x => Number.isFinite(x) && x > 0) &&
-    low <= Math.min(open,close) && high >= Math.max(open,close) &&
-    Number.isSafeInteger(volume) && volume > 0;
-}
 
 export function chartURL(ticker) {
   if (ticker !== 'SPY' && !symbols.includes(ticker)) throw Error('Unknown symbol');
@@ -51,12 +40,7 @@ export function normalizeDaily(ticker, payload) {
   if (error || result?.length !== 1) throw Error('Missing chart');
   const {meta, timestamp, indicators} = result[0];
   const quote = indicators?.quote?.[0];
-  const benchmark = ticker === 'SPY';
-  if ((!benchmark && !issuers.has(ticker)) ||
-      meta?.symbol !== symbolFor(ticker) || meta.currency !== 'USD' ||
-      !venueOK(ticker, meta.exchangeName) ||
-      meta.instrumentType !== (benchmark ? 'ETF' : 'EQUITY') ||
-      meta.exchangeTimezoneName !== 'America/New_York' || meta.dataGranularity !== '1d')
+  if (!dailyIdentity(ticker,meta))
     throw Error('Chart identity mismatch');
   if (!Array.isArray(timestamp) || !timestamp.length || fields.some(
     field => !Array.isArray(quote?.[field]) || quote[field].length !== timestamp.length

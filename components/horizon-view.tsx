@@ -1,12 +1,13 @@
 'use client';
 
-import {useMemo,useState,type ReactNode} from 'react';
+import {useEffect,useMemo,useState,type ReactNode} from 'react';
 import {
   CalendarDays, ChartNoAxesColumn, ChevronDown, CircleAlert, History,
   Scale, ShieldCheck, TrendingDown, TrendingUp,
 } from 'lucide-react';
 import {horizons,publishedHorizons, type Forecast, type Period} from '@/lib/horizon-data';
-import type {Official} from './use-official';
+import {useArchiveDay,type Official} from './use-official';
+import {currentTicker} from '@/lib/issuer';
 import shadow from '@/lib/legacy-analysis.json';
 import {AnalysisActions, AnalysisShortcuts, rememberAnalysis} from './analysis-tools';
 import {Directory, listings, type Listing} from './listings';
@@ -16,10 +17,37 @@ export default function ForecastDesk({stock,onChoose,publication,quote}:{
 }) {
   const [period,setPeriod]=useState<Period>('short');
   const [date,setDate]=useState('');
-  const models=useMemo(()=>publishedHorizons(publication.data),[publication.data]);
+  const lookup=useArchiveDay(publication.data,publication.index,date);
+  const models=useMemo(()=>publishedHorizons(lookup.publication),[lookup.publication]);
+  useEffect(()=>{
+    const read=()=>{
+      const [,ticker,term='short']=location.hash.split('/');
+      if(ticker&&currentTicker(ticker)===stock.ticker&&periods.includes(term as Period)){
+        rememberAnalysis(stock.ticker);
+        setPeriod(term as Period);
+        setDate('');
+      }
+    };
+    read();
+    window.addEventListener('hashchange',read);
+    return ()=>window.removeEventListener('hashchange',read);
+  },[stock.ticker]);
+  // A link from favorites carries a ticker/period. Once the user searches a
+  // different stock, a reload should follow the new selection. Preserve the
+  // active historical date while comparing companies.
+  function replaceLink(hash:string){
+    if(location.hash.startsWith('#analysis/')){
+      try{window.history.replaceState(window.history.state,'',hash)}catch{}
+    }
+  }
   function choose(item:Listing) {
+    if(item.ticker!==stock.ticker)replaceLink('#analysis');
     rememberAnalysis(item.ticker);
     onChoose(item);
+  }
+  function changePeriod(key:Period){
+    replaceLink('#analysis/'+stock.ticker+'/'+key);
+    setPeriod(key);
   }
   function revisit(ticker:string, target?:Period) {
     const match=listings.find(s=>s.ticker===ticker);
@@ -28,7 +56,7 @@ export default function ForecastDesk({stock,onChoose,publication,quote}:{
     // Preserve the research date while comparing symbols. Only the explicit
     // latest-analysis links in a reminder or saved plan supply a target period.
     if (target) {
-      setPeriod(target);
+      changePeriod(target);
       setDate('');
     }
   }
@@ -44,8 +72,8 @@ export default function ForecastDesk({stock,onChoose,publication,quote}:{
           <span>收盤後更新 · 盤中報價不參與模型或提醒</span>}
       </div>
     </div>
-    <HorizonView stock={stock} period={period} setPeriod={setPeriod} date={date} setDate={setDate} onSelect={revisit}
-      models={models} source={publication.data?.source}/>
+    <HorizonView stock={stock} period={period} setPeriod={changePeriod} date={date} setDate={setDate} onSelect={revisit}
+      models={models} source={publication.data?.source} lookup={lookup} available={publication.index.map(e=>e.asOf)}/>
   </>;
 }
 
@@ -240,12 +268,14 @@ type ViewProps = {
   onSelect: (ticker:string, period?:Period) => void;
   models?: typeof horizons;
   source?: string;
+  available?: string[];
+  lookup?:ReturnType<typeof useArchiveDay>;
 };
 
-export function HorizonView({stock, period, setPeriod, date, setDate, onSelect,models=horizons,source}: ViewProps) {
+export function HorizonView({stock, period, setPeriod, date, setDate, onSelect,models=horizons,source,available=[],lookup}: ViewProps) {
   const {ticker, name, exchange, sector} = stock;
   const model = models[period];
-  const dates=models===horizons?archiveDates:[model.asOf,...archiveDates];
+  const dates=models===horizons?archiveDates:Array.from(new Set([model.asOf,...available,...(model.historyDays??[]),...archiveDates])).sort().reverse();
   const day = date || model.asOf;
   const live = day>horizons[period].asOf;
   const rowsForDay = (key: Period) => Object.values(models[key].rows).flatMap(
@@ -271,6 +301,7 @@ export function HorizonView({stock, period, setPeriod, date, setDate, onSelect,m
             <CalendarDays size={16}/> {archived ? '歷史推論' : '模型資料日'}
             {day ? <select aria-label="查詢歷史推論日期" value={day}
               onChange={e => setDate(e.target.value===model.asOf?'':e.target.value)}>
+              {date&&!dates.includes(date)&&<option value={date}>{date} · 未載入</option>}
               {dates.map(d => <option key={d} value={d}>{d}</option>)}
             </select> : <span>尚無資料</span>}
           </label>
@@ -293,18 +324,19 @@ export function HorizonView({stock, period, setPeriod, date, setDate, onSelect,m
               document.getElementById('hv-' + periods[index])?.focus();
             }}>
             <b>{names[key]} <span>{m.days} 日</span></b>
-            <small>有效 {count} 檔</small>
+            <small>{lookup?.waiting?'待核對':'有效 '+count+' 檔'}</small>
           </button>;
         })}
       </div>
       <div id="hv-details" role="tabpanel" aria-labelledby={'hv-' + period} key={[ticker, period, day].join(':')}>
         <div className="hv-origin">
-          <span>{live ? '盤後推論 · '+source : (archived ? '歷史推論' : '凍結快照')+' · Yahoo Finance 拆股調整日線'}
+          <span>{live ? (archived?'歷史推論':'盤後推論')+' · '+source : (archived ? '歷史推論' : '凍結快照')+' · Yahoo Finance 拆股調整日線'}
             <span className="hv-basis">預測未計股息與費用</span></span>
           {row && <span>Ridge 訓練資料截至 {row.trainedThrough}</span>}
           {archived && <button type="button" onClick={() => setDate('')}>回到最新快照</button>}
         </div>
-        {row ? <div className="hv-body">
+        {model.historyIncomplete&&<p className="hv-note">部分歷史推論未載入。僅顯示已驗證的日期，缺漏日無法確認轉向。</p>}
+        {lookup?.waiting?<p className="hv-note" role="status">{lookup.error?<>未能取得 {day} 的首版推論。<button className="secondary-button" onClick={lookup.retry}>重試</button></>:'正在讀取 '+day+' 的首版推論…'}</p>:row ? <div className="hv-body">
           <Projection ticker={ticker} row={row} peers={peers} period={period}/>
           <Evidence row={row}/>
           <Risk row={row} lookback={model.lookback}/>

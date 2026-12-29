@@ -1,10 +1,9 @@
-import {createClient} from 'npm:@supabase/supabase-js@2';
-import {buildClose,buildMarket} from './publish.mjs';
+import {createClient} from 'npm:@supabase/supabase-js@2.121.0';
+import {prepareClose,buildMarket,calendarStatus} from './publish.mjs';
+import {release,settleRelease} from './archive.mjs';
 
-const bucket='wzytrade-live-public';
 const db=createClient(Deno.env.get('SUPABASE_URL'),Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'),
   {auth:{persistSession:false,autoRefreshToken:false}});
-const storage=db.storage.from(bucket);
 async function authorized(req){
   const token=req.headers.get('x-alphaswing-token');
   if(!token||!/^[0-9a-f]{64}$/.test(token))return false;
@@ -14,56 +13,145 @@ async function authorized(req){
     .eq('purpose','cron').eq('token_hash',hex).limit(1);
   return !error&&data?.length===1;
 }
-async function prepare(){
+
+async function files(bucket,isPublic){
   const {data,error}=await db.storage.getBucket(bucket);
-  if(data?.public===true)return;
-  if(!error||!/not found|does not exist/i.test(error.message)) throw Error('Bucket not available');
-  const created=await db.storage.createBucket(bucket,{public:true,fileSizeLimit:2_000_000,allowedMimeTypes:['application/json']});
-  if(created.error)throw Error('Bucket not created');
+  if(!data){
+    if(!error||!/not found|does not exist/i.test(error.message))throw Error('Bucket not available');
+    const created=await db.storage.createBucket(bucket,{
+      public:isPublic,fileSizeLimit:2_000_000,allowedMimeTypes:['application/json']
+    });
+    if(created.error)throw Error('Bucket not created');
+  }else if(data.public!==isPublic)throw Error('Wrong bucket visibility');
+  const storage=db.storage.from(bucket);
+  return {
+    async read(path){
+      const res=await storage.download(path);
+      if(!res.error)return JSON.parse(await res.data.text());
+      const parts=path.split('/'),name=parts.pop();
+      const items=await storage.list(parts.join('/'),{search:name,limit:10});
+      if(!items.error&&items.data.length<10&&!items.data.some(v=>v.name===name))return null;
+      throw Error('Read failed');
+    },
+    async write(path,doc,{once=false}={}){
+      const ttl=once?'31536000':path==='market.json'||path==='health.json'?'30':'120';
+      const {error}=await storage.upload(path,JSON.stringify(doc),{
+        upsert:!once,contentType:'application/json',cacheControl:ttl
+      });
+      if(error)throw Error('Upload failed');
+    }
+  };
 }
-async function read(target,offset_rows){
-  const {data,error}=await db.rpc('wzy_close_inputs',{target,offset_rows});
+
+async function rpc(name,args){
+  const {data,error}=await db.rpc(name,args);
   if(error)throw Error('Input unavailable');
   return data;
 }
+const read=(target,offset_rows)=>rpc('wzy_close_inputs',{target,offset_rows});
+const review=(target,retry)=>rpc('wzy_close_review',{target,retry});
+async function exchangeCalendar(now){
+  const iso=new Date(now).toISOString();
+  const query=()=>db.from('market_sessions').select('session_date,opens_at,closes_at');
+  const [a,b]=await Promise.all([
+    query().lte('opens_at',iso).order('session_date',{ascending:false}).limit(255),
+    query().gt('opens_at',iso).order('session_date').limit(10)
+  ]);
+  if(a.error||b.error||!a.data.length||!b.data.length)throw Error('Calendar unavailable');
+  const rows=[...a.data.reverse(),...b.data];
+  return {calendar:calendarStatus(rows,now),rows};
+}
+
+// Never return upstream messages, database payloads, symbols from private
+// error traces or access tokens. These codes are also the operator alert keys.
+const reasonCodes=new Map([
+  ['Insufficient quotes','MISSING_QUOTES'],['Empty sector','EMPTY_SECTOR'],['Stale quotes','STALE_QUOTES'],
+  ['Insufficient history','MISSING_HISTORY'],['Insufficient predictions','LOW_COVERAGE'],
+  ['Incomplete SPY benchmark','MISSING_SPY'],['Stale session','STALE_SESSION'],
+  ['Missing archive','MISSING_ARCHIVE'],['Invalid manifest','INVALID_ARCHIVE'],
+  ['Incompatible model','MODEL_MISMATCH'],['Invalid settlement','INVALID_SETTLEMENT'],
+  ['Calendar unavailable','CALENDAR'],['Invalid XNYS calendar','CALENDAR'],
+  ['Outside release window','OUTSIDE_WINDOW'],['Input unavailable','INPUT_ERROR'],
+  ['Rate limit','RATE_LIMIT'],['Upload failed','UPLOAD_ERROR'],['Read failed','READ_ERROR']
+]);
+const reason=e=>reasonCodes.get(e?.message)??'UNAVAILABLE';
+
 async function publish(mode){
   const daily=mode==='close';
-  const file=mode+'.json';
   const now=Date.now();
-  const {data,error}=await db.from('market_sessions').select('session_date,opens_at,closes_at')
-    .lte(daily?'closes_at':'opens_at',new Date(now-(daily?45*60_000:0)).toISOString())
-    .order('session_date',{ascending:false}).limit(daily?253:1);
-  if(error||!data?.length) throw Error('Calendar unavailable');
-  const latest=data[0];
-  if(now>Date.parse(latest.closes_at)+36*3600_000)throw Error('Outside calendar');
-  await prepare();
-  const {data:list,error:lsError}=await storage.list('',{limit:5});
-  if(lsError||!list||list.some(x=>!['market.json','close.json'].includes(x.name)))throw Error('Storage unavailable');
-  if(list.some(x=>x.name===file)){
-    const prev=await storage.download(file);
-    if(prev.error)throw Error('Read failed');
-    const prior=JSON.parse(await prev.data.text());
-    if(!prior?.asOf||prior.asOf>latest.session_date)throw Error('Stale session');
-    if(daily&&prior.asOf===latest.session_date)return {state:'already published',asOf:prior.asOf};
+  const {calendar,rows}=await exchangeCalendar(now);
+  const eligible=rows.filter(s=>daily?Date.parse(s.closes_at)+45*60000<=now:Date.parse(s.opens_at)<=now);
+  const session=eligible.at(-1);
+  if(!session||now>Date.parse(session.closes_at)+(daily?300:21)*60000)throw Error('Outside release window');
+  const asOf=session.session_date;
+  const lease=await rpc('wzy_live_start',{kind:mode,trading_day:asOf});
+  if(!lease)return {mode,state:'busy'};
+  let store,status='failed',code='UNAVAILABLE',counts=[],absent=[];
+  try{
+    store=await files('wzytrade-live-public',true);
+    const history=await store.read('health.json')??{schema:1};
+    const health=async()=>{
+      const checkedAt=new Date().toISOString();
+      await store.write('health.json',{...history,updatedAt:checkedAt,calendar,
+        [mode]:{asOf,checkedAt,status,reason:code,attempts:lease.attempts}});
+    };
+    let doc;
+    try{
+      if(daily){
+        const window=eligible.slice(-253);
+        const prepared=await prepareClose(window,read,now,async(target,retry)=>{
+          absent=Object.keys(retry);
+          await review(target,retry);
+        });
+        const released=await release({store,doc:{...prepared.doc,calendar}});
+        doc=released.doc;
+        counts=Object.values(doc.horizons).map(s=>s.count);
+        const vault=await files('wzytrade-research-private',false);
+        const opens=new Map(window.map(row=>[row.session_date,row.opens_at]));
+        await settleRelease({...released,store,vault,histories:prepared.histories,openAt:d=>opens.get(d)??null});
+        code=absent.length?'REPAIR_NEEDED':'OK';
+      } else {
+        const previous=await store.read('market.json');
+        if(previous&&(previous.asOf>asOf||Date.parse(previous.updatedAt)>=now))throw Error('Stale session');
+        const quotes=await rpc('wzy_quote_inputs',{});
+        if(!quotes?.length&&await rpc('wzy_rate_limited',{}))throw Error('Rate limit');
+        doc={...buildMarket(session,quotes??[],now,previous),calendar};
+        const q=doc.quality;
+        counts=[doc.groups.all.count,q.fresh,q.delayed,q.stale];
+        absent=q.missing;
+        code=q.stale?'STALE_QUOTES':q.weakSectors.length?'LOW_SECTOR':absent.length?'MISSING_QUOTES':
+          q.unchangedCycles>=2&&now<Date.parse(doc.closeAt)?'UNCHANGED':q.p50Sec>300?'DELAYED':'OK';
+        await store.write('market.json',doc);
+      }
+      status=code==='OK'?'ok':'degraded';
+    }catch(e){
+      if(e?.quality){
+        const {fresh,delayed,stale,missing}=e.quality;
+        counts=[fresh+delayed+stale,fresh,delayed,stale];
+        absent=missing;
+      }
+      if(daily&&['MISSING_HISTORY','MISSING_SPY','LOW_COVERAGE'].includes(reason(e))
+        &&await rpc('wzy_rate_limited',{}).catch(()=>false))e=Error('Rate limit');
+      code=reason(e);
+      await health();
+      throw e;
+    }
+    await health();
+    return {state:'published',asOf,counts,status,reason:code,revision:doc.revision};
+  }catch(e){
+    status='failed';
+    code=reason(e);
+    throw e;
+  }finally{
+    await rpc('wzy_live_finish',{token:lease.token,outcome:status,code,coverage:counts,absent});
   }
-  const doc=daily?await buildClose(data.reverse(),read,now):
-    buildMarket(latest,(await db.rpc('wzy_quote_inputs')).data??[]);
-  const upload=await storage.upload(file,JSON.stringify(doc),{
-    upsert:true,contentType:'application/json',cacheControl:daily?'120':'30'
-  });
-  if(upload.error)throw Error('Upload failed');
-  const counts=daily?Object.values(doc.horizons).map(s=>s.count):[doc.groups.all.count];
-  return {state:'published',asOf:doc.asOf,counts};
 }
+
 Deno.serve(async req=>{
   if(req.method!=='POST')return new Response(null,{status:405});
   if(!await authorized(req).catch(()=>false))return new Response(null,{status:403});
   const {mode}=await req.json().catch(()=>({}))??{};
   if(!['close','market'].includes(mode))return new Response(null,{status:400});
   try{return Response.json(await publish(mode))}
-  catch(e){
-    const msg=String(e?.message);
-    const reason=/^(?:Insufficient (?:quotes|history|predictions)|Incomplete SPY benchmark|Input unavailable|Calendar unavailable|Bucket not (?:available|created)|Storage unavailable|Read failed|Upload failed|Stale session|Outside calendar|Invalid XNYS calendar)$/.test(msg)?msg:'Unavailable';
-    return Response.json({mode,reason},{status:503});
-  }
+  catch(e){return Response.json({mode,reason:reason(e)},{status:503})}
 });

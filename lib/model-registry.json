@@ -1,0 +1,152 @@
+{
+  "model": "H1-2026",
+  "features": "H1-10-v1",
+  "weightsSha256": "66336e3b7360cf152909a86e8e9440e5aad6230cd6bdbd501c605203215c0902",
+  "protocolSha256": "6114f8b1478a2c0632e6a0f4329014c1e8decbeea6db9a9dea7e585dc5a62f37",
+  "trainedFrom": "2020-01-02",
+  "snapshotThrough": "2026-12-18",
+  "short": {
+    "model": "H1-2026",
+    "features": "H1-10-v1",
+    "days": 15,
+    "lookback": 100,
+    "columns": [
+      "5 日報酬",
+      "20 日報酬",
+      "5 日相對 SPY",
+      "20 日相對 SPY",
+      "20 日均線乖離",
+      "日波動率",
+      "最大回撤",
+      "相對成交量",
+      "14 日真實波幅比",
+      "與 SPY 相關性"
+    ],
+    "n": 163435,
+    "alpha": 4000,
+    "trainedThrough": "2025-12-29",
+    "lastSignal": "2025-12-05",
+    "folds": {
+      "2023": {
+        "role": "validation",
+        "through": "2022-12-30",
+        "n": 73511,
+        "sha256": "2d83f77736eee6fd54a80e21a6412b623d1c92452763c3f06fa137578122b263"
+      },
+      "2024": {
+        "role": "validation",
+        "through": "2023-12-29",
+        "n": 103076,
+        "sha256": "09b9f2640fef330f96fc4965e35a622308fbca3835fbdc64f8fd1e75e6b602aa"
+      },
+      "2025": {
+        "role": "validation",
+        "through": "2024-12-27",
+        "n": 133062,
+        "sha256": "7ef28c1a2eb6912f4939b0405cb30279173e51ce6cb25092554d41093f84279d"
+      },
+      "2026": {
+        "role": "inference",
+        "through": "2025-12-29",
+        "n": 163435,
+        "sha256": "1df4edff693e3b8994b72e9e43a3e7d46e1df48cdaa6c16a6a09d4ea89908665"
+      }
+    }
+  },
+  "medium": {
+    "model": "H1-2026",
+    "features": "H1-10-v1",
+    "days": 63,
+    "lookback": 150,
+    "columns": [
+      "21 日報酬",
+      "63 日報酬",
+      "21 日相對 SPY",
+      "63 日相對 SPY",
+      "50 日均線乖離",
+      "日波動率",
+      "最大回撤",
+      "相對成交量",
+      "14 日真實波幅比",
+      "與 SPY 相關性"
+    ],
+    "n": 151193,
+    "alpha": 4000,
+    "trainedThrough": "2025-12-24",
+    "lastSignal": "2025-09-25",
+    "folds": {
+      "2023": {
+        "role": "validation",
+        "through": "2022-12-28",
+        "n": 61670,
+        "sha256": "4104ceba9c8e5fc124c03b770e4bea00a8c2d28d19da019ac2e87ad378447313"
+      },
+      "2024": {
+        "role": "validation",
+        "through": "2023-12-27",
+        "n": 91145,
+        "sha256": "affa92e58cf66c9c4bdc152096c22578fb59071013b8af4e7ab8ff9f55c50f9a"
+      },
+      "2025": {
+        "role": "validation",
+        "through": "2024-12-24",
+        "n": 120926,
+        "sha256": "770f6b060f87088d9f52e46d41f3aaeae887d8a74d344b784c315fac0aec9298"
+      },
+      "2026": {
+        "role": "inference",
+        "through": "2025-12-24",
+        "n": 151193,
+        "sha256": "0876d7474f461a9f3d422df8aed956c153f21ee71b3d5e0e2af6d17dd3a2cb14"
+      }
+    }
+  },
+  "long": {
+    "model": "H1-2026",
+    "features": "H1-10-v1",
+    "days": 252,
+    "lookback": 253,
+    "columns": [
+      "63 日報酬",
+      "252 日報酬",
+      "63 日相對 SPY",
+      "252 日相對 SPY",
+      "200 日均線乖離",
+      "日波動率",
+      "最大回撤",
+      "相對成交量",
+      "14 日真實波幅比",
+      "與 SPY 相關性"
+    ],
+    "n": 116061,
+    "alpha": 4000,
+    "trainedThrough": "2025-12-31",
+    "lastSignal": "2024-12-27",
+    "folds": {
+      "2023": {
+        "role": "validation",
+        "through": "2022-12-27",
+        "n": 27538,
+        "sha256": "b7a8b117c25fc5148f509fad5b47dd03ba49e4d12b65e80dcd7483e91bdd05b8"
+      },
+      "2024": {
+        "role": "validation",
+        "through": "2023-12-26",
+        "n": 56321,
+        "sha256": "a132e2ef3ca5fad40526c89f7e65e1aac35f60fa08a5beb68a09bdde738016e5"
+      },
+      "2025": {
+        "role": "validation",
+        "through": "2024-12-31",
+        "n": 86331,
+        "sha256": "f79797381c8ba240575eab2ac7256ddf6664829e9f4e20391ec139fe4df8becb"
+      },
+      "2026": {
+        "role": "inference",
+        "through": "2025-12-31",
+        "n": 116061,
+        "sha256": "106df7184e0b3501d761a5bb8286c46299162ead4be887dd3cd6d5f337a7f351"
+      }
+    }
+  }
+}

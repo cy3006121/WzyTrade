@@ -5,23 +5,29 @@ import {SectionHeading} from './interface';
 import {MarketTrends} from './market-trends';
 import {listings,type Listing} from './listings';
 import {tvChart,tvFrame} from '@/lib/public-feed';
-import {marketDay,marketTime} from '@/lib/live-feed';
+import {marketDay,marketTime,marketStatus} from '@/lib/live-feed';
+import {clock,displayTaipei} from '@/lib/session-clock';
+import {currentTicker,tickerChange} from '@/lib/issuer';
+import {MarketQuality,MarketMap} from './market-quality';
 import type {Official as Feed} from './use-official';
 export {useOfficial} from './use-official';
 import history from '@/lib/expanded-results.json';
 import './public-market.css';
+import './performance.css';
 // Keep styles in the initial export for the single-file GitHub Pages build.
 import '@/app/analysis-tools.css';
 import '@/app/horizon-view.css';
 
 const ForecastDesk=lazy(()=>import('./horizon-view'));
 
-function Status({feed}:{feed:Feed}){
+function Status({feed,selected}:{feed:Feed;selected?:string}){
  const {rows,phase,retry}=feed;
  const date=rows[0].day;
- const old=date<(feed.model.data?.asOf??'')||Date.now()-Date.parse(date+'T21:00:00Z')>4*86400000;
+ const now=clock();
+ const old=date<now.expected;
  return <div className="wm-status" aria-live="polite">
-   <CalendarCheck2 size={16}/><b>{date} 美東收盤</b>
+   <CalendarCheck2 size={16}/><b>{selected??date} 美東收盤</b>
+   {selected&&date!==selected&&<span>最新發布 {date}</span>}
    <span>{phase==='loading'?'核對中':phase==='unavailable'?'連線失敗，顯示已保存的統計':old?'盤後統計尚待更新':'已核對正式版'}</span>
    {(phase==='unavailable'||(old&&phase==='verified'))&&<button className="wz-why" onClick={retry}><RefreshCw size={14}/>重試</button>}
  </div>
@@ -32,7 +38,7 @@ export function ProductionSummary({feed,compact=false}:{feed:Feed;compact?:boole
  const nav=<div className="wm-days" role="group" aria-label="正式版盤後統計日期">{feed.rows.map((r,i)=>
    <button key={r.day} aria-pressed={r.day===d.day} onClick={()=>select(i===0?'':r.day)}>{r.day.slice(5).replace('-','/')}</button>)}</div>;
  return <article className="panel wm-summary">
-   <div className="as-top"><h3 className="as-title"><Radio size={19}/>正式版每日統計</h3><Status feed={feed}/></div>
+   <div className="as-top"><h3 className="as-title"><Radio size={19}/>正式版每日統計</h3><Status feed={feed} selected={d.day}/></div>
    {!compact&&nav}
    <div className="wm-grid" aria-live="polite">{[
      ['取得行情',d.covered+' / 617'],['通過初篩',d.passed+' 檔'],['新增計畫',d.plans+' 筆'],['模型進場',d.entries+' 筆'],['模型結案',d.closed+' 筆']
@@ -71,15 +77,12 @@ function Breadth({tape}:{tape:Feed['tape']}){
  if(!data) return <div className="wm-status" role="status">{phase==='loading'?'正在核對 617 檔漲跌…':'暫無盤中統計，請參考下方盤後資料。'}
    {phase==='unavailable'&&<button className="wz-why" onClick={retry}><RefreshCw size={14}/>重試</button>}</div>;
  const {count,up,down,flat,changePct,at}=data.groups.all;
- const now=Date.now(), today=marketDay(now);
- const weekend=[0,6].includes(new Date(today).getUTCDay());
- const state=today!==data.asOf?(weekend?'休市':'最近資料'):now<Date.parse(data.closeAt)?'盤中':'盤後';
- const stale=phase==='unavailable'||(state==='盤中'&&now-Date.parse(data.updatedAt)>15*60_000)||
-   now-Date.parse(data.closeAt)>4*86400_000;
+ const {state,stale:quotesStale,awaiting}=marketStatus(data);
+ const stale=phase==='unavailable'||quotesStale;
  const oldest=at&&marketTime(at);
  return <div className="wm-breadth">
    <div className="wm-status">
-     <Radio size={16}/><b>{state} · {data.asOf} 美東</b>
+     <Radio size={16}/><b>美東{state} · 行情日 {data.asOf}</b>{awaiting&&<span>等候開盤首批報價</span>}
      <span>{count} / 617 檔 · 等權漲跌 {changePct!==null?(changePct>0?'+':'')+changePct.toFixed(2)+'%':'—'}</span>
      {stale&&<><span>{phase==='unavailable'?'連線失敗，保留已載入統計':'更新延遲'}</span>
        <button className="wz-why" onClick={retry}><RefreshCw size={14}/>重試</button></>}
@@ -88,7 +91,7 @@ function Breadth({tape}:{tape:Feed['tape']}){
      <span>上漲 {up}</span><span>持平 {flat}</span><span>下跌 {down}</span>
      <div aria-hidden><i style={{flex:up}}/><i style={{flex:flat}}/><i style={{flex:down}}/></div>
    </div>
-   <small>{data.source} · 相對前收 · 最早一筆 {oldest} ET · 彙整於 {marketDay(Date.parse(data.updatedAt))} {marketTime(data.updatedAt)} ET，報價可能延遲</small>
+   <small>{data.source} · 相對前收 · 最早一筆 {oldest} ET · 彙整於 {marketDay(Date.parse(data.updatedAt))} {marketTime(data.updatedAt)} ET（台灣 {displayTaipei(Date.parse(data.updatedAt))}），報價可能延遲</small>
  </div>
 }
 function ETFCharts(){
@@ -110,10 +113,12 @@ export function OfficialOverview({feed}:{feed:Feed}){
    <article className="panel wm-summary" aria-label="大盤 ETF 與股票池行情">
      <Widget widget="ticker-tape" settings={tapeSettings} title="大盤與產業 ETF" link={tvChart('AMEX:SPY')}/>
      <Breadth tape={feed.tape}/>
+     <MarketQuality feed={feed}/>
    </article>
+   <MarketMap feed={feed}/>
    <article className="panel wm-box">
      <div className="as-top"><h3 className="as-title">美股與產業走勢</h3><a className="wz-why" href="#overview/sim">查看模擬覆盤</a></div>
-     <MarketTrends model={feed.model} market={feed.tape.data}/>
+     <MarketTrends model={feed.model} lean={feed.trend} market={feed.tape.data}/>
      <ETFCharts/>
    </article>
    <ProductionSummary feed={feed}/>
@@ -140,9 +145,15 @@ function DailyChart({stock}:{stock:Listing}) {
 export function PublicAnalysis({feed}:{feed:Feed}){
  const [stock,set]=useState<Listing|null>(null);
  useEffect(()=>{
+   function sync(){
    let last:string|null=null;
    try{last=localStorage.getItem('wzy:last-quote')}catch{}
-   set(listings.find(s=>s.ticker===last)||initial);
+   const requested=currentTicker(location.hash.split('/')[1]??'');
+   set(listings.find(s=>s.ticker===requested)||listings.find(s=>s.ticker===currentTicker(last??''))||initial);
+   }
+   sync();
+   window.addEventListener('hashchange',sync);
+   return ()=>window.removeEventListener('hashchange',sync);
  },[]);
  function choose(s:Listing){
    set(s);
@@ -150,9 +161,11 @@ export function PublicAnalysis({feed}:{feed:Feed}){
  }
  if(!stock)return <p role="status">正在讀取個股分析…</p>;
  const {ticker}=stock;
+ const changed=tickerChange(ticker);
  const h=coverage[ticker];
  return <section className="wm-live">
    <SectionHeading main english="WzyTrade 自主模型" title="個股分析" action={<a href="#analysis/sim" className="secondary-button"><FlaskConical size={15}/>模擬試算</a>}/>
+   {changed&&<p className="hv-note">{ticker} 原代號 {changed.former}，自 {changed.effective} 起使用新代號。H1 觀察窗從該日起算，舊代號行情不併入。 <a className="wz-why" href={changed.source} target="_blank" rel="noreferrer">公司公告 ↗</a></p>}
    <Suspense fallback={<p role="status">正在讀取歷史模型結果…</p>}>
      <ForecastDesk stock={stock} onChoose={choose} publication={feed.model}
        quote={<Widget key={ticker} widget="single-quote" settings={{...common,symbol:stock.exchange+':'+ticker}}

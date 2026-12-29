@@ -7,6 +7,7 @@ import {align,specs,validateFits,years} from './model.mjs';
 import {forecastRow} from './snapshot.mjs';
 import {marketFeatures} from '../../scripts/engine/features.mjs';
 import {grossReturns,marketTrends} from './live-trends.mjs';
+import {firstSession} from './bar-policy.mjs';
 export {sectors} from './live-trends.mjs';
 
 export const symbols=scope.symbols;
@@ -43,7 +44,8 @@ export function inferBatch({dates,histories}) {
   for (const [ticker,history] of Object.entries(histories)) {
     if (ticker==='SPY') continue;
     if (!eligible.has(ticker)) throw Error('Unknown symbol');
-    const bars=align(history,calendar);
+    const since=firstSession(ticker);
+    const bars=align(history.filter(bar=>bar.date>=since),calendar);
     const member={returns:grossReturns(dates.slice(-64),bars.slice(-64))};
     for (const period of periods) {
       const model=fitted.weights[period][latest];
