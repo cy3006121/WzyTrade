@@ -38,6 +38,8 @@ async function main(){
   const empty=forwardStats([]);
   const stamp=latest+'T21:00:00.000Z';
   const quotes=Object.fromEntries(scope.symbols.map(s=>[s,{price:1,prev:1,at:stamp}]));
+  // One old trade in a freshly published, otherwise healthy batch.
+  quotes[scope.symbols[0]].at=latest+'T20:44:00.000Z';
   const groups=groupQuotes(quotes);
   const quality=quoteQuality(scope.symbols,quotes,groups,null,{session_date:latest,closes_at:stamp},Date.parse(stamp));
   const endpoints={
@@ -55,6 +57,7 @@ async function main(){
     for(const width of [390,1440]){
       const ctx=await b.newContext({viewport:{width,height:900}});
       const page=await ctx.newPage();
+      await page.clock.setFixedTime(new Date(latest+'T22:05:00Z'));
       const requested=[],errors=[];
       page.on('pageerror',e=>errors.push(e.message));
       page.setDefaultTimeout(7000);
@@ -72,6 +75,9 @@ async function main(){
       await page.locator('.wm-archive').filter({hasText:latest}).waitFor();
       await page.locator('.wq-grid button').first().waitFor();
       assert.equal(await page.locator('.wq-grid button').count(),11);
+      const messages=await page.locator('.wm-breadth').innerText();
+      assert.match(messages,/部分個股最近成交已超過 15 分鐘/);
+      assert.doesNotMatch(messages,/行情發布延遲|連線失敗|更新延遲/);
       assert.ok(!requested.includes('close.json'));
       await page.locator('.wq-health > summary').click();
       await page.locator('.wq-health .wq-link').click();

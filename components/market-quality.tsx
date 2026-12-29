@@ -27,9 +27,9 @@ export function MarketQuality({feed}:{feed:Official}){
   const alerts=[];
   if(feed.tape.phase==='unavailable')alerts.push(tape?'連線失敗，目前使用快取':'未取得市場行情');
   if(tape&&marketStatus(tape).outdated)alerts.push('行情日期或發布時間落後');
-  if(tape&&!quality&&marketStatus(tape).age>900000)alerts.push('最早一筆已超過 15 分鐘');
+  if(tape&&!quality?.stale&&marketStatus(tape).oldTrades)alerts.push('最早一筆成交距今已超過 15 分鐘');
   if(count>0&&count<617)alerts.push('缺 '+(617-count)+' 檔行情');
-  if(quality?.stale)alerts.push(quality.stale+' 檔超過 15 分鐘');
+  if(quality?.stale)alerts.push('彙整時有 '+quality.stale+' 檔成交超過 15 分鐘');
   if(state.state==='盤中'&&(quality?.unchangedCycles??0)>=2)alerts.push('連續多輪未變，請核對來源');
   if(quality?.weakSectors.length)alerts.push('產業覆蓋率不足');
   if(ops?.market?.status==='failed'||ops?.close?.status==='failed')alerts.push('有作業失敗，沿用上次成功版本');

@@ -94,8 +94,12 @@ export function marketStatus(data:Market,now=Date.now()){
   const age=Math.max(0,Math.min(now,Date.parse(data.closeAt))-Date.parse(data.groups.all.at!));
   const awaiting=state==='盤中'&&!!session&&now<session.open+6*60000&&data.asOf!==trading;
   const outdated=unknown||(!awaiting&&data.asOf!==trading)||(state==='盤中'&&delayed&&!awaiting);
-  const stale=outdated||!!data.quality?.stale||age>15*60000||(state==='盤中'&&(data.quality?.unchangedCycles??0)>=2);
-  return {state,awaiting,outdated,stale,age};
+  // A trade can age while a perfectly healthy five-minute batch is on
+  // screen. Keep the warning, but distinguish it from a stalled feed.
+  const oldTrades=!!data.quality?.stale||age>15*60000;
+  const unchanged=state==='盤中'&&(data.quality?.unchangedCycles??0)>=2;
+  const stale=outdated||oldTrades||unchanged;
+  return {state,awaiting,outdated,oldTrades,unchanged,stale,age};
 }
 
 export function parseTrends(data:typeof archive,dates:string[]) {
