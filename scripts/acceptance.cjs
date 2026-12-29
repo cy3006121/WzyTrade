@@ -36,7 +36,7 @@ function windowFor(api,mode,now) {
   check(!local.unknown,'需更新 XNYS 交易日曆');
   if(mode==='smoke')return {mode,market:local.trading,settled:local.expected};
 
-  // The 23:37 UTC job can start after midnight UTC. Allow a late start
+  // The 04:17 UTC job verifies the previous US session. Allow a late start
   // even across midnight in New York, without treating a holiday as a close.
   const day=mode==='close'?api.easternDay(now-6*60*minute):local.today;
   if(day<='2026-12-29')return {skip:'保留既有 12 月 29 日驗收'};
@@ -117,7 +117,7 @@ async function verifyScreen(api,page,tape,mode,tradeWarning=false) {
     '最早一筆'+api.marketTime(all.at),'彙整於'+stamp])
     check(text.includes(norm(part)),'市場概況數字或時間未更新');
   if(mode!=='smoke')
-    check(text.includes(mode==='watch'?'盤中':api.clock().state)&&!text.includes('連線失敗')&&
+    check(text.includes(mode==='watch'?'盤中':api.clock().state)&&!/連線失敗|行情發布延遲|連續多輪行情未變/.test(text)&&
       (tradeWarning||!text.includes('更新延遲')),'行情頁面狀態異常');
   check((await page.locator('.wm-industry h4').innerText()).includes(asOf),'產業交易日不符');
   const buttons=(await page.locator('.wm-sectors button').allTextContents()).map(norm);
@@ -242,6 +242,7 @@ async function scan(api,browser,window,width,height) {
     if(strict||responses.get('forward')?.ok()){
       const report=api.parseForward(await read('forward'));
       check(report.asOf===settled,'樣本外結算日期不符');
+      if(width===1440)note(forwardSummary(report));
       await page.locator('.pf-card').filter({hasText:'結算至 '+settled}).waitFor();
     }
     check(!errors,'頁面執行錯誤');
@@ -267,7 +268,20 @@ async function main() {
     mode==='close'?'✅ 盤後作業、模型與樣本外結算通過。':'✅ 相容性檢查通過，未驗證連續更新。');
 }
 
-module.exports={contracts,windowFor,validateMarket,validateModel,validateHealth,progress,watchMarket};
+function forwardSummary(report){
+  const value=(v,suffix='')=>Number.isFinite(v)?v.toFixed(4)+suffix:'待到期';
+  const fmt={pending:'待觀察',watch:'留意',stable:'穩定'};
+  return ['### 盤後真實前瞻績效 · '+report.asOf,'',
+    '|期間|已到期筆數|交易日|MAE（百分點）|零基準 MAE|方向命中|排序 IC|漂移|',
+    '|---|---:|---:|---:|---:|---:|---:|---|',
+    ...periods.map((key,i)=>{
+      const v=report.periods[key];
+      return '|'+[[15,63,252][i]+' 日',v.n,v.sessions,value(v.mae),value(v.baselineMae),value(v.hitRate,'%'),
+        value(v.ic),fmt[v.drift]].join('|')+'|';
+    }),'','僅計已到期的首次發布個股預測，未到期不計入。'].join('\n');
+}
+
+module.exports={contracts,windowFor,validateMarket,validateModel,validateHealth,progress,watchMarket,forwardSummary};
 if(require.main===module)main().catch(error=>{
   process.exitCode=1;
   note('❌ '+(error instanceof Failure?error.message:'執行環境或瀏覽器啟動失敗。'));

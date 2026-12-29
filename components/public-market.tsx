@@ -77,16 +77,18 @@ function Breadth({tape}:{tape:Feed['tape']}){
  if(!data) return <div className="wm-status" role="status">{phase==='loading'?'正在核對 617 檔漲跌…':'暫無盤中統計，請參考下方盤後資料。'}
    {phase==='unavailable'&&<button className="wz-why" onClick={retry}><RefreshCw size={14}/>重試</button>}</div>;
  const {count,up,down,flat,changePct,at}=data.groups.all;
- const {state,stale:quotesStale,awaiting}=marketStatus(data);
- const stale=phase==='unavailable'||quotesStale;
+ const {state,outdated,unchanged,oldTrades,awaiting}=marketStatus(data);
+ const warning=phase==='unavailable'?'連線失敗，保留已載入統計':
+   outdated?'行情發布延遲':unchanged?'連續多輪行情未變':'';
  const oldest=at&&marketTime(at);
  return <div className="wm-breadth">
    <div className="wm-status">
      <Radio size={16}/><b>美東{state} · 行情日 {data.asOf}</b>{awaiting&&<span>等候開盤首批報價</span>}
      <span>{count} / 617 檔 · 等權漲跌 {changePct!==null?(changePct>0?'+':'')+changePct.toFixed(2)+'%':'—'}</span>
-     {stale&&<><span>{phase==='unavailable'?'連線失敗，保留已載入統計':'更新延遲'}</span>
+     {warning&&<><span>{warning}</span>
        <button className="wz-why" onClick={retry}><RefreshCw size={14}/>重試</button></>}
    </div>
+   {oldTrades&&!awaiting&&<small role="status">部分個股最近成交已超過 15 分鐘，請留意成交時間。</small>}
    <div className="wm-balance">
      <span>上漲 {up}</span><span>持平 {flat}</span><span>下跌 {down}</span>
      <div aria-hidden><i style={{flex:up}}/><i style={{flex:flat}}/><i style={{flex:down}}/></div>

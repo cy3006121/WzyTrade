@@ -27,8 +27,18 @@ test('Pages acceptance separates trading and settled dates across DST, early clo
   assert.equal(at('watch','2027-07-06T15:07').settled,'2027-07-02');
   assert.equal(at('close','2027-11-26T18:46').settled,'2027-11-26');
   assert.equal(at('close','2027-11-27T05:30').settled,'2027-11-26');
+  assert.equal(at('close','2027-03-16T04:17').settled,'2027-03-15');
+  assert.equal(at('close','2027-11-09T04:17').settled,'2027-11-08');
   assert.throws(()=>at('watch','2027-11-26T18:01'),/盤中/);
   assert.throws(()=>at('close','2027-11-26T18:44'),/收盤/);
+});
+test('真實前瞻報告分開未到期、零值與負相關',()=>{
+  const empty={n:0,sessions:0,mae:null,baselineMae:null,hitRate:null,ic:null,drift:'pending'};
+  const text=acceptance.forwardSummary({asOf:'2026-12-30',periods:{
+    short:{n:617,sessions:1,mae:0,baselineMae:1.1,hitRate:40.2,ic:-.05,drift:'pending'},
+    medium:empty,long:empty}});
+  assert.match(text,/15 日\|617\|1\|0.0000\|1.1000\|40.2000%\|-0.0500/);
+  assert.match(text,/252 日\|0\|0\|待到期/);
 });
 
 const session={session_date:'2026-12-30',opens_at:'2026-12-30T14:30:00Z',closes_at:'2026-12-30T21:00:00Z'};

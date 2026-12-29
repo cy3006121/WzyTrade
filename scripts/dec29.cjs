@@ -12,7 +12,7 @@ const registry=require(resolve('lib/model-registry.json'));
 const previous='2026-12-28', target='2026-12-29', next='2026-12-30';
 const site='https://cy3006121.github.io/WzyTrade/#overview';
 const before='b91fe3ca14779319ad0e82b808ffbd5abbe70ffb94d64bb0c68f2ce301029769';
-const after='967963c761b2113f2a9e5dfcc3c421d36679a601b9a1ef5c792656e038068c95';
+const after='09b896f76ba3f5c7d34563e3521e7295563a8f06afd0527583cc679031e0817d';
 const sectors=series.slice(2), terms=['short','medium','long'], minute=60000;
 const etfs=['AMEX:SPY','NASDAQ:QQQ','AMEX:DIA','AMEX:IWM','NASDAQ:SOXX',...sectors.map(s=>'AMEX:'+s.id)];
 const norm=s=>s.replace(/\s+/gu,'');
@@ -34,7 +34,7 @@ function windowFor(api,mode,now){
   if(mode==='gate'||mode==='after'){
     const end=day.close;
     check(now>=Date.parse('2026-12-29T15:00:00Z')&&now<end,'不在指定盤中驗收時段');
-    return {mode,market:target,settled:previous,upgraded,watching,deadline:Math.min(now+21*minute,end)};
+    return {mode,market:target,settled:previous,upgraded,watching,deadline:Math.min(now+42*minute,end)};
   }
   if(mode==='close'){
     check(now>=day.close+45*minute&&now<api.sessionTimes(next).open,'尚未達當日收盤發布時段，或已跨入下個交易時段');
@@ -55,7 +55,7 @@ async function verifyOverview(api,page,tape,w,tradeWarning=false) {
     check(screen.includes(norm(item)),'市場概況家數、漲跌或時間不符');
   if(w.watching)check(screen.includes('盤中'),'盤中狀態未更新');
   if(w.mode==='close')check(screen.includes(api.clock().state),'收盤狀態不符');
-  check(!screen.includes('連線失敗')&&(tradeWarning||!screen.includes('更新延遲')),'行情延遲或中斷');
+  check(!/連線失敗|行情發布延遲|連續多輪行情未變/.test(screen)&&(tradeWarning||!screen.includes('更新延遲')),'行情延遲或中斷');
   check((await page.locator('.wm-industry h4').innerText()).includes(asOf),'產業日期不符');
   const buttons=(await page.locator('.wm-sectors button').allTextContents()).map(norm);
   const expected=sectors.toSorted((a,b)=>groups[b.id].changePct-groups[a.id].changePct)
@@ -208,7 +208,7 @@ async function scan(api,w,width,height) {
       const rawHealth=await read('health');
       health=api.parseHealth(rawHealth);
       check(health.market?.asOf===target&&health.market.status==='ok'&&
-        Date.parse(health.market.checkedAt)>=Date.parse(last.updatedAt)-8*minute,'市場作業失敗、降級或過期');
+        Date.parse(health.market.checkedAt)>=Date.parse(last.updatedAt)-minute,'市場作業失敗、降級或過期');
       if(w.mode==='close')validateHealth(api,rawHealth,w,last);
       await page.locator('.wq-health > summary').click();
       await page.locator('.wq-health dl').filter({hasText:'行情作業'}).waitFor();
@@ -231,6 +231,7 @@ async function scan(api,w,width,height) {
     if(w.mode==='close'){
       stage='版本、封存與前瞻結算';
       const report=await verifyArchive(api,page,read,raw,lean,w);
+      if(width===1440)note(require(resolve('scripts/acceptance.cjs')).forwardSummary(report));
       note(width+' px · '+model.version.model+' r'+model.revision+' · 前瞻已到期 '+terms.map(k=>report.periods[k].n).join('/')+' · 收盤狀態 '+health.close.status);
       await page.locator('a[href="#overview"]:visible').first().click();
       await page.locator('.wm-archive').filter({hasText:w.settled}).waitFor();

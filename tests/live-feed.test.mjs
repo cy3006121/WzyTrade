@@ -129,6 +129,10 @@ test('交易日、夏令時間與成交延遲分開判斷，收盤後不因停�
   assert.equal(clock(Date.parse('2026-12-26T03:00Z')).expected,'2026-12-24');
   assert.equal(marketStatus(market,Date.parse(at)+901000).stale,true);
   assert.equal(marketStatus(market,Date.parse(at)+300000).stale,false);
+  const aged=marketStatus({...market,updatedAt:'2026-12-28T18:13:00Z'},Date.parse(at)+960000);
+  assert.ok(aged.oldTrades&&!aged.outdated&&aged.stale);
+  const frozen=marketStatus(market,Date.parse(at)+960000);
+  assert.ok(frozen.oldTrades&&frozen.outdated&&frozen.stale);
   assert.equal(marketStatus(market,Date.parse('2026-12-29T14:32Z')).awaiting,true);
   assert.equal(marketStatus(market,Date.parse('2026-12-29T14:37Z')).outdated,true);
   const close={...market,updatedAt:market.closeAt,groups:{...market.groups,all:{...market.groups.all,at:market.closeAt}}};
