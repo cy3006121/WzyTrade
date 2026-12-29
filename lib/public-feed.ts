@@ -14,8 +14,11 @@ export function parseDailyDocument(value:unknown, now=new Date()):Daily[]{
     return {day,covered,passed,plans,entries,closed};
   })
 }
-export function tvFrame(widget:'advanced-chart'|'technical-analysis'|'market-overview',config:Record<string,unknown>,origin:string){
+export const tvChart = (symbol:string) => 'https://tw.tradingview.com/chart/?symbol=' + encodeURIComponent(symbol);
+const chartTypes=['advanced-chart','market-overview','single-quote','ticker-tape'] as const;
+export function tvFrame(widget:typeof chartTypes[number],config:Record<string,unknown>,origin:string){
+  if(!chartTypes.includes(widget))throw Error('Unsupported quote chart');
   // Keep market widgets cross-origin. Their scripts cannot access the desk's local journal.
-  const payload={...config,width:'100%',height:'100%','page-uri':origin};
+  const payload={...config,width:'100%',height:'100%',...(origin?{'page-uri':origin}:{})};
   return 'https://www.tradingview-widget.com/embed-widget/'+widget+'/?locale=zh_TW#'+encodeURIComponent(JSON.stringify(payload));
 }

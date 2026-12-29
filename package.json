@@ -8,6 +8,11 @@
     "build": "next build",
     "prebuild": "node scripts/make-snapshot.mjs",
     "test:research": "node --test research/*.test.mjs",
+    "test:analysis": "node tests/analysis.e2e.cjs",
+    "horizons:download": "node research/horizons/download.mjs",
+    "horizons:train": "node research/horizons/run.mjs train",
+    "horizons:infer": "node research/horizons/run.mjs infer && node scripts/legacy-inference.mjs research-data && node scripts/market-trends.mjs",
+    "horizons:verify": "node research/horizons/run.mjs verify && node scripts/legacy-inference.mjs research-data --verify && node scripts/market-trends.mjs --verify",
     "check": "npm test && npm run test:research && npm run build",
     "pages:check": "node scripts/pages.mjs --check",
     "pages:update": "node scripts/pages.mjs --update"
@@ -25,6 +30,7 @@
     "autoprefixer": "^10.4.20",
     "esbuild": "^0.25.12",
     "fflate": "^0.8.2",
+    "playwright-core": "1.62.1",
     "postcss": "^8.5.6",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.8.3"

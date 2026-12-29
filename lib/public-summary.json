@@ -2,6 +2,22 @@
   "schema": 1,
   "sessions": [
     {
+      "day": "2026-12-28",
+      "plans": 2,
+      "closed": 0,
+      "passed": 602,
+      "covered": 617,
+      "entries": 3
+    },
+    {
+      "day": "2026-12-24",
+      "plans": 2,
+      "closed": 0,
+      "passed": 592,
+      "covered": 617,
+      "entries": 3
+    },
+    {
       "day": "2026-12-23",
       "plans": 3,
       "closed": 0,

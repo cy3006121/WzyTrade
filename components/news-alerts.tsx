@@ -59,9 +59,10 @@ export type NewsModel=ReturnType<typeof useNewsAlerts>
 export function AlertBell({model:m,active}:{model:NewsModel;active:boolean}){
   const n=m.unread
   return <>
-    <a href="#alerts" aria-current={active?'page':undefined} aria-label={'重大消息提醒'+(n?'，'+n+' 則未讀':'')}
-      title="重大消息提醒" className="alerts-bell">
-      {n?<BellRing size={20}/>:<Bell size={20}/>}
+    <a href="#alerts" aria-current={active?'page':undefined} aria-label={'模擬重大消息提醒'+(n?'，'+n+' 則未讀':'')}
+      title="模擬重大消息提醒" className="alerts-bell">
+      {n?<BellRing size={16}/>:<Bell size={16}/>}
+      <span>模擬</span>
       {n>0&&<b>{n>99?'99+':n}</b>}
     </a>
     {m.flash&&<div className="alert-toast" role="status">{m.flash}</div>}

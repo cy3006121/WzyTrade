@@ -24,12 +24,12 @@ export function ProjectNotes({close}:{close:()=>void}){
  <div className="as-notes">
   <p>從每天的市場變化，到一筆計畫如何結束，這個工作台把選股依據、進出場規則與驗證結果放在一起。</p>
   <h3>試一次完整流程</h3>
-  <p>在<a onClick={close} href="#analysis">個股分析</a>查詢行情與技術指標，在<a onClick={close} href="#analysis/sim">模擬試算</a>比較三種投資期間，在<a onClick={close} href="#lab/screen">擴大初篩</a>查看 617 檔名單，或從<a onClick={close} href="#signals">波段計畫</a>加入追蹤。打開計畫明細就能試算股數、記錄成交與查看事件時間軸。</p>
+  <p>在<a onClick={close} href="#analysis">個股分析</a>查詢 617 檔股票、比較三期模型、收藏股票和追蹤計畫。在<a onClick={close} href="#analysis/sim">模擬試算</a>查看固定權重評分，或到<a onClick={close} href="#lab/screen">擴大初篩</a>匯入日線。<a onClick={close} href="#signals">模擬波段計畫</a>可試算股數、記錄成交與查看事件時間軸。</p>
   <h3>模型該不該升級？</h3>
   <p>在<a onClick={close} href="#lab">選股工具</a>點開個股的重訓結果，再到<a onClick={close} href="#validation/expanded">模型驗證</a>切換交易成本，檢查逐年報酬與最大回撤。也能打開<a href="./cases.html" target="_blank" rel="noopener noreferrer">工程案例集</a>，試試同一根日 K 的兩種可能走勢和排程重送。</p>
   <h3>技術與資料</h3>
-  <p>展示站以 Next.js、TypeScript 和 SVG 製作。首頁讀取正式版盤後彙總，行情與技術指標由 TradingView 提供，可能延遲。波段計畫、交易日誌示例、持股及消息使用獨立模擬情境。研究頁另有 Python 訓練、JavaScript 驗算的歷史回測。訪客無法存取私人帳本或觸發選股排程。<a href="https://github.com/cy3006121/WzyTrade" target="_blank" rel="noreferrer">查看 GitHub 專案與研究方法</a>。</p>
-  <p>操作只記在瀏覽器。請勿在公用裝置輸入真實個資。所有內容僅供研究，不構成投資建議。</p>
+  <p>首頁會自動讀取 617 檔的漲跌統計、產業走勢和盤後彙總。WzyTrade 自行訓練的三組 Ridge 模型以收盤後日線推論。斷線時保留已載入的資料及日期。交易日誌示例、持股及消息使用獨立模擬情境。訪客無法存取私人帳本或觸發選股排程。<a href="https://github.com/cy3006121/WzyTrade" target="_blank" rel="noreferrer">查看 GitHub 專案與研究方法</a>。</p>
+  <p>TradingView 提供外部行情元件，會收到要顯示的股票代號，報價可能延遲。收藏、提醒與追蹤紀錄保存在瀏覽器。請勿在公用裝置輸入真實個資。所有內容僅供研究，不構成投資建議。</p>
   <div className="as-buttons">{!confirm?<button className="secondary-button" onClick={()=>ask(true)}><RotateCcw size={15}/>重設展示資料</button>:<>
   <p>這會清除本機的虛擬交易、日誌、追蹤與偏好設定，無法復原。</p>
   <button className="secondary-button" onClick={()=>ask(false)}>取消</button>

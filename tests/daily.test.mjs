@@ -7,8 +7,8 @@ const sample={schema:1,universe:617,sessions:archived};
 const after=new Date('2027-02-03T00:00:00Z');
 test('Official statistics schema allows aggregate counts and calendar dates only',()=>{
  assert.deepEqual(parseDailyDocument(sample,after),archived);
- assert.equal(archived[0].day,'2026-12-23');
- assert.equal(archived[0].passed,605);
+ assert.equal(archived[0].day,'2026-12-28');
+ assert.equal(archived[0].passed,602);
  assert.deepEqual(parseDailyDocument({...sample,sessions:[{...archived[0],private:'must not propagate'}]},after),[archived[0]]);
 });
 test('Invalid, future, duplicate, mixed-size or incomplete feeds never replace the display',()=>{

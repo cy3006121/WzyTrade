@@ -3,6 +3,8 @@
 .live-nav .alerts-bell:hover,.live-nav .alerts-bell[aria-current]{color:#ffc667;background:#31281c;border-color:#71562b}
 .alerts-bell b,.alerts-bell i{position:absolute;top:-6px;right:-6px;background:#f6b443;color:#15110c;min-width:20px;padding:1px 4px;font:680 .75rem/1.45 var(--mono);text-align:center;border-radius:20px;box-shadow:0 0 0 2px #0d121a}
 .alerts-bell i{background:#f87171;min-width:9px;height:9px;top:3px;right:4px}
+.live-nav .alerts-bell{flex-direction:column;gap:1px}
+.alerts-bell span{font-size:11px;line-height:1.1}
 .sa-name button.alert-stock-button{border-radius:8px;border:1px solid #344257;width:auto;font-size:.875rem;padding:0 9px;color:#cfdaec}
 .sa-name button.alert-stock-button[aria-pressed=true]{background:#30271b;border-color:#654e2b}
 .alert-toast{position:fixed;top:78px;right:4vw;background:#182437;color:#f1f6ff;box-shadow:0 14px 40px #0009;padding:13px 17px;border:1px solid #455970;max-width:calc(100vw - 24px);line-height:1.6;border-radius:10px;font-size:.9375rem;z-index:85;white-space:normal}
