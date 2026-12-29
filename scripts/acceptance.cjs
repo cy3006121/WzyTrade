@@ -135,10 +135,36 @@ async function verifyScreen(api,page,tape,mode,tradeWarning=false) {
     '.wm-breadth,.wm-sectors,.wm-archive,.wm-comparison,.wq-grid')].every(n=>n.scrollWidth<=n.clientWidth+1)),'版面超出視窗');
 }
 
+// The worker writes market.json before health.json. The two one-minute
+// browser polls and CDN entries are independent. A prior heartbeat cannot
+// prove or disprove this publication. Observe the next UI response only
+// while behind, never retry a failed, malformed or degraded current batch.
+async function matchingHealth(api,tape,read,next,deadline=Infinity,now=Date.now) {
+  const until=Math.min(deadline,now()+85_000);
+  let raw=await read(),previous;
+  for(;;){
+    const {market}=api.parseHealth(raw);
+    check(market?.asOf===tape.asOf,'行情作業日期不符');
+    const stamp=Date.parse(market.checkedAt),delta=stamp-Date.parse(tape.updatedAt);
+    check(previous===undefined||stamp>=previous,'行情作業時間倒退');
+    check(delta<2*minute,'行情與作業狀態不屬同一批');
+    if(delta>=0){
+      check(market.status==='ok','本批行情作業失敗或降級');
+      return raw;
+    }
+    const remaining=until-now();
+    check(remaining>0&&delta>=-8*minute,'行情作業紀錄過期');
+    previous=stamp;
+    raw=await next(remaining);
+    check(now()<until,'等待同批行情作業逾時');
+  }
+}
+
 function validateHealth(api,raw,window,tape,unversioned=false) {
   const {market,close}=api.parseHealth(raw);
   check(market?.asOf===window.market&&market.status==='ok','行情作業日期或健康狀態異常');
-  check(Date.parse(market.checkedAt)>=Date.parse(tape.updatedAt)-8*minute,'行情作業紀錄過期');
+  const delta=Date.parse(market.checkedAt)-Date.parse(tape.updatedAt);
+  check(delta>=0&&delta<2*minute,'行情作業紀錄未對應到本批');
   // On cutover the market writer became active before its first nightly job.
   // This exception cannot authorize a release, a failed job or a new model.
   if(window.mode==='smoke'&&window.settled==='2026-12-28'&&window.market==='2026-12-29'&&
@@ -231,7 +257,16 @@ async function scan(api,browser,window,width,height) {
     stage='作業健康紀錄';
     if(strict||responses.get('health')?.ok()){
       const unversioned=!strict&&!lean&&!(await read('close')).version;
-      validateHealth(api,await read('health'),window,last,unversioned);
+      const health=await matchingHealth(api,last,()=>read('health'),async timeout=>{
+        note(width+' px · 健康紀錄較行情早，等待頁面下次輪詢。');
+        const r=await page.waitForResponse(r=>matches(r,'health'),{timeout});
+        check(r.ok(),'健康紀錄讀取失敗');
+        return r.json();
+      },window.deadline);
+      validateHealth(api,health,window,last,unversioned);
+      note(width+' px · 行情 '+last.updatedAt+' · 同批健康紀錄 '+health.market.checkedAt+' · 正常');
+      check(!errors&&page.url()===pageURL&&navigations===baseline,'等待作業狀態時頁面重載或發生錯誤');
+      if(mode==='watch')check(Date.now()<window.deadline,'錯過盤中驗收時段');
     }
     if(strict||lean){
       // The overview intentionally loads only trends. Exercise the real
@@ -307,7 +342,7 @@ function forwardSummary(report){
     }),'','僅計已到期的首次發布個股預測，未到期不計入。'].join('\n');
 }
 
-module.exports={contracts,windowFor,validateMarket,validateModel,validateHealth,progress,watchMarket,forwardSummary};
+module.exports={contracts,windowFor,validateMarket,validateModel,validateHealth,matchingHealth,progress,watchMarket,forwardSummary};
 if(require.main===module)main().catch(error=>{
   process.exitCode=1;
   note('❌ '+(error instanceof Failure?error.message:'執行環境或瀏覽器啟動失敗。'));

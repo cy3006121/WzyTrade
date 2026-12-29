@@ -10,6 +10,55 @@ const {symbols}=scope;
 const {windowFor,validateMarket,progress}=acceptance;
 const at=(mode,date)=>windowFor(api,mode,Date.parse(date+'Z'));
 
+const tape={asOf:'2026-12-29',updatedAt:'2026-12-29T20:34:02.814Z'};
+const t=Date.parse(tape.updatedAt);
+const heartbeat=(offset,status='ok',asOf=tape.asOf)=>{
+  const updatedAt=new Date(t+offset).toISOString();
+  return {schema:1,updatedAt,market:{asOf,checkedAt:updatedAt,status,attempts:11,reason:'CHECK'}};
+};
+const live={...api,parseHealth:v=>api.parseHealth(v,t+9*60000)};
+test('兩條自然輪詢抵達順序不同，舊狀態不能替本次行情背書或否決',async()=>{
+  for(const previous of ['ok','degraded']){
+    let now=t+2000,n=0;
+    const older=heartbeat(-299000,previous),matched=heartbeat(1135);
+    const result=await acceptance.matchingHealth(live,tape,async()=>older,async remaining=>{
+      assert.ok(remaining>0&&remaining<=85000);
+      now+=30000;
+      return ++n===1?older:matched;
+    },t+150000,()=>now);
+    assert.equal(result,matched);
+    assert.equal(n,2);
+    assert.throws(()=>acceptance.validateHealth(live,older,at('smoke','2026-12-29T20:35'),tape,true));
+  }
+});
+test('同批健康異常、日期錯誤或已超前一批不能反覆重試到成功',async()=>{
+  for(const body of [heartbeat(900,'failed'),heartbeat(900,'degraded'),heartbeat(120000),
+                     heartbeat(-900000),heartbeat(-260000,'ok','2026-12-28'),{}]){
+    let polls=0;
+    await assert.rejects(()=>acceptance.matchingHealth(live,tape,async()=>body,async()=>{polls++;return heartbeat(1500)}));
+    assert.equal(polls,0);
+  }
+  await assert.rejects(()=>acceptance.matchingHealth(live,tape,async()=>heartbeat(-299000),
+    async()=>heartbeat(-300000)),/倒退/);
+  await assert.rejects(()=>acceptance.matchingHealth(live,tape,async()=>heartbeat(-299000),
+    async()=>heartbeat(1000,'failed')),/失敗/);
+});
+test('等待同批健康檔不能逾越驗收時間或無期限等待，也不能觸發人為刷新',async()=>{
+  const older=heartbeat(-299000);
+  for(const limit of [8000,300000]){
+    let now=t;
+    await assert.rejects(()=>acceptance.matchingHealth(live,tape,async()=>older,async remaining=>{
+      assert.equal(remaining,Math.min(limit,85000));
+      now+=remaining;
+      return heartbeat(900);
+    },t+limit,()=>now),/逾時/);
+  }
+  for(const delta of [0,1000,119999]){
+    const v=heartbeat(delta);
+    assert.equal(await acceptance.matchingHealth(live,tape,async()=>v,assert.fail),v);
+  }
+});
+
 test('僅交接日舊檔相容性檢查可缺少首輪盤後狀態，仍拒絕失敗、版本錯誤及降級',()=>{
   const updatedAt='2026-12-29T19:54:04.135Z';
   const market={asOf:'2026-12-29',checkedAt:updatedAt,status:'ok',attempts:3,reason:'OK'};
