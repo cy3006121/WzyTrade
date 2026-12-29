@@ -25,7 +25,7 @@ export function dailyURL(ticker,window,now){
   return url;
 }
 
-export async function requestDay(ticker,window,fetcher=fetch,clock=Date.now){
+export async function requestDay(ticker,window,fetcher=fetch,clock=Date.now,onSplits=()=>{}){
   const url=dailyURL(ticker,window,clock());
   const response=await fetcher(url,{redirect:'error',signal:AbortSignal.timeout(12000),
     headers:{'Accept':'application/json','User-Agent':'WzyTrade/2.7 study (single closing observation)'}});
@@ -35,15 +35,22 @@ export async function requestDay(ticker,window,fetcher=fetch,clock=Date.now){
   const at=clock();
   if(at>=window.nextOpen)throw Error('Next session started');
   const bars=closedBars(ticker,payload,new Set(window.dates),window.close,at);
-  return bars?.at(-1)?.date===window.day?bars:null;
+  if(bars?.at(-1)?.date!==window.day)return null;
+  // closedBars has already validated the provider identity and every action.
+  const splits=Object.values(payload.chart.result[0].events?.splits??{}).map(e=>({
+    date:new Date(e.date*1000).toISOString().slice(0,10),ratio:e.numerator/e.denominator
+  })).sort((a,b)=>a.date.localeCompare(b.date));
+  onSplits(ticker,splits);
+  return bars;
 }
 
 // Start at most one request per 900 ms. Wait for benchmark validation before
 // fetching stocks. No rotating hosts, no retries on refusal or rate limits.
-async function gather(window){
-  const histories={};
+export async function gather(window){
+  const histories={},splits={};
+  const load=t=>requestDay(t,window,fetch,Date.now,(k,v)=>{splits[k]=v});
   const begin=Date.now();
-  histories.SPY=await requestDay('SPY',window);
+  histories.SPY=await load('SPY');
   if(histories.SPY?.length!==253)throw Error('Benchmark not ready');
   let lastStart=begin,index=0,done=0,failed=0,stopped=false;
   let slot=Promise.resolve();
@@ -63,7 +70,7 @@ async function gather(window){
       if(Date.now()>=window.nextOpen-minute){stopped=true;throw Error('Close discovery expired')}
       const key=symbols[i];
       let bars;
-      try{bars=await requestDay(key,window)}
+      try{bars=await load(key)}
       catch(e){
         if(!['TimeoutError','AbortError','SyntaxError'].includes(e.name)){
           stopped=true;
@@ -77,7 +84,7 @@ async function gather(window){
     }
   }
   await Promise.all([loadOne(),loadOne()]);
-  return {begin,histories};
+  return {begin,histories,splits};
 }
 
 export async function main(){
