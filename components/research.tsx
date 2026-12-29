@@ -179,7 +179,7 @@ export function Research({sessions,latest,loaded,settings,dates}:{sessions?:Rese
   return <section id="research" className="page-section">
     <SectionHeading english="分批賣出" title="模擬投組"
       action={<button className="secondary-button" onClick={()=>show(true)}><ChartNoAxesCombined size={17}/>歷史回測</button>}/>
-    <p className="flow-intro">達第一目標時模擬賣出一半，與<a href="#signals">短線計畫</a>和<a href="#portfolio">我的持股</a>分開計算。這裡不會下單。</p>
+    <p className="flow-intro">達第一目標時模擬賣出一半，與<a href="#signals/sim">模擬短線計畫</a>和<a href="#portfolio/sim">模擬持股</a>分開計算。這裡不會下單。</p>
     <div className="v2-box">
       <div className="v2-flex v2-top">
         <span><Clock3 size={16}/>模擬日線回放</span>

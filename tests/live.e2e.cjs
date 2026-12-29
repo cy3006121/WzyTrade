@@ -18,7 +18,7 @@ async function run(){
       p.on('pageerror',e=>errors.push(e.message));
       p.setDefaultTimeout(25000);
       const url=file?pathToFileURL('docs/index.html').href:'http://127.0.0.1:'+server.address().port+'/';
-      const responses=['daily','market','close'].map(name=>p.waitForResponse(r=>r.url().endsWith('/'+name+'.json')&&r.status()===200));
+      const responses=['daily','market','close|trends'].map(name=>p.waitForResponse(r=>new RegExp('/('+name+')\\.json$').test(r.url())&&r.status()===200));
       await p.goto(url+'#overview',{waitUntil:'domcontentloaded'});
       const [daily,tape,model]=await Promise.all(responses.map(async r=>(await r).json()));
       assert.ok(tape.groups.all.count>=556);
@@ -29,12 +29,25 @@ async function run(){
       await p.locator('.wm-archive').filter({hasText:model.asOf}).waitFor();
       await p.locator('.wm-days').getByRole('button').first().waitFor();
       assert.equal(await p.locator('.wm-sectors button').count(),11);
+      assert.equal(await p.locator('.wq-grid button').count(),11);
+      await p.locator('.wq-health summary').first().click();
+      await p.locator('.wq-health').filter({hasText:model.asOf}).waitFor();
+      const verified=await p.locator('.wq-health dd').allTextContents();
+      assert.ok(verified.slice(0,3).every(s=>s.includes(model.asOf)&&/\d+ 檔/.test(s)));
+      await p.locator('.wq-health summary').first().click();
       assert.ok(await fits());
       await p.screenshot({path:'scratchpad/live-'+width+'.png'});
+      await p.locator('.wq-grid button').first().click();
+      await p.locator('.wq-stock a').first().waitFor();
+      await p.locator('.wq-tools select').selectOption('');
+      await p.locator('.wq-tools input').fill('NOK');
+      await p.locator('.wq-stock a[href="#analysis/NOK/short"]').waitFor();
       await p.goto(url+'#analysis',{waitUntil:'domcontentloaded'});
       await p.waitForFunction(day=>document.querySelector('.hv-meta select')?.value===day,model.asOf);
       for(const period of ['medium','long','short']){
         await p.locator('#hv-'+period).click();
+        const i=['short','medium','long'].indexOf(period);
+        assert.ok((await p.locator('#hv-'+period+' small').innerText()).includes(verified[i].split(' · ').at(-1)));
         assert.equal(await p.locator('.hv-meta select').inputValue(),model.asOf);
         assert.ok(await fits());
       }
@@ -46,7 +59,7 @@ async function run(){
       assert.equal(await p.locator('.hv-meta select').inputValue(),model.asOf);
       assert.deepEqual(errors,[]);
       console.log('PASS',file?'file':'http',width,'summary',daily.sessions[0].day,'breadth',tape.asOf,tape.groups.all.count,
-        'models',model.asOf,Object.values(model.horizons).map(s=>s.count),'index',model.trends.series[1].count);
+        'models',model.asOf,verified.slice(0,3),'index',model.trends.series[1].count);
       await context.close();
     }
   }finally{await b.close()}

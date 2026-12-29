@@ -26,6 +26,8 @@ const online=process.argv.includes('--online');
 const feeds=['wzytrade-daily-public/daily.json','wzytrade-live-public/market.json','wzytrade-live-public/close.json']
   .map(path=>'https://yrxbzteencnzfxtiwvwf.supabase.co/storage/v1/object/public/'+path);
 const frames=online?"'self' https://www.tradingview-widget.com":"'self'";
+for(const name of ['health.json','forward.json','trends.json','manifest.json','history/'])
+  feeds.push(feeds[2].replace('close.json',name));
 const reads=online?feeds.join(' '):"'none'";
 const out=`<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; font-src data:; frame-src ${frames}; connect-src ${reads}; base-uri 'none'; form-action 'none'">

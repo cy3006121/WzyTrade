@@ -1,0 +1,249 @@
+// Read-only production acceptance. Observe only the requests made by the
+// public UI. Never log response bodies, browser errors, user data or prices.
+const {appendFileSync}=require('node:fs');
+const {resolve}=require('node:path');
+const {isDeepStrictEqual:equal}=require('node:util');
+const {build}=require('esbuild');
+const {chromium}=require('playwright-core');
+const {series}=require('../lib/market-trends.json');
+const registry=require('../lib/model-registry.json');
+const pageURL='https://cy3006121.github.io/WzyTrade/#overview';
+const minute=60_000, sectors=series.slice(2), periods=['short','medium','long'];
+const norm=s=>s.replace(/\s+/gu,'');
+const pct=v=>(v>0?'+':'')+v.toFixed(2)+'%';
+
+class Failure extends Error {}
+function check(test,message) {
+  if(!test)throw new Failure(message);
+}
+function note(line) {
+  console.log(line);
+  if(process.env.GITHUB_STEP_SUMMARY)appendFileSync(process.env.GITHUB_STEP_SUMMARY,line+'\n\n');
+}
+
+// Bundle local typescript in memory to use the exact production schema,
+// exchange calendar, early closes and New York DST rules.
+async function contracts() {
+  const out=await build({bundle:true,platform:'node',format:'esm',write:false,
+    stdin:{resolveDir:resolve(__dirname,'../lib'),contents:
+      "export * from './session-clock'; export * from './live-feed'; export * from './live-support'; export * from './public-feed'"}});
+  return import('data:text/javascript;base64,'+Buffer.from(out.outputFiles[0].contents).toString('base64'));
+}
+
+function windowFor(api,mode,now) {
+  check(['watch','close','smoke'].includes(mode),'請指定 --watch、--close 或 --smoke');
+  const local=api.clock(now);
+  check(!local.unknown,'需更新 XNYS 交易日曆');
+  if(mode==='smoke')return {mode,market:local.trading,settled:local.expected};
+
+  // The 23:37 UTC job can start after midnight UTC. Allow a late start
+  // even across midnight in New York, without treating a holiday as a close.
+  const day=mode==='close'?api.easternDay(now-6*60*minute):local.today;
+  if(day<='2026-12-29')return {skip:'保留既有 12 月 29 日驗收'};
+  const session=api.sessionTimes(day);
+  if(!session)return {skip:day+' 美股休市'};
+  if(mode==='watch'){
+    check(now>=session.open && now<session.close,'錯過盤中驗收時段，無法驗證連續更新');
+    return {mode,market:day,settled:local.prior,deadline:Math.min(now+16*minute,session.close)};
+  }
+  check(now>=session.close+45*minute,'收盤資料尚未到發布時段');
+  return {mode,market:day,settled:day};
+}
+
+function validateMarket(api,raw,window,now) {
+  const tape=api.parseMarket(raw,now);
+  const {asOf,groups,updatedAt,closeAt,quality}=tape;
+  const all=groups.all, stamp=Date.parse(updatedAt);
+  check(tape.source==='Yahoo Finance'&&asOf===window.market,'行情來源或交易日不符');
+  check(sectors.length===11&&Object.keys(raw.groups).length===12,'產業群組數不符');
+  check(all.total===617&&all.count===617,'未涵蓋全部 617 檔，已取得 '+all.count+' 檔');
+  for(const {id,total} of sectors)check(groups[id].count===total,'產業涵蓋不完整');
+  for(const key of ['up','down','flat','count','total'])
+    check(sectors.reduce((sum,s)=>sum+groups[s.id][key],0)===all[key],'產業與市場家數不符');
+  const weighted=sectors.reduce((sum,s)=>sum+groups[s.id].count*groups[s.id].changePct,0)/617;
+  check(Math.abs(weighted-all.changePct)<=.0000011,'產業加權漲跌幅不符');
+  if(window.mode!=='smoke'){
+    check(quality?.grade==='full'&&!quality.missing.length,'缺少完整行情品質紀錄');
+    check(!quality.stale&&!api.marketStatus(tape,now).stale,'交易報價過期或多次未變');
+    if(window.mode==='watch')
+      check(now<Date.parse(closeAt)&&stamp<Date.parse(closeAt)&&now-stamp<=15*minute,'非最新盤中發布');
+    else check(stamp>=Date.parse(closeAt),'缺少當日收盤行情');
+  }
+  return tape;
+}
+
+// Duplicate polls are expected. A timestamp-only update breaks the streak,
+// as does an extended publication gap. Do not count the initial observation.
+function progress(previous,current,streak) {
+  if(!previous)return {streak:0,changed:0};
+  const elapsed=Date.parse(current.updatedAt)-Date.parse(previous.updatedAt);
+  check(elapsed>=0,'行情發布時間倒退');
+  if(!elapsed){
+    check(equal(previous.groups,current.groups),'相同時間戳的行情互相矛盾');
+    return {streak,changed:0};
+  }
+  const changed=sectors.filter(({id})=>previous.groups[id].changePct!==current.groups[id].changePct).length;
+  return {changed,streak:changed&&elapsed<=8*minute?streak+1:0};
+}
+
+async function verifyScreen(api,page,tape,mode) {
+  const {asOf,updatedAt,groups}=tape, all=groups.all;
+  const stamp=api.marketDay(Date.parse(updatedAt))+' '+api.marketTime(updatedAt)+' ET';
+  await page.locator('.wm-breadth small').filter({hasText:stamp}).waitFor({timeout:12000});
+  const text=norm(await page.locator('.wm-breadth').innerText());
+  for(const part of [asOf,'617/617檔',pct(all.changePct),'上漲'+all.up,'下跌'+all.down,'持平'+all.flat,
+    '最早一筆'+api.marketTime(all.at),'彙整於'+stamp])
+    check(text.includes(norm(part)),'市場概況數字或時間未更新');
+  if(mode!=='smoke')
+    check(text.includes(mode==='watch'?'盤中':api.clock().state)&&!/更新延遲|連線失敗/.test(text),'行情頁面狀態異常');
+  check((await page.locator('.wm-industry h4').innerText()).includes(asOf),'產業交易日不符');
+  const buttons=(await page.locator('.wm-sectors button').allTextContents()).map(norm);
+  const expected=sectors.toSorted((a,b)=>groups[b.id].changePct-groups[a.id].changePct)
+    .map(s=>norm(s.name+pct(groups[s.id].changePct)));
+  check(equal(buttons,expected),'11 大產業排序或漲跌未更新');
+  const session=norm(await page.locator('.wm-session').innerText());
+  check([asOf,'617/617',pct(all.changePct)].every(v=>session.includes(v)),'市場走勢未同步更新');
+  if(mode!=='smoke'){
+    const map=(await page.locator('.wq-grid button').allTextContents()).map(norm);
+    check(equal(map,sectors.map(s=>norm(s.name+pct(groups[s.id].changePct)+s.total+'/'+s.total+'檔'))),'產業熱力圖未同步更新');
+  }
+  check(await page.evaluate(()=>[document.documentElement,...document.querySelectorAll(
+    '.wm-breadth,.wm-sectors,.wm-archive,.wm-comparison,.wq-grid')].every(n=>n.scrollWidth<=n.clientWidth+1)),'版面超出視窗');
+}
+
+function validateHealth(api,raw,window,tape) {
+  const {market,close}=api.parseHealth(raw);
+  check(market?.asOf===window.market&&market.status==='ok','行情作業日期或健康狀態異常');
+  check(Date.parse(market.checkedAt)>=Date.parse(tape.updatedAt)-8*minute,'行情作業紀錄過期');
+  check(close?.asOf===window.settled&&close.status!=='failed'&&
+    Date.parse(close.checkedAt)>=api.sessionTimes(window.settled).close+45*minute,'推論作業失敗或日期不符');
+  if(close.status==='degraded')note('⚠️ 盤後推論已發布，後端仍有資料待修復。');
+}
+
+function validateModel(api,raw,lean,window) {
+  const model=api.parseClose(raw);
+  check(model.asOf===window.settled&&model.trends?.series.length===13,'推論或歷史走勢日期不符');
+  const counts=periods.map(k=>model.horizons[k].count);
+  if(window.mode!=='smoke'){
+    check(model.version?.weightsSha256===registry.weightsSha256&&model.version.model===registry.model&&
+      model.version.features===registry.features,'模型權重或特徵版本不符');
+    check(lean.revision===model.revision&&lean.publishedAt===model.publishedAt&&
+      equal(lean.trends,model.trends)&&equal(counts,periods.map(k=>lean.counts[k])),'精簡走勢與完整模型版本不一致');
+  }
+  return counts;
+}
+
+async function scan(api,browser,window,width,height) {
+  const {mode,settled}=window, strict=mode!=='smoke';
+  const context=await browser.newContext({viewport:{width,height},locale:'zh-TW',isMobile:width<500,hasTouch:width<500});
+  let stage='讀取正式版';
+  try{
+    const page=await context.newPage(), responses=new Map();
+    const urls={market:api.marketUrl,daily:api.snapshotUrl,close:api.closeUrl,
+      lean:api.publicResource('trends.json'),health:api.publicResource('health.json'),forward:api.publicResource('forward.json')};
+    let errors=0,navigations=0;
+    page.setDefaultTimeout(25000);
+    page.on('pageerror',()=>errors++);
+    page.on('framenavigated',f=>{if(f===page.mainFrame())navigations++});
+    const matches=(r,key)=>r.request().method()==='GET'&&r.url()===urls[key];
+    page.on('response',r=>{
+      for(const key in urls)if(matches(r,key))responses.set(key,r);
+    });
+    async function read(key){
+      const r=responses.get(key)??await page.waitForResponse(r=>matches(r,key));
+      check(r.ok(),key+' 公開檔讀取失敗');
+      return r.json();
+    }
+    const response=await page.goto(pageURL,{waitUntil:'domcontentloaded'});
+    check(response?.ok()&&page.url()===pageURL,'正式版載入失敗');
+    const baseline=navigations;
+    stage='盤後摘要';
+    const [summary]=api.parseDailyDocument(await read('daily'));
+    check(summary.day===settled,'最新盤後統計日期不符');
+    if(strict)check(summary.covered===617,'盤後統計未涵蓋 617 檔');
+    await page.locator('.wm-summary .as-top .wm-status').filter({hasText:summary.day}).waitFor();
+    const cells=await page.locator('.wm-grid strong').allTextContents();
+    check(equal(cells.map(v=>parseInt(v,10)),[summary.covered,summary.passed,summary.plans,summary.entries,summary.closed]),'盤後統計數字不符');
+    stage='歷史走勢';
+    await page.locator('.wm-archive').filter({hasText:settled}).waitFor();
+    const lean=strict||responses.get('lean')?.ok()?api.parseLean(await read('lean')):null;
+    if(lean){
+      check(lean.asOf===settled,'精簡走勢日期不符');
+      const values=lean.trends.series[1].values;
+      const change=pct(100*(values.at(-1)/values.at(-21)-1));
+      check(await page.locator('.wm-legend time').innerText()===settled&&
+        await page.locator('.wm-selected b').innerText()===change,'收盤走勢圖未反映最新 20 日報酬');
+    }
+    const frame=new URL(await page.locator('.wm-ticker-tape iframe').getAttribute('src'));
+    check(frame.origin==='https://www.tradingview-widget.com'&&frame.pathname==='/embed-widget/ticker-tape/'&&
+      JSON.parse(decodeURIComponent(frame.hash.slice(1))).symbols.length===16,'ETF 外部報價設定不符');
+    stage='行情、產業與畫面更新';
+    let last,streak=0;
+    for(;;){
+      const tape=validateMarket(api,await read('market'),window,Date.now());
+      const state=progress(last,tape,streak);
+      await verifyScreen(api,page,tape,mode);
+      check(!errors&&page.url()===pageURL&&navigations===baseline,'頁面發生錯誤或意外重新載入');
+      if(!last||tape.updatedAt!==last.updatedAt)
+        note(width+' px · 交易日 '+tape.asOf+' · 發布 '+api.marketDay(Date.parse(tape.updatedAt))+' '+api.marketTime(tape.updatedAt)+' ET · 617/617 檔 · 11 產業核對成功 · '+state.changed+' 個產業變動');
+      last=tape;
+      streak=state.streak;
+      if(mode!=='watch'||streak>=2)break;
+      const remaining=window.deadline-Date.now();
+      check(remaining>0,'未觀察到連續兩次完整自動更新');
+      stage='等待瀏覽器自動輪詢';
+      await page.waitForResponse(r=>matches(r,'market'),{timeout:Math.min(remaining,95_000)});
+      stage='行情、產業與畫面更新';
+    }
+    stage='作業健康紀錄';
+    if(strict||responses.get('health')?.ok())validateHealth(api,await read('health'),window,last);
+    if(strict||lean){
+      // The overview intentionally loads only trends. Exercise the real
+      // navigation to trigger detail and forward requests after the live test.
+      await page.locator('.wq-health > summary').click();
+      if(strict){
+        await page.locator('.wq-health dl').filter({hasText:'推論作業'}).waitFor();
+        const lines=(await page.locator('.wq-health dd').allTextContents()).map(norm);
+        check(periods.every((k,i)=>lines[i]===settled+'·'+lean.counts[k]+'檔')&&
+          lines[3]===settled&&lines[4]?.startsWith(window.market)&&lines[5]?.startsWith(settled),'資料品質面板日期或家數不符');
+      }
+      stage='開啟上線後樣本外追蹤';
+      await page.locator('.wq-health .wq-link').click();
+      await page.locator('.pf-page').waitFor();
+    }
+    stage='三期模型';
+    const counts=validateModel(api,await read('close'),lean,window);
+    stage='樣本外結算';
+    if(strict||responses.get('forward')?.ok()){
+      const report=api.parseForward(await read('forward'));
+      check(report.asOf===settled,'樣本外結算日期不符');
+      await page.locator('.pf-card').filter({hasText:'結算至 '+settled}).waitFor();
+    }
+    check(!errors,'頁面執行錯誤');
+    note('盤後統計及模型 '+settled+' · 短中長期有效預測分別為 '+counts.join('、')+' 檔。');
+  }catch(error){
+    if(error instanceof Failure)throw error;
+    throw new Failure(stage+' 未通過，請檢查公開檔格式、網路及畫面。');
+  }finally{await context.close()}
+}
+
+async function main() {
+  const api=await contracts();
+  const mode=process.argv[2]?.replace(/^--/,'');
+  const window=windowFor(api,mode,Date.now());
+  if(window.skip)return note('略過驗收 · '+window.skip);
+  note('## GitHub Pages 市場驗收 · '+mode);
+  const browser=await chromium.launch({channel:'chrome',headless:true});
+  try{
+    const sizes=mode==='watch'?[[1440,1080]]:[[1440,1080],[390,844],[320,740]];
+    for(const [w,h] of sizes)await scan(api,browser,window,w,h);
+  }finally{await browser.close()}
+  note(mode==='watch'?'✅ 盤中連續兩次完整更新，頁面未重載。':
+    mode==='close'?'✅ 盤後作業、模型與樣本外結算通過。':'✅ 相容性檢查通過，未驗證連續更新。');
+}
+
+module.exports={contracts,windowFor,validateMarket,validateModel,validateHealth,progress};
+if(require.main===module)main().catch(error=>{
+  process.exitCode=1;
+  note('❌ '+(error instanceof Failure?error.message:'執行環境或瀏覽器啟動失敗。'));
+});

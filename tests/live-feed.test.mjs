@@ -4,6 +4,10 @@ import {build} from 'esbuild';
 import {groupQuotes} from '../scripts/quotes.mjs';
 import trends from '../lib/market-trends.json' with {type:'json'};
 import scope from '../lib/watch-scope.json' with {type:'json'};
+import registry from '../lib/model-registry.json' with {type:'json'};
+import changes from '../lib/issuer-changes.json' with {type:'json'};
+import {firstSession} from '../research/horizons/bar-policy.mjs';
+import {leanTrends} from '../backend/live/archive.mjs';
 
 const {outputFiles}=await build({
   stdin:{resolveDir:process.cwd(),contents:`
@@ -11,11 +15,13 @@ const {outputFiles}=await build({
     export * from './lib/horizon-data';
     export * from './lib/analysis-tools';
     export * from './lib/public-feed';
+    export * from './lib/live-support';
+    export * from './lib/session-clock';
   `},
   bundle:true,write:false,format:'esm',platform:'node',
 });
 const {marketUrl,closeUrl,parseMarket,parseClose,marketDay,marketTime,publishedHorizons,horizons,
-  observeDirections,due,planFor,comparePlan,readTools,tvFrame}=
+  observeDirections,due,planFor,comparePlan,readTools,tvFrame,parseLean,historyPaths,sessionTimes,clock,marketStatus}=
   await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].contents).toString('base64'));
 
 const now=Date.parse('2026-12-29T06:00:00Z');
@@ -114,4 +120,62 @@ test('僅使用固定公開物件及外部行情元件，不提供評級元件',
     assert.ok(!url.hash.includes('page-uri'));
   }
   assert.throws(()=>tvFrame('technical-analysis',{},''));
+});
+
+test('交易日、夏令時間與成交延遲分開判斷，收盤後不因停止輪詢誤報',()=>{
+  assert.equal(sessionTimes('2026-12-25'),null);
+  assert.equal(sessionTimes('2026-12-24').close,Date.parse('2026-12-24T18:00Z'));
+  assert.equal(sessionTimes('2026-07-01').open,Date.parse('2026-07-01T13:30Z'));
+  assert.equal(clock(Date.parse('2026-12-26T03:00Z')).expected,'2026-12-24');
+  assert.equal(marketStatus(market,Date.parse(at)+901000).stale,true);
+  assert.equal(marketStatus(market,Date.parse(at)+300000).stale,false);
+  assert.equal(marketStatus(market,Date.parse('2026-12-29T14:32Z')).awaiting,true);
+  assert.equal(marketStatus(market,Date.parse('2026-12-29T14:37Z')).outdated,true);
+  const close={...market,updatedAt:market.closeAt,groups:{...market.groups,all:{...market.groups.all,at:market.closeAt}}};
+  assert.equal(marketStatus(close,now).stale,false);
+});
+
+test('舊代號只導向目前代號，交易歷史與行情採 H1 起日',()=>{
+  for(const {former,ticker,effective} of changes){
+    assert.ok(!scope.symbols.includes(former));
+    assert.equal(firstSession(ticker),effective);
+    const result=readTools(JSON.stringify({pinned:[former,ticker],recent:[former],reminders:[{ticker:former,period:'short',condition:'update',after:null}]}));
+    assert.deepEqual(result.pinned,[ticker]);
+    assert.deepEqual(result.recent,[ticker]);
+    assert.deepEqual(result.reminders,[]);
+  }
+});
+
+test('精簡走勢與完整推論須符合模型版本、交易日、拆股與資料指紋合約',()=>{
+  const version={model:registry.model,features:registry.features,weightsSha256:registry.weightsSha256,inputSha256:'b'.repeat(64)};
+  const file={...publication(),revision:1,publishedAt:asOf+'T22:00:00Z',version,
+    splitVerified:['NOK'],splits:{NOK:[{date:asOf,ratio:.25}]}};
+  const clean=parseClose(file,now);
+  const lean=parseLean(leanTrends(file),now);
+  assert.equal(lean.counts.long,clean.horizons.long.count);
+  assert.deepEqual(parseLean(JSON.parse(JSON.stringify(lean)),now),lean);
+  for(const change of [
+    x=>x.version.model='unknown',x=>x.version.weightsSha256='0'.repeat(64),x=>x.version.inputSha256='invalid',
+    x=>x.publishedAt=x.closeAt,x=>x.revision=0,x=>x.sessions.splice(3,1),
+  ]){
+    const copy=structuredClone(file);
+    change(copy);
+    assert.throws(()=>parseClose(copy,now));
+    assert.throws(()=>parseLean(leanTrends(copy),now));
+  }
+  for(const change of [x=>x.splitVerified=[],x=>x.splits.NOK[0].ratio=0,x=>x.splits.NOK[0].date='2026-12-25',
+    x=>x.horizons.short.rows.NOK[0].contributions[0][0]='fake']) {
+    const copy=structuredClone(file);
+    change(copy);
+    assert.throws(()=>parseClose(copy,now));
+  }
+});
+
+test('封存路徑限定同一公開儲存桶首版，防止日期或路徑被替換',()=>{
+  const first={asOf,revision:1,publishedAt:asOf+'T22:00:00Z',path:'history/'+asOf+'/r1.json'};
+  const select=entries=>historyPaths({schema:1,entries},'2026-12-29',now);
+  const second={...first,revision:2,path:first.path.replace('r1','r2')};
+  assert.deepEqual(select([first,second]).map(e=>e.url),[closeUrl.replace('close.json',first.path)]);
+  for(const bad of [[first,first],[second],[{...first,path:'../other.json'}],[{...first,path:'https://example.org'}],
+    [{...first,publishedAt:market.closeAt}]])assert.throws(()=>select(bad));
 });

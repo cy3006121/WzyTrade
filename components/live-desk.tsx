@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   Activity,
   BookmarkPlus,
@@ -21,14 +21,17 @@ import {
   Target,
 } from 'lucide-react';
 import { Brand, Modal, SectionHeading } from './interface';
-import {OfficialOverview,PublicAnalysis,ProductionSummary,useOfficial} from './public-market';
+import {OfficialOverview,PublicAnalysis,useOfficial} from './public-market';
+import {useTools} from './analysis-tools';
+import {OfficialBell} from './official-bell';
+import './personal.css';
 import {WideReport} from './wide-report';
 import { Lab, Methods, WorkspaceIndex, ProjectNotes } from './lab';
 import { deskFrom,loadDesk,key,persist,displayed,parseJournal } from '@/lib/showcase';
 import { barsAt, type Ticker, latestDate } from '@/lib/market';
 import { usePreferences, Sizer, type Draft, type Settings } from './position-tools';
 import { Morning, ReviewBadge, SignalEvents } from './desk-events';
-import { analyzeStock, planHref, type PlanPeriod, statuses as statusNames, earningsBadge, deviation, tagOptions, zone, reference, latestDay, type PickEvent, type Review } from '@/lib/desk-ux';
+import { analyzeStock, type PlanPeriod, statuses as statusNames, earningsBadge, deviation, tagOptions, zone, reference, latestDay, type PickEvent, type Review } from '@/lib/desk-ux';
 import { Research, type ResearchSession } from './research';
 import { CandleChart } from './charts';
 import { DeskNav, useDeskSection } from './install-app';
@@ -38,6 +41,10 @@ import { TermPlans } from './term-plans';
 import { Portfolio } from './portfolio';
 import { ModelResults, Indicators, type Selection, type Snapshot } from './model-results';
 import { currency, percent, points, type Bar } from '@/lib/market';
+
+const PersonalDesk = lazy(()=>import('./personal-desk'));
+const Performance = lazy(()=>import('./performance').then(m=>({default:m.Performance})));
+const planHref=(section:'tracking'|'signals',period:PlanPeriod)=>'#'+section+'/sim/'+period;
 
 export type Quote = {
   symbol: string;
@@ -211,8 +218,12 @@ export function PlanSection({section, active, period, shortAction, children}:{
 
 export function LiveDesk() {
   const {active, period, expanded}=useDeskSection();
-  const interactive=!expanded&&['overview','analysis'].includes(active);
-  const official=useOfficial(interactive||['lab','signals','tracking'].includes(active),interactive);
+  const tools=useTools();
+  const sim=!!expanded||active==='lab'||active==='research'||active==='validation';
+  const interactive=!sim&&active!=='demo';
+  const official=useOfficial(interactive,interactive,interactive&&(active!=='overview'||tools.reminders.length>0),tools.reminders.length>0||active==='alerts');
+  const personal=active==='signals'||active==='tracking'||active==='favorites'||active==='alerts'||
+    active==='portfolio'||active==='demo'?active:null;
   // The exported landing page only renders the market view. Activate the
   // browser-local listeners after hydration, before the first navigation.
   const [ready,setReady]=useState(false);
@@ -221,14 +232,14 @@ export function LiveDesk() {
   const [recordSymbol,setRecordSymbol]=useState('');
   function recordTrade(ticker:string){
     setRecordSymbol(ticker);
-    window.location.hash='portfolio';
+    window.location.hash='portfolio/sim';
   }
   useEffect(()=>{if(active!=='portfolio')setRecordSymbol('')},[active]);
   const [desk,setDesk]=useState<Desk>(()=>deskFrom());
   const [guide,setGuide]=useState(false);
   const [inspect,setInspect]=useState<Pick|null>(null),[history,setHistory]=useState(false);
   const watch=useMemo(()=>[...new Set([...desk.open,...desk.closed].filter(p=>desk.watchlist.includes(p.id)).map(p=>p.ticker))],[desk]);
-  const alerts=useNewsAlerts(active==='alerts',watch);
+  const alerts=useNewsAlerts(active==='alerts'&&sim,watch);
   useEffect(()=>{
     const read=()=>setDesk(loadDesk());
     read();
@@ -278,36 +289,43 @@ export function LiveDesk() {
       <header className="global-nav">
         <div className="shell live-nav">
           <a href="#overview" aria-label="WzyTrade 市場概況"><Brand /></a>
-          <DeskNav active={active} period={period} />
-          <div className="desk-actions"><AlertBell model={alerts} active={active==='alerts'} /><button className="install-launch" onClick={()=>setGuide(true)} aria-haspopup="dialog"><BookOpenText size={16}/>專案介紹</button></div>
+          <DeskNav active={sim?'demo':active} period={period} />
+          <div className="desk-actions">
+            {sim?<AlertBell model={alerts} active={active==='alerts'} />:<OfficialBell feed={official} active={active==='alerts'}/>}
+            <button className="install-launch" onClick={()=>setGuide(true)} aria-haspopup="dialog"><BookOpenText size={16}/>專案介紹</button>
+          </div>
         </div>
       </header>
       <main id="desk-content" tabIndex={-1} className="shell main-shell live-main">
         {active==='analysis'&&!expanded&&<PublicAnalysis feed={official}/>}
         {active==='overview'&&!expanded&&<OfficialOverview feed={official}/>}
-        {expanded&&(active==='overview'||active==='analysis')&&<div className="wm-switch"><span>模擬情境 · 固定於 2026-11-23</span><a href={'#'+active}>返回{active==='analysis'?'個股行情':'正式版統計'} →</a></div>}
-        {['lab','signals','tracking'].includes(active)&&<ProductionSummary compact feed={official}/>}
-        {!['analysis','overview','validation'].includes(active)&&<div className="example-label"><ShieldCheck size={15}/>模擬資料 · 2026-11-23　個人試算保存在此瀏覽器</div>}
-        {active==='alerts'&&<NewsCenter model={alerts}/>}
-        {ready&&<div hidden={active!=='analysis'||!expanded}>
+        <Suspense fallback={<p role="status">正在載入工具…</p>}>
+          {active==='performance'&&<Performance feed={official}/>}
+          {personal&&!sim&&<PersonalDesk active={personal} period={period} feed={official}/>}
+        </Suspense>
+        {sim&&<div className="wm-switch"><a href="#demo">← 模擬研究</a>
+          <span>{active==='validation'?'獨立歷史研究':'模擬資料 · 2026-11-23 · 獨立試算'}</span>
+          <a href={'#'+(active==='lab'||active==='research'||active==='validation'?'overview':active)}>返回正式版 →</a></div>}
+        {active==='alerts'&&sim&&<NewsCenter model={alerts}/>}
+        {ready&&sim&&<div hidden={active!=='analysis'||!expanded}>
           <StockAnalysis scope={desk?.preferenceScope} recordTrade={recordTrade} alerts={alerts}/>
         </div>}
-        {active==='portfolio'&&<Portfolio initialTicker={recordSymbol} consumeTicker={()=>setRecordSymbol('')}/>}
+        {sim&&active==='portfolio'&&<Portfolio initialTicker={recordSymbol} consumeTicker={()=>setRecordSymbol('')}/>}
         {active==='overview'&&expanded&&<WorkspaceIndex/>}
         {guide&&<ProjectNotes close={()=>setGuide(false)}/>}
-        {ready&&<div hidden={active!=='research'}>
+        {ready&&active==='research'&&<div>
           <Research settings={settings} dates={desk?.tradingDates||[]} sessions={desk?.research} loaded
             latest={[desk?.recap?.recap_date,desk?.selection?.session_date].filter(Boolean).sort().at(-1)}/>
         </div>}
         {active==='lab'&&<Lab expanded={!!expanded}/>}
         {active==='validation'&&(expanded?<WideReport/>:<Methods/>)}
-        {active==='signals'&&<PlanSection section="signals" active period={period} shortAction={
+        {sim&&active==='signals'&&<PlanSection section="signals" active period={period} shortAction={
           <span className="tracking-period">
             <CalendarDays size={14} />
             {desk?.selection?.session_date || desk?.featured[0]?.recommendation_date || '等待發布'}
           </span>
         }>
-          <p className="flow-intro">收盤後選出最多 3 檔，最多等 3 個交易日進場。成交後最多持有 15 個交易日，達到目標或止損就全數結算。<a href="#tracking">查看計畫進度</a></p>
+          <p className="flow-intro">收盤後選出最多 3 檔，最多等 3 個交易日進場。成交後最多持有 15 個交易日，達到目標或止損就全數結算。<a href="#tracking/sim">查看計畫進度</a></p>
           {desk?.selection && <ModelResults run={desk.selection} latest={desk.recap?.recap_date}/>}
           {desk.featured.length===1&&<p className="flow-intro">這天有多檔候選已在追蹤中。排除重複與同產業後，新增 1 檔計畫。</p>}
           {desk?.featured.length ? (
@@ -444,7 +462,7 @@ export function LiveDesk() {
               <h3>前幾日的計畫</h3>
               <p>查看目前仍在進行的計畫，點選股票可展開進出場紀錄與日 K 線。</p>
               {desk.open.filter(p=>p.recommendation_date<latestDate).slice(0,7).map(p=><button key={p.id} onClick={()=>show(p,'timeline')}><b>{p.ticker}</b><time>{p.recommendation_date}</time><small>{statusNames[p.status]}</small></button>)}
-              <a className="secondary-button" href="#tracking">查看全部進度</a>
+              <a className="secondary-button" href="#tracking/sim">查看全部進度</a>
               </aside>}
             </div>
           ) : (
@@ -453,16 +471,16 @@ export function LiveDesk() {
               <p>
                 本次沒有符合選股規則的新標的。原有計畫會繼續追蹤。
               </p>
-              {desk&&<a href="#analysis" className="secondary-button">查詢個股</a>}
+              {desk&&<a href="#analysis/sim" className="secondary-button">查詢個股</a>}
             </div>
           )}
         </PlanSection>}
-        {active==='tracking'&&<PlanSection section="tracking" active period={period} shortAction={
+        {sim&&active==='tracking'&&<PlanSection section="tracking" active period={period} shortAction={
           <button className="secondary-button" onClick={() => setRules(true)}>
             <CircleHelp size={14} />結算規則
           </button>
         }>
-          <p className="flow-intro">查看短線計畫的進度與近 30 日結案表現。另可使用<a href="#portfolio">我的持股</a>，兩邊損益分開計算。</p>
+          <p className="flow-intro">查看短線計畫的進度與近 30 日結案表現。另可使用<a href="#portfolio/sim">我的持股</a>，兩邊損益分開計算。</p>
           {desk&&<Morning key={day} desk={desk} inspect={p=>show(p,'timeline')}/>}
           <div className="kpi-grid">
             {[
@@ -615,7 +633,7 @@ export function LiveDesk() {
                           : '目前沒有等待進場或持有中的計畫。'
                       : '正在讀取交易資料…'}
                 </p>
-                {desk&&<a href="#signals" className="secondary-button">查看 15 日波段計畫</a>}
+                {desk&&<a href="#signals/sim" className="secondary-button">查看 15 日波段計畫</a>}
               </div>
             )}
           </div>
@@ -647,10 +665,10 @@ export function LiveDesk() {
           </div>
         </div>
       </footer>
-      <DeskNav active={active} period={period} mobile/>
-      {period==='short'&&trackMsg&&<div className="flow-notice" role="status">
+      <DeskNav active={sim?'demo':active} period={period} mobile/>
+      {sim&&period==='short'&&trackMsg&&<div className="flow-notice" role="status">
         {trackMsg}
-        {trackMsg.startsWith('已加入')&&active!=='tracking'&&<a href="#tracking" onClick={()=>{
+        {trackMsg.startsWith('已加入')&&active!=='tracking'&&<a href="#tracking/sim" onClick={()=>{
           setMine(true);setHistory(false);setTrackMsg('');
         }}>查看追蹤</a>}
       </div>}

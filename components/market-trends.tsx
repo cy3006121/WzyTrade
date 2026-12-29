@@ -57,10 +57,12 @@ function TrendChart({row,days,dates,spy}:{row:Series;days:number;dates:string[];
   </div>;
 }
 
-export function MarketTrends({model,market}:{model:Official['model'];market:Market|null}){
+export function MarketTrends({model,market,lean}:{model:Official['model'];market:Market|null;lean?:Official['trend']}){
   const [days,change]=useState(20);
   const [symbol,select]=useState('all');
-  const current=model.data?.trends;
+  const publication=lean?.data&&(!model.data||lean.data.asOf>model.data.asOf||
+    lean.data.asOf===model.data.asOf&&(lean.data.revision??0)>(model.data.revision??0))?lean:model;
+  const current=publication.data?.trends;
   const {dates,series}=current??archive;
   const [spy,pool,...sectors]=series;
   const row=series.find(r=>r.id===symbol)??pool;
@@ -73,8 +75,8 @@ export function MarketTrends({model,market}:{model:Official['model'];market:Mark
   return <div className="wm-trends">
     <div className="wm-archive">
       <span>歷史走勢 · 截至 {dates.at(-1)} 美東收盤
-        {model.phase==='unavailable'&&' · 連線失敗，保留既有走勢'}
-        {model.data&&!current&&' · 最新一期資料不足'}
+        {publication.phase==='unavailable'&&' · 連線失敗，保留既有走勢'}
+        {publication.data&&!current&&' · 最新一期資料不足'}
       </span>
       <div className="wm-range" role="group" aria-label="走勢期間">
         {[5,20,63].map(d=><button type="button" key={d} aria-pressed={days===d} onClick={()=>change(d)}>{d} 日</button>)}
@@ -110,7 +112,7 @@ export function MarketTrends({model,market}:{model:Official['model'];market:Mark
         </div>
       </div>
     </div>
-    <p className="wm-method">{current?model.data?.source:'Yahoo Finance'} 歷史日線 · 取股票池內近 63 日行情完整的 {pool.count} 檔，每日等權計算，未含股息。
+    <p className="wm-method">{current?publication.data?.source:'Yahoo Finance'} 歷史日線 · 取股票池內近 63 日行情完整的 {pool.count} 檔，每日等權計算，未含股息。
       {market&&'單日漲跌只統計有當日報價和前收的股票，可能延遲。'}產業走勢與 ETF 報價分開顯示。</p>
   </div>;
 }

@@ -5,7 +5,7 @@ import {Bell, BookmarkCheck, History, Star, Target} from 'lucide-react';
 import {Modal} from './interface';
 import type {horizons,Forecast,Period} from '@/lib/horizon-data';
 import {
-  comparePlan, createToolsStore, due, latestFor, markRead, observeDirections, planFor, planId, price,
+  adjustPlan, comparePlan, createToolsStore, due, latestFor, markRead, observeDirections, planFor, planId, planRatio, price, reminderDay,
   readTools, sameSelection, setReminder, togglePin, togglePlan, toolsKey, visit,
   type Reminder, type SavedPlan, type Tools,
 } from '@/lib/analysis-tools';
@@ -21,10 +21,14 @@ function subscribe(notify:()=>void) {
     window.removeEventListener(changed,notify);
   };
 }
-function update(edit:(tools:Tools)=>Tools) {
+export function update(edit:(tools:Tools)=>Tools) {
   if (store.update(edit)) window.dispatchEvent(new Event(changed));
 }
-function useTools() {
+export const toolsTemporary=store.isTemporary;
+export function migrateTools(){
+  if(store.snapshot()===null)update(tools=>tools);
+}
+export function useTools() {
   const raw = useSyncExternalStore(subscribe,store.snapshot,()=>null);
   return useMemo(()=>readTools(raw),[raw]);
 }
@@ -35,7 +39,7 @@ export function rememberAnalysis(ticker:string) {
 
 export function AnalysisShortcuts({ticker,onSelect}:{ticker:string; onSelect:(symbol:string)=>void}) {
   const {pinned,recent} = useTools();
-  useEffect(()=>{ if (store.snapshot() === null) update(tools=>tools); },[]);
+  useEffect(migrateTools,[]);
   const saved = pinned.includes(ticker);
   function chip(t:string, label:string) {
     return <button key={t} type="button" aria-label={label + ' ' + t} aria-current={t===ticker || undefined}
@@ -60,20 +64,20 @@ export function AnalysisShortcuts({ticker,onSelect}:{ticker:string; onSelect:(sy
   </div>;
 }
 
-const terms = {short:'短期', medium:'中期', long:'長期'};
-const rules = {update:'有新預測',positive:'預測轉正',negative:'預測轉負'};
+export const terms = {short:'短期', medium:'中期', long:'長期'};
+export const rules = {update:'有新預測',positive:'預測轉正',negative:'預測轉負'};
 const identity = (s:{ticker:string; period:Period}) => s.ticker + ' · ' + terms[s.period];
 type Models=typeof horizons;
 
-function ReadStatus({item,horizons}:{item:Reminder;horizons:Models}) {
+export function ReadStatus({item,horizons}:{item:Reminder;horizons:Models}) {
   if (due(horizons,item)) return <>
-    <strong role="status">{horizons[item.period].asOf} 符合條件</strong>
+    <strong role="status">{reminderDay(horizons,item)} 符合條件</strong>
     <button type="button" onClick={()=>update(s=>markRead(s,horizons,item))}>標為已讀</button>
   </>;
   return item.readThrough ? <p role="status">已讀至 {item.readThrough}</p> : null;
 }
 
-function Levels({plan}:{plan:SavedPlan}) {
+export function Levels({plan}:{plan:SavedPlan}) {
   const {buyLow,buyHigh,stop,tp1,tp2} = plan.levels;
   return <dl className="wa-levels">
     <div><dt>買入觀察區</dt><dd>{price(buyLow)} – {price(buyHigh)}</dd></div>
@@ -81,6 +85,17 @@ function Levels({plan}:{plan:SavedPlan}) {
     <div><dt>第一目標</dt><dd>{price(tp1)}</dd></div>
     <div><dt>第二目標</dt><dd>{price(tp2)}</dd></div>
   </dl>;
+}
+
+export function TrackedLevels({plan,models}:{plan:SavedPlan;models:Models}){
+  const series=models[plan.period];
+  const ratio=planRatio(series,plan);
+  return <>
+    <p>{comparePlan(models,plan)}</p>
+    {ratio!==null&&ratio!==1?<><small>以下為拆併股後等值價位，原始計畫保持不變。</small>
+      <Levels plan={adjustPlan(plan,ratio)}/><details><summary>查看原始計畫</summary><Levels plan={plan}/></details>
+    </>:<><small>建立日原始價位</small><Levels plan={plan}/></>}
+  </>;
 }
 
 type ActionsProps = {
@@ -142,7 +157,7 @@ export function AnalysisActions({ticker,period,forecast,archived,onSelect,models
             <button type="button" onClick={()=>{close();onSelect(ticker,period);}}>查看最新一期</button></>
           : <>
             <p>{asOf ? '以 '+asOf+' 為基準日。' : '本期尚無資料。'}
-              開啟個股分析及收到新一期盤後推論時比對。只在頁內提醒，不會背景推播或讀取外部圖表報價。</p>
+              開啟正式頁面時比對已發布的推論。只在頁內提醒，不會背景推播或讀取外部圖表報價。</p>
             <div className="wa-buttons">
               <button type="button" onClick={()=>configure('update')}>{reminder?'重新設定':'設定'}新預測提醒</button>
               {current && current.prediction<=0 && <button type="button" onClick={()=>configure('positive')}>預測轉正時提醒</button>}
@@ -158,6 +173,8 @@ export function AnalysisActions({ticker,period,forecast,archived,onSelect,models
         {plan ? <>
           <b>{plan.asOf} 參考價 {price(plan.close)} · 觀察 {horizons[period].days} 個交易日</b>
           <Levels plan={plan}/>
+          {forecast&&forecast.volatility*Math.sqrt(horizons[period].days/252)>=25&&
+            <p className="wp-warning">本期預估波幅已達 25% 上限。實際波動可能高於計畫所示。</p>}
           <p>風控價位四捨五入至美分，模型預測落後 SPY 時也能觀察。加入後會保留當日價位，供你比對後續快照。此功能不會下單或推算盤中成交。</p>
           <details>
             <summary>價位如何計算？</summary>
@@ -187,8 +204,7 @@ export function AnalysisActions({ticker,period,forecast,archived,onSelect,models
         {!!plans.length && <h3>波段計畫 · {plans.length}</h3>}
         {plans.map(p=><div className="wa-record" key={planId(p)}>
           <b>{identity(p)} · {p.asOf}</b>
-          <p>{comparePlan(horizons,p)}</p>
-          <Levels plan={p}/>
+          <TrackedLevels plan={p} models={horizons}/>
           <div className="wa-buttons">
             <button type="button" onClick={()=>revisit(p)}>查看最新分析</button>
             <button type="button" onClick={()=>update(s=>togglePlan(s,p))}>取消追蹤</button>

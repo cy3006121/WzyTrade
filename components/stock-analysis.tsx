@@ -10,7 +10,7 @@ import { equities, percent, tickers, type Ticker } from '@/lib/market';
 import { covers, evaluateTicker } from '@/lib/period-analysis';
 import type { Period } from '@/lib/period-horizons.mjs';
 import '@/app/period-analysis.css';
-import { horizons, planHref, type PlanPeriod } from '@/lib/desk-ux';
+import { horizons, type PlanPeriod } from '@/lib/desk-ux';
 
 type ClosingPrice = { date: string; close: number };
 type Horizon = typeof horizons[number];
@@ -322,7 +322,7 @@ export function StockAnalysis({ revision = 0, recordTrade, alerts }: {
         </form>
         {error ? null : recordTrade ? <button type="button" className="sa-record" onClick={() => recordTrade(data.ticker)}>
           記錄 {data.ticker} 交易
-        </button> : <a href="#portfolio">我的持股</a>}
+        </button> : <a href="#portfolio/sim">模擬持股</a>}
       </div>
       {error && <p id="sa-error" role="alert">{error}</p>}
       <div className="sa-shortcuts period-choices">
@@ -376,7 +376,7 @@ export function StockAnalysis({ revision = 0, recordTrade, alerts }: {
             <Reading period={period} />
             <PriceChart history={data.history} horizon={horizon} />
             <Observations period={period} />
-            <a className="sa-plans" href={planHref('signals', horizon.key)}>查看{horizon.title}波段計畫</a>
+            <a className="sa-plans" href={'#signals/sim/'+horizon.key}>查看{horizon.title}波段計畫</a>
             <Evidence period={period} source={horizon.key === 'long'
               ? (data.reportEnd && period.metrics.length > 4 ? '財務指標來自模擬年報，期間截至 ' + data.reportEnd + '，不代表公司實際營運。' : undefined)
               : '個股和大盤（SPY）採同一交易日的模擬收盤價。'} />

@@ -1,0 +1,37 @@
+name: 市場行情與收盤驗收
+
+on:
+  schedule:
+    - cron: '7 15 * * 1-5'
+    - cron: '37 23 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'watch 盤中連續更新、close 盤後結算、smoke 舊版相容檢查'
+        type: choice
+        options: [watch, close, smoke]
+        default: smoke
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-fund --no-audit
+      # Use the runner's Chrome in an ephemeral context. No profile, traces,
+      # screenshots, private database access, uploads or repository writes.
+      - name: 核對 GitHub Pages 正式版
+        env:
+          MODE: ${{ inputs.mode || (github.event.schedule == '7 15 * * 1-5' && 'watch' || 'close') }}
+        run: node scripts/acceptance.cjs "--$MODE"

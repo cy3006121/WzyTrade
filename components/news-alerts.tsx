@@ -59,7 +59,7 @@ export type NewsModel=ReturnType<typeof useNewsAlerts>
 export function AlertBell({model:m,active}:{model:NewsModel;active:boolean}){
   const n=m.unread
   return <>
-    <a href="#alerts" aria-current={active?'page':undefined} aria-label={'模擬重大消息提醒'+(n?'，'+n+' 則未讀':'')}
+    <a href="#alerts/sim" aria-current={active?'page':undefined} aria-label={'模擬重大消息提醒'+(n?'，'+n+' 則未讀':'')}
       title="模擬重大消息提醒" className="alerts-bell">
       {n?<BellRing size={16}/>:<Bell size={16}/>}
       <span>模擬</span>
@@ -74,7 +74,7 @@ export function StockAlert({model:m,symbol}:{model:NewsModel;symbol:string}){
   return <button type="button" className="alert-stock-button" aria-pressed={picked}
     aria-label={picked?'管理 '+symbol+' 消息提醒':'將 '+symbol+' 加入重大消息提醒'}
     title={picked?'管理消息提醒':'加入重大消息提醒'}
-    onClick={()=>{if(picked)location.hash='alerts';else m.add(symbol)}}>
+    onClick={()=>{if(picked)location.hash='alerts/sim';else m.add(symbol)}}>
     {picked?<BellRing size={17}/>:<Bell size={17}/>}{picked?'提醒中':'提醒'}
   </button>
 }

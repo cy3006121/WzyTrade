@@ -1,8 +1,10 @@
 'use client';
 
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useMemo,useRef,useState} from 'react';
 import {archived,parseDailyDocument,snapshotUrl} from '@/lib/public-feed';
-import {closeUrl,marketUrl,parseClose,parseMarket} from '@/lib/live-feed';
+import {closeUrl,marketUrl,parseClose,parseMarket,publicResource,type Publication} from '@/lib/live-feed';
+import {parseHealth,parseForward,parseLean,historyPaths} from '@/lib/live-support';
+import {cached,remember} from '@/lib/public-cache';
 import archive from '@/lib/market-trends.json';
 
 type Phase='loading'|'verified'|'unavailable';
@@ -19,13 +21,26 @@ const daily:Feed<ReturnType<typeof parseDailyDocument>>={
   encode:sessions=>({schema:1,universe:617,sessions}),
 };
 const market:Feed<ReturnType<typeof parseMarket>>={
-  url:marketUrl,key:'wzy:official:market:1',interval:60_000,limit:16_384,
+  url:marketUrl,key:'wzy:official:market:1',interval:60_000,limit:32_768,
   parse:parseMarket,revision:doc=>Date.parse(doc.asOf),minimum:Date.parse(archived[0].day),
   updated:doc=>Date.parse(doc.updatedAt),
 };
 const close:Feed<ReturnType<typeof parseClose>>={
   url:closeUrl,key:'wzy:official:close:1',interval:300_000,limit:2_000_000,
   parse:parseClose,revision:doc=>Date.parse(doc.asOf),minimum:Date.parse(archive.dates.at(-1)!),
+  updated:doc=>doc.publishedAt?Date.parse(doc.publishedAt):Date.parse(doc.asOf),
+};
+const health:Feed<ReturnType<typeof parseHealth>>={
+  url:publicResource('health.json'),key:'wzy:health:1',interval:60_000,limit:48_000,
+  parse:parseHealth,revision:d=>Date.parse(d.updatedAt),minimum:0,
+};
+const forward:Feed<ReturnType<typeof parseForward>>={
+  url:publicResource('forward.json'),key:'wzy:forward:1',interval:300_000,limit:48_000,
+  parse:parseForward,revision:d=>Date.parse(d.asOf),minimum:0,
+};
+const lean:Feed<ReturnType<typeof parseLean>>={
+  url:publicResource('trends.json'),key:'wzy:trends:1',interval:300_000,limit:64000,
+  parse:parseLean,revision:d=>Date.parse(d.asOf),updated:d=>Date.parse(d.publishedAt!),minimum:Date.parse(archive.dates.at(-1)!),
 };
 
 // Fixed, anonymous public URLs only. file:// and https:// share this path.
@@ -36,6 +51,8 @@ function usePublication<T>(spec:Feed<T>,active:boolean) {
   const [nonce,reload]=useState(0);
   const best=useRef(spec.minimum);
   const latestUpdate=useRef(0);
+  const modified=useRef<string|null>(null);
+  const last=useRef<T|null>(null);
   useEffect(()=>{
     if(!active) return;
     let alive=true, busy=false, req:AbortController|undefined;
@@ -45,12 +62,14 @@ function usePublication<T>(spec:Feed<T>,active:boolean) {
       const revision=spec.revision(next);
       const update=spec.updated?.(next)??revision;
       if(revision<best.current||update<latestUpdate.current) throw Error('outdated');
+      if(last.current&&update===latestUpdate.current&&spec.url===closeUrl&&modified.current)return last.current;
       best.current=revision;
       latestUpdate.current=update;
+      last.current=next;
       setData(next);
       return next;
     }
-    try { accept(localStorage.getItem(spec.key)||''); } catch {}
+    if(!last.current)try { accept(localStorage.getItem(spec.key)||''); } catch {}
     async function refresh() {
       if(!alive||busy||document.hidden) return;
       busy=true;
@@ -60,9 +79,9 @@ function usePublication<T>(spec:Feed<T>,active:boolean) {
       try {
         // For large model files, recheck the object timestamp before fetching
         // the entire publication. A missing/excluded Last-Modified falls back to GET.
-        if(spec.url===closeUrl&&modified) {
+        if(spec.url===closeUrl&&modified.current&&last.current) {
           const head=await fetch(spec.url,{...options,method:'HEAD'}).catch(()=>null);
-          if(head?.ok&&modified===head.headers.get('last-modified')) {
+          if(head?.ok&&modified.current===head.headers.get('last-modified')) {
             if(alive) setPhase('verified');
             return;
           }
@@ -72,15 +91,27 @@ function usePublication<T>(spec:Feed<T>,active:boolean) {
         const raw=await res.text();
         if(!alive) return;
         const next=accept(raw);
-        modified=res.headers.get('last-modified');
+        modified.current=res.headers.get('last-modified');
         setPhase('verified');
-        try { localStorage.setItem(spec.key,JSON.stringify(spec.encode?.(next)??next)); } catch {}
+        const text=JSON.stringify(spec.encode?.(next)??next);
+        if(spec.url===closeUrl){
+          const saved=await remember(spec.key,{raw:text,modified:modified.current});
+          try {
+            if(saved)localStorage.removeItem(spec.key);
+            else localStorage.setItem(spec.key,text);
+          }catch{}
+        }else try { localStorage.setItem(spec.key,text); } catch {}
       } catch {
         if(alive) setPhase('unavailable');
       } finally { clearTimeout(timer); busy=false; }
     }
-    let modified:string|null=null;
-    refresh();
+    if(spec.url===closeUrl&&!last.current){
+      void Promise.race([cached(spec.key),new Promise<undefined>(resolve=>setTimeout(resolve,350))]).then(saved=>{
+        if(!alive)return;
+        if(saved&&!last.current)try{accept(saved.raw);modified.current=saved.modified}catch{}
+        void refresh();
+      });
+    }else void refresh();
     const timer=setInterval(refresh,spec.interval);
     document.addEventListener('visibilitychange',refresh);
     window.addEventListener('online',refresh);
@@ -95,10 +126,100 @@ function usePublication<T>(spec:Feed<T>,active:boolean) {
   return {data,phase,retry:()=>{setPhase('loading');reload(n=>n+1)}};
 }
 
-export function useOfficial(active:boolean,interactive=true) {
+type Archive=ReturnType<typeof historyPaths>;
+async function read(url:string,limit:number,signal:AbortSignal){
+  const timeout=AbortSignal.timeout(20000);
+  const response=await fetch(url,{signal:AbortSignal.any([signal,timeout]),credentials:'omit',
+    referrerPolicy:'no-referrer',cache:'no-cache',redirect:'error'});
+  if(!response.ok||Number(response.headers.get('content-length'))>limit)throw Error('archive');
+  const text=await response.text();
+  if(text.length>limit)throw Error('size');
+  return text;
+}
+async function getDay(day:Archive[number],signal:AbortSignal){
+  const hit=await cached(day.path);
+  const validate=(raw:string)=>{
+    const entry=parseClose(JSON.parse(raw));
+    if(entry.revision!==1||entry.asOf!==day.asOf||entry.publishedAt!==day.publishedAt)throw Error('revision');
+    return entry;
+  };
+  if(hit)try{return validate(hit.raw)}catch{}
+  const entry=validate(await read(day.url,close.limit,signal));
+  void remember(day.path,{raw:JSON.stringify(entry),modified:null});
+  return entry;
+}
+// Do not download an entire year to view one day. The manifest may only
+// point into the immutable, same-origin history prefix on public storage.
+export function useArchiveDay(data:Publication|null,index:Archive,date:string){
+  const [saved,save]=useState<Publication|null>(null);
+  const [failed,fail]=useState('');
+  const [attempt,retry]=useState(0);
+  const day=index.find(d=>d.asOf===date);
+  const needed=day&&!data?.history?.some(h=>h.asOf===date)?day:undefined;
+  const current=needed&&saved?.asOf===date&&saved.publishedAt===needed.publishedAt?saved:null;
+  useEffect(()=>{
+    if(!needed||current)return;
+    const controller=new AbortController();
+    fail('');
+    void getDay(needed,controller.signal).then(entry=>{
+      if(!controller.signal.aborted)save(entry);
+    }).catch(()=>{if(!controller.signal.aborted)fail(needed.asOf)});
+    return ()=>controller.abort();
+  },[needed,current,attempt]);
+  const publication=useMemo(()=>data&&current?{...data,history:[...(data.history??[]),current]}:data,[data,current]);
+  return {publication,waiting:!!needed&&!current,error:!!date&&date===failed,retry:()=>retry(n=>n+1)};
+}
+
+// Only alert evaluation requires recent intermediary observations.
+function useHistory(doc:Publication|null,enabled:boolean,watch:boolean){
+  const [loaded,set]=useState<{doc:Publication;history:Publication[];incomplete:boolean;index:Archive;watch:boolean}|null>(null);
+  const [attempt,retry]=useState(0);
+  const complete=loaded&&!loaded.incomplete&&(loaded.watch||!watch)?loaded.doc.asOf:undefined;
+  useEffect(()=>{
+    if(!enabled||!doc?.revision||doc.asOf===complete)return;
+    const abort=new AbortController();
+    let timer:ReturnType<typeof setTimeout>|undefined;
+    void (async()=>{
+      const history:Publication[]=[];
+      let incomplete=false;
+      let index:Archive=[];
+      try{
+        const manifest=JSON.parse(await read(publicResource('manifest.json'),1_000_000,abort.signal));
+        index=historyPaths(manifest,doc.asOf);
+        const days=watch?index.slice(0,10):[];
+        if(!manifest.entries.some((e:Publication)=>e.asOf===doc.asOf&&e.revision===doc.revision))incomplete=true;
+        for(const day of days){
+          if(abort.signal.aborted)return;
+          try{
+            history.push(await getDay(day,abort.signal));
+          }catch{incomplete=true}
+        }
+        if(days.length>0&&doc.sessions.slice(-days.length-1,-1).some(d=>!history.find(item=>item.asOf===d)))incomplete=true;
+      }catch{incomplete=true}
+      if(!abort.signal.aborted){
+        set({doc,history,incomplete,index,watch});
+        if(incomplete)timer=setTimeout(()=>retry(n=>n+1),300_000);
+      }
+    })();
+    return ()=>{abort.abort();clearTimeout(timer)};
+  },[doc,enabled,attempt,complete,watch]);
+  return useMemo(()=>doc&&loaded?.doc.asOf===doc.asOf?{
+    data:{...doc,history:loaded.history,historyIncomplete:loaded.incomplete},index:loaded.index
+  }:{data:doc,index:[]},[doc,loaded]);
+}
+
+export function useHeatmapModel(active:boolean){
+  return usePublication(close,active);
+}
+export function useOfficial(active:boolean,interactive=true,needDetails=true,watch=false) {
   const summary=usePublication(daily,active);
   const tape=usePublication(market,active&&interactive);
-  const model=usePublication(close,active&&interactive);
-  return {rows:summary.data??archived,phase:summary.phase,retry:summary.retry,tape,model};
+  const status=usePublication(health,active&&interactive);
+  const outlook=usePublication(forward,active&&interactive&&needDetails);
+  const trend=usePublication(lean,active&&interactive&&!needDetails);
+  const live=usePublication(close,active&&interactive&&(needDetails||trend.phase==='unavailable'));
+  const history=useHistory(live.data,active&&interactive&&needDetails,watch);
+  const model={...live,...history};
+  return {rows:summary.data??archived,phase:summary.phase,retry:summary.retry,tape,model,trend,health:status,forward:outlook};
 }
 export type Official=ReturnType<typeof useOfficial>;

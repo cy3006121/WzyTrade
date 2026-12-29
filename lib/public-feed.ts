@@ -1,4 +1,5 @@
 import fallback from './public-summary.json';
+import {sessionTimes} from './session-clock';
 export type Daily = {day:string;covered:number;passed:number;plans:number;entries:number;closed:number};
 export const snapshotUrl='https://yrxbzteencnzfxtiwvwf.supabase.co/storage/v1/object/public/wzytrade-daily-public/daily.json';
 export const archived:Daily[]=fallback.sessions;
@@ -8,8 +9,9 @@ export function parseDailyDocument(value:unknown, now=new Date()):Daily[]{
   if(x?.schema!==1||x.universe!==617||!Array.isArray(x.sessions)||x.sessions.length<1||x.sessions.length>5) throw Error('schema');
   let before='9999-01-01';
   return x.sessions.map(({day,covered,passed,plans,entries,closed})=>{
-    if(typeof day!=='string'||!/^\d{4}-\d\d-\d\d$/.test(day)||new Date(day).toISOString().slice(0,10)!==day||day>=before||
-      day>now.toISOString().slice(0,10)||!count(covered,556)||!count(passed,50,covered)||!count(plans)||!count(entries)||!count(closed))throw Error('session');
+    const session=sessionTimes(day);
+    if(!session||now.getTime()<session.close||day>=before||
+      !count(covered,556)||!count(passed,50,covered)||!count(plans)||!count(entries)||!count(closed))throw Error('session');
     before=day;
     return {day,covered,passed,plans,entries,closed};
   })
