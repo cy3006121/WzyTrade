@@ -1,6 +1,6 @@
 # WzyTrade 個股與波段模型的時間外驗證
 
-[預先登記](PROTOCOL.md) · [逐季訓練、費率與失敗原因](study.json) · [第二代完整研究](../challenger/REPORT.md) · [T3 開發實驗](../challenger/trees/README.md)
+[預先登記](PROTOCOL.md) · [首發時間與 T3 對照](FORWARD.md) · [逐季訓練、費率與失敗原因](study.json) · [第二代完整研究](../challenger/REPORT.md) · [T3 開發實驗](../challenger/trees/README.md)
 
 **歷史門檻通過 0／6。保留正式 H1 與 P1。** 輸入為 617 檔和 SPY 的 1,038,842 根真實日線，區間 2020-01-02 至 2026-12-18，合計 397 個資料缺口。2025–26 的市場已在先前研究出現，以下是按時間封鎖未來資料的歷史重播。尚無新模型的獨立前瞻績效。不得據此調整門檻或回填過去預測。
 

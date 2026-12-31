@@ -1,5 +1,6 @@
 import {createClient} from 'npm:@supabase/supabase-js@2.121.0';
 import {prepareClose,buildMarket,calendarStatus} from './publish.mjs';
+import {publishMetrics,recoverMetrics} from './analytics.mjs';
 import {lifecycle} from './lifecycle.mjs';
 import {first} from './paired.mjs';
 import {recordPublication} from './monitor.mjs';
@@ -96,6 +97,12 @@ async function reports(){
 
 async function publish(requested){
   if(requested==='reports')return reports();
+  if(requested==='analytics'){
+    const now=Date.now();
+    const {rows}=await exchangeCalendar(now);
+    return recoverMetrics(await files('wzytrade-live-public',true),rows,
+      (target,offset_rows)=>rpc('wzy_analytics_inputs',{target,offset_rows}),now);
+  }
   const repair=requested==='repair';
   const mode=repair?'close':requested;
   const daily=mode==='close';
@@ -121,14 +128,15 @@ async function publish(requested){
     try{
       if(repair){
         const prior=await store.read('close.json');
-        const amended=await supplement(prior,eligible.slice(-253),read,now);
+        let recovered=null;
+        const amended=await supplement(prior,eligible.slice(-253),read,now,data=>{recovered=data});
         const released=await release({store,doc:amended,repairDeadline:recovery.deadline});
         doc=released.doc;
         counts=Object.values(doc.horizons).map(s=>s.count);
         const left=unresolved(doc);
         absent=Object.keys(left);
         await review(asOf,left);
-        pipeline={...released};
+        pipeline={...released,recovered};
         code=absent.length?'REPAIR_NEEDED':'OK';
       } else if(daily){
         const window=eligible.slice(-253);
@@ -142,7 +150,8 @@ async function publish(requested){
         const vault=await files('wzytrade-research-private',false);
         const opens=new Map(window.map(row=>[row.session_date,row.opens_at]));
         const forward=await settleRelease({...released,store,vault,histories:prepared.histories,openAt:d=>opens.get(d)??null});
-        pipeline={...released,forward,vault,histories:prepared.histories};
+        const comparable=doc.version.inputSha256===prepared.doc.version.inputSha256;
+        pipeline={...released,forward,vault,histories:comparable?prepared.histories:null,comparable};
         code=absent.length?'REPAIR_NEEDED':'OK';
       } else {
         const previous=await store.read('market.json');
@@ -171,11 +180,20 @@ async function publish(requested){
       throw e;
     }
     await health();
+    if(pipeline?.histories||pipeline?.recovered){
+      try{
+        pipeline.vault??=await files('wzytrade-research-private',false);
+        await publishMetrics(store,doc,pipeline.histories??pipeline.recovered,pipeline.vault,!!pipeline.recovered);
+      }
+      catch{
+        if(status==='ok'){status='degraded';code='ANALYTICS_UNAVAILABLE';await health()}
+      }
+    }
     if(pipeline&&asOf>='2026-12-30'){
       try{
         const vault=pipeline.vault??await files('wzytrade-research-private',false);
         const forward=pipeline.forward??await store.read('forward.json');
-        await lifecycle({...pipeline,store,vault,rows,forward});
+        await lifecycle({...pipeline,store,vault,rows,forward,operational:status==='ok'});
       }catch{
         // A failed study cannot remove a valid H1 release. The UI rejects
         // stale performance pointers and the status remains visible.
@@ -206,7 +224,7 @@ Deno.serve(async req=>{
   if(req.method!=='POST')return new Response(null,{status:405});
   if(!await authorized(req).catch(()=>false))return new Response(null,{status:403});
   const {mode}=await req.json().catch(()=>({}))??{};
-  if(!['close','market','repair','reports'].includes(mode))return new Response(null,{status:400});
+  if(!['close','market','repair','reports','analytics'].includes(mode))return new Response(null,{status:400});
   try{return Response.json(await publish(mode))}
   catch(e){return Response.json({mode,reason:reason(e)},{status:503})}
 });

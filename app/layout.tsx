@@ -6,6 +6,7 @@ import "./flows.css";
 import "./term-plans.css";
 import "./alerts.css";
 import "./showcase.css";
+import "./insights.css";
 
 export const metadata: Metadata = {
   title: "WzyTrade｜美股策略研究與模擬投組",

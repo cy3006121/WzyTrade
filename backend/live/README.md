@@ -25,8 +25,8 @@ node --test tests/live-sql.mjs
 
 1. 確認 `public.market_sessions` 具備至少 253 個完整 XNYS 交易日及後續日曆，欄位為 `session_date`、`opens_at`、`closes_at`。同時確認 pg_cron、pg_net、Vault、既有排程專用授權及儲存空間足夠。時間以實際開收盤為準，包括夏令時間、休市及半日市。
 2. 執行上述建置。程式會核對凍結模型的來源、權重摘要以及 617 檔加 SPY 的清單。先套用產生的 `scratchpad/queue.sql`，再套用 `backend/live/quotes.sql`。兩者應在同一交易中完成。若既有清單不一致，先檢查成分變動，不自動刪除舊代號。勿直接套用未替換代號的範本。
-3. 在維護時段將 `scratchpad/worker.mjs` 部署為 `wzy-live-v30`。延用現行排程端點驗證，僅接受 POST 及通過 `alphaswing_callers` 雜湊核對的 cron 權杖。確認私有 schema 不在 API 公開範圍，資料表已啟用 RLS，讀寫 RPC 僅授予 `service_role`。儲存桶必須分開，公開桶僅允許匿名下載，私有桶禁止匿名存取。不要建立匿名上傳、覆寫或列舉政策。
-4. 先套用 `backend/live/recovery.sql`，再套用 `backend/live/stage.sql` 和 `backend/live/schedule.sql` 以更新四個具名作業。確認未增加重複作業。若需停用，僅暫停 `wzy-market-input`、`wzy-market-publish`、`wzy-stage-close`、`wzy-horizons-publish`。既有策略結算的 `wzytrade-daily-public/daily.json` 由獨立服務維護。
+3. 在維護時段將 `scratchpad/worker.mjs` 部署為 `wzy-live-v31`。延用現行排程端點驗證，僅接受 POST 及通過 `alphaswing_callers` 雜湊核對的 cron 權杖。確認私有 schema 不在 API 公開範圍，資料表已啟用 RLS，讀寫 RPC 僅授予 `service_role`。儲存桶必須分開，公開桶僅允許匿名下載，私有桶禁止匿名存取。不要建立匿名上傳、覆寫或列舉政策。
+4. 依序套用 `backend/live/recovery.sql`、`backend/live/analytics.sql` 與 `backend/private-desk/boxes.sql`。依照[獨立服務說明](../private-desk/README.md)設定 `wzy-notify-v31`，再套用 `backend/live/stage.sql` 和 `backend/live/schedule.sql` 以更新四個具名作業。確認未增加重複作業。若需停用，僅暫停 `wzy-market-input`、`wzy-market-publish`、`wzy-stage-close`、`wzy-horizons-publish`。既有策略結算的 `wzytrade-daily-public/daily.json` 由獨立服務維護。
 5. 驗收時比對 cron、HTTP 狀態、私有執行記錄、實際公開檔案日期與內容。只看 cron 成功不足以證明已發布。若任一新作業失效，先停用這四項再回復相符的函式和 SQL 作業。保留已發布的不可覆寫歷史檔案及舊的成功快取。
 
 ## 行情品質與異常處理
@@ -59,3 +59,10 @@ node --test tests/live-sql.mjs
 - 六個任務分開檢查歷史、獨立前瞻及同日行情回讀。門檻及既有失敗見 [研究合約](../../research/lifecycle/PROTOCOL.md)。合格訊號只可經同日同版的 performance.json 中 active 欄位發布，資料改版、證據不足或漂移即回復凍結模型。現有六項均未通過歷史門檻。另存 T3 對照，不能用於改寫已知測試結果。
 - 公開 performance.json 每次盤後列出當週與當月個股誤差、方向命中率、排序相關和各批淨報酬，週月結束時在 reports/week/週一日期.json 與 reports/month/年-月.json 留下首版。週月依紐約交易日曆，只有實際蒐集日期計入。重疊波段報酬只算各批平均，不得相加。GitHub 盤後驗收同步列出週月統計與六項判定。
 - 還原至 wzy-live-v28 時先停止沿用候選訊號，復原兩個發布作業的端點與原查詢，保留研究檔。重新啟用前應處理期間缺漏，嚴禁倒填獨立前瞻。
+
+## v3.1 盤後圖表及追蹤
+
+- 日常使用同一批已核對的收盤資料。charts.json 僅公開基期 100 的相對 K 線與前十日均量倍數。risk.json 需完整的 64 個收盤價、63 筆日報酬及正變異數。相關矩陣以下三角儲存並取至小數第四位，波動以 252 日年化。新舊發布按日期、修訂號及輸入摘要核對，不得用近期估值拼接過時矩陣。
+- 只有原發布缺資料時，私有桶可保留一批置中並標準化的報酬向量供原日補算。補發不得減少已有資料。若舊版未建立圖表且原始暫存過期，維護者可在允許時段以 `wzy_private.stage_analytics(date)` 分批處理，再呼叫受保護的 analytics 模式。該模式不改預測、計畫或模型。
+- 資料完整但圖表或研究發布失敗時，沿用原發布作業，對同一批最多追加兩次重試。公開首版驗證紀錄在 `receipts/HS4-20261231/YYYY-MM-DD.json`，成熟後會與私有首發、公開第一版及進場時間交叉驗算。詳見[前瞻規則](../../research/lifecycle/FORWARD.md)。每日摘要額外包含各 12 期已結束週月報，單期不可覆寫檔繼續保留。
+- 私有研究狀態接近 2 MB 單檔限制時先寫入交替的樣本檔，驗證摘要後才使用。不得直接覆蓋或刪除先前已發出的收盤版本、訊號或結算紀錄。請監控實際儲存額度與傳輸量，網站日曆到期前六十天由驗收工作告警。升級前以備份演練復原。回復 v3.0 應先暫停通知及新功能，還原對應的公開頁與排程，保留資料並確認研究狀態相容。

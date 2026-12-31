@@ -154,7 +154,11 @@ export function rankedPlans(models:Model,period:Period){
     const choice={ticker,period};
     const row=latestFor(models,choice);
     const plan=planFor(models,choice,row);
-    return row&&plan?[{ticker,row,plan}]:[];
+    if(!row||!plan)return [];
+    // S4 models the net swing return. An equity upgrade alone must not
+    // silently change P1's forecast, order or filters.
+    const prediction=row.swing?.prediction??row.h1Prediction??row.prediction;
+    return [{ticker,row:prediction===row.prediction?row:{...row,prediction},plan}];
   }).sort((a,b)=>b.row.prediction-a.row.prediction||a.ticker.localeCompare(b.ticker))
     .map((value,i)=>({...value,rank:i+1}));
 }

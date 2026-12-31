@@ -8,6 +8,7 @@ const {build}=require('esbuild');
 const {chromium}=require('playwright-core');
 const {series}=require('../lib/market-trends.json');
 const registry=require('../lib/model-registry.json');
+const {through}=require('../lib/exchange-days.json');
 const pageURL='https://cy3006121.github.io/WzyTrade/#overview';
 const minute=60_000, sectors=series.slice(2), periods=['short','medium','long'];
 const norm=s=>s.replace(/\s+/gu,'');
@@ -27,7 +28,7 @@ function note(line) {
 async function contracts() {
   const out=await build({bundle:true,platform:'node',format:'esm',write:false,
     stdin:{resolveDir:resolve(__dirname,'../lib'),contents:
-      "export * from './session-clock'; export * from './live-feed'; export * from './live-support'; export * from './public-feed'"}});
+      "export * from './session-clock'; export * from './live-feed'; export * from './live-support'; export * from './public-feed'; export * from './performance-gate'; export * from './portfolio-insights'"}});
   return import('data:text/javascript;base64,'+Buffer.from(out.outputFiles[0].contents).toString('base64'));
 }
 
@@ -363,6 +364,8 @@ async function main() {
   const api=await contracts();
   const mode=process.argv[2]?.replace(/^--/,'');
   const now=Date.now();
+  if(Date.parse(through)-now<60*86400000)
+    console.log('::warning::美股交易日曆僅至 '+through+'，請核對並更新正式排程與網站日曆。');
   const window=process.env.GITHUB_EVENT_NAME==='schedule'?scheduledWindow(api,mode,now):windowFor(api,mode,now);
   if(window.mode==='evidence'||window.mode==='late-close')return lateCheck(api,window,now);
   if(window.skip)return note('略過驗收 · '+window.skip);
@@ -406,14 +409,75 @@ function performanceSummary(doc,day){
     });
     out.push('- '+[15,63,252][i]+' 日　'+status.join('。'));
   }
-  return out.join('\\n');
+  out.push('','| 期間 | 任務 | 原版累積 | 候選累積 | 樹模型對照 | 原版 IC | 候選 IC | 候選誤差 | 漂移 |',
+    '|---|---|---:|---:|---:|---:|---:|---:|---|');
+  for(const [i,p] of periods.entries())for(const k of ['equity','swing']){
+    const d=doc.decisions[p][k],m=d.metrics;
+    out.push('| '+[[15,63,252][i]+' 日',k==='equity'?'個股':'波段',fmt(d.outcome?.base.net,'%'),
+      fmt(d.outcome?.candidate.net,'%'),fmt(d.control?.paths?.standard?.net,'%'),fmt(m.baseIC),
+      fmt(m.candidateIC),fmt(m.candidateMAE),({pending:'待累積',stable:'穩定',watch:'觀察'})[d.drift]].join(' | ')+' |');
+  }
+  out.push('','| 期間 | 任務 | 原版回撤 | 候選回撤 | 原版成交 | 候選成交 | 未配對 |',
+    '|---|---|---:|---:|---:|---:|---:|');
+  for(const [i,p] of periods.entries())for(const k of ['equity','swing']){
+    const d=doc.decisions[p][k];
+    out.push('| '+[[15,63,252][i]+' 日',k==='equity'?'個股':'波段',fmt(d.outcome?.base.drawdown,'%'),
+      fmt(d.outcome?.candidate.drawdown,'%'),d.outcome?.base.trades??'待到期',d.outcome?.candidate.trades??'待到期',
+      d.metrics.missing].join(' | ')+' |');
+  }
+  out.push('','以上首發配對投組依標準成本計算。樹模型只供對照。未完整核對的資料不作為升級依據。');
+  return out.join('\n');
 }
 
+function verifyReceipt(api,summary,receipt,original){
+  const day=summary.asOf;
+  let next;
+  for(let i=1;!next&&i<=14;i++)next=api.sessionTimes(new Date(Date.parse(day)+i*86400000).toISOString().slice(0,10));
+  check(next&&receipt?.schema===1&&receipt.asOf===day&&original?.asOf===day&&original.revision===1&&
+    original.version?.weightsSha256===summary.weights&&original.version?.inputSha256===receipt.input&&
+    receipt.protocol===summary.protocol&&receipt.version===summary.version&&
+    /^[a-f0-9]{64}$/.test(receipt.digest)&&receipt.digest===summary.receipt&&
+    receipt.issuedAt===summary.issuedAt&&Number.isSafeInteger(receipt.ordinal)&&receipt.ordinal>=0&&
+    Date.parse(receipt.issuedAt)>=Date.parse(original.publishedAt)&&Date.parse(receipt.issuedAt)<next.open&&
+    Date.parse(receipt.issuedAt)<=Date.parse(summary.checkedAt),'前瞻驗證紀錄與首版或發訊時間不符');
+  for(const p of periods){
+    const x=receipt.periods?.[p];
+    check(x?.n===original.horizons[p].count&&/^[a-f0-9]{64}$/.test(x.fingerprint)&&
+      x.trainedThrough===summary.decisions[p].training?.through&&api.isSession(x.trainedThrough)&&
+      x.trainedThrough<day,'前瞻驗證檔數、訓練期間或指紋不符');
+  }
+}
 async function printPlans(api,day){
   if(day>='2026-12-30'){
     const res=await fetch(new URL('performance.json',api.closeUrl),{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(20000)});
     check(res.ok,'未取得週月績效報告');
-    note(performanceSummary(await res.json(),day));
+    const summary=api.parsePerformance(await res.json());
+    const get=async path=>{
+      const res=await fetch(new URL(path,api.closeUrl),{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(20000)});
+      check(res.ok,'未取得當日相對 K 線、風險或模型檔');
+      return res.json();
+    };
+    const [close,charts,risk]=await Promise.all([get('close.json'),get('charts.json'),get('risk.json')]);
+    const daily=api.parseClose(close),c=api.parseCandles(charts),r=api.parseMatrix(risk);
+    check(api.sameRelease(daily,summary)&&[c,r].every(v=>v.asOf===day&&v.input===summary.input&&v.revision===summary.revision),
+      '績效、圖表或相關性版本未對齊');
+    check(periods.every(p=>summary.decisions[p].count===daily.horizons[p].count),'績效報告檔數與模型不符');
+    check(r.names.every(t=>c.rows[t]?.every(Boolean)),'相關矩陣對應的交易日不完整');
+    const count=Object.keys(c.rows).length;
+    note('相對 K 線 '+count+'/617 檔，齊備 63 日報酬且具變異數 '+r.names.length+' 檔，相關係數 '+r.pairs.length.toLocaleString('en-US')+' 組。');
+    if(count<617)console.log('::warning::部分相對 K 線缺漏，請核對報價及補抓紀錄。');
+    if(day>=summary.first){
+      if(summary.receipt){
+        const proof=await get('receipts/'+summary.version+'/'+day+'.json');
+        const original=daily.revision===1?daily:api.parseClose(await get('history/'+day+'/r1.json'));
+        verifyReceipt(api,summary,proof,original);
+        note('三期首發驗證通過 · '+proof.issuedAt+' · 紀錄 '+proof.digest.slice(0,16));
+      }else{
+        check(daily.revision>1,'首版缺少開盤前的模型驗證紀錄');
+        console.log('::warning::補發日無可用的首版預測，不得計入升級證據。');
+      }
+    }
+    note(performanceSummary(summary,day));
   }
   // A secondary provider outage must be visible but cannot change whether
   // the public market and first-release model checks above actually passed.
@@ -441,7 +505,7 @@ function forwardSummary(report){
     }),'','僅計已到期的首次發布個股預測，未到期不計入。'].join('\n');
 }
 
-module.exports={contracts,performanceSummary,windowFor,scheduledWindow,lateCheck,validateMarket,validateModel,validateHealth,matchingHealth,progress,watchMarket,forwardSummary};
+module.exports={contracts,verifyReceipt,performanceSummary,windowFor,scheduledWindow,lateCheck,validateMarket,validateModel,validateHealth,matchingHealth,progress,watchMarket,forwardSummary};
 if(require.main===module)main().catch(error=>{
   process.exitCode=1;
   note('❌ '+(error instanceof Failure?error.message:'執行環境或瀏覽器啟動失敗。'));

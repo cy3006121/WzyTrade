@@ -1,6 +1,7 @@
 'use client';
 import {useState} from 'react';
 import {ChartNoAxesCombined,FlaskConical,Radio} from 'lucide-react';
+import {ValidationReport} from './validation-report';
 import {SectionHeading} from './interface';
 import type {Official} from './use-official';
 import type {Period} from '@/lib/horizon-data';
@@ -91,6 +92,7 @@ export function Performance({feed}:{feed:Official}){
     <SectionHeading english="模型研究" main title="模型績效" action={<a className="secondary-button" href="#validation/expanded"><FlaskConical size={16}/>原始研究</a>}/>
     <div className="wq-tabs" aria-label="績效期間" role="group">{(Object.keys(terms) as Period[]).map(k=>
       <button key={k} onClick={()=>setPeriod(k)} aria-pressed={period===k}>{terms[k]} {data.periods[k].days} 日</button>)}</div>
+    <ValidationReport feed={feed} period={period}/>
     <ForwardPanel feed={feed} period={period}/>
     <article className="panel pf-card">
       <h3><ChartNoAxesCombined size={18}/> 歷史投組比較</h3>

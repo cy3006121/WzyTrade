@@ -15,6 +15,9 @@ export type Forecast={
   legacy?:number;
   plan:{buyLow:number;buyHigh:number;stop:number;tp1:number;tp2:number}|null;
   trainedThrough:string;
+  h1Prediction?:number;
+  equityBand?:number;
+  swing?:{prediction:number;selected:boolean;band:number;reason:string};
 };
 type Validation={
   n:number;mae:number;baselineMae:number;hitRate:number;from:string;to:string;
@@ -26,6 +29,7 @@ type Series=Actions&{
   count:number;
   asOf:string;
   sessions?:string[];
+  input?:string;
   rows:Record<string,Forecast[]>;
   concentration:Record<'10'|'20',{
     rounds:number;best:{entry:string;exit:string;netPct:number;ticker:string;points:number}|null;
@@ -60,7 +64,7 @@ export function publishedHorizons(publication:Publication|null) {
     }
     const {sessions,revision,splitVerified,splits,historyIncomplete}=publication;
     merged[period]={...horizons[period],...current,sessions,revision,splitVerified,splits,historyIncomplete,
-      historyDays:ordered.map(d=>d.asOf),rows};
+      historyDays:ordered.map(d=>d.asOf),input:publication.version?.inputSha256,rows};
   }
   return merged;
 }

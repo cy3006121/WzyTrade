@@ -1,24 +1,18 @@
 'use client';
 
-import {useMemo,useState,useSyncExternalStore} from 'react';
+import {useMemo,useState} from 'react';
 import type {horizons} from '@/lib/horizon-data';
-import {latestFor,price} from '@/lib/analysis-tools';
+import {latestFor,price,planId} from '@/lib/analysis-tools';
 import {
-  account,chronological,ledgerKey,pauses,readLedger,sessionDates,validateChange,type Trade,
+  account,chronological,pauses,sessionDates,validateChange,type Trade,
 } from '@/lib/personal-ledger';
 import {Directory,listings} from './listings';
+import {RiskPanel} from './price-insights';
 import {Modal} from './interface';
 
-const change=ledgerKey+':change';
-function subscribe(notify:()=>void){
-  function changed(e:StorageEvent){if(e.key===null||e.key===ledgerKey)notify()}
-  window.addEventListener('storage',changed);
-  window.addEventListener(change,notify);
-  return ()=>{window.removeEventListener('storage',changed);window.removeEventListener(change,notify)};
-}
-function snapshot(){
-  try{return localStorage.getItem(ledgerKey)}catch{return undefined}
-}
+import {LedgerSync} from './ledger-sync';
+import {useLedger,replaceLedger,snapshot} from './use-ledger';
+import {terms,useTools} from './analysis-tools';
 
 type Edit={row?:Trade;remove?:boolean;initial:string|null};
 const money=(n:number|null)=>n===null?'—':(n<0?'−':'')+price(Math.abs(n));
@@ -29,8 +23,8 @@ function summary(row:Trade){
 }
 
 export function PersonalPortfolio({models}:{models:typeof horizons}){
-  const raw=useSyncExternalStore(subscribe,snapshot,()=>null);
-  const rows=useMemo(()=>raw===undefined?null:readLedger(raw),[raw]);
+  const {raw,rows}=useLedger();
+  const {plans}=useTools();
   const [edit,setEdit]=useState<Edit|null>(null);
   const [error,setError]=useState('');
   const [ticker,choose]=useState('');
@@ -55,22 +49,20 @@ export function PersonalPortfolio({models}:{models:typeof horizons}){
     const next=rows.filter(t=>t.id!==id);
     if(fields){
       if(!ticker)return setError('請先選擇成交股票。');
-      next.push({id,ticker,date:String(fields.get('date')),side:fields.get('side') as Trade['side'],
+      const plan=String(fields.get('link')||'');
+      next.push({id,ticker,...(plan?{plan}:{}),date:String(fields.get('date')),side:fields.get('side') as Trade['side'],
         quantity:Number(fields.get('quantity')),price:Number(fields.get('price')),fee:Number(fields.get('fee'))});
     }
     const problem=validateChange(rows,next,models.short,id);
     if(problem)return setError(problem);
-    try{
-      localStorage.setItem(ledgerKey,JSON.stringify(next));
-    }catch{return setError('本機儲存空間不足或無權寫入。此次變更未儲存。')}
-    window.dispatchEvent(new Event(change));
+    try{replaceLedger(edit.initial,next)}catch(e){return setError((e as Error).message)}
     setEdit(null);
     setResult(edit.remove?'已刪除紀錄':edit.row?'已更新紀錄':'已新增紀錄');
   }
 
   return <>
     <div className="wp-row">
-      <p>手動記錄美元成交，僅保存在此瀏覽器。未連結券商，不會送出委託。</p>
+      <p>手動記錄美元成交，預設只保存在此瀏覽器。未連結券商，不會送出委託。</p>
       <button type="button" className="wp-button primary" onClick={()=>open()} disabled={!rows}>＋ 新增成交</button>
     </div>
     {result&&<p role="status">{result}</p>}
@@ -83,6 +75,7 @@ export function PersonalPortfolio({models}:{models:typeof horizons}){
       </dl>
       <p>取 {models.short.asOf} 短期模型的收盤參考價。採移動平均成本，計入手續費，未納入稅金、股息及匯差。同日依輸入順序計算。</p>
       {marketValue===null&&<p className="wp-warning" role="status">部分持股缺少參考價或無法確認股數，相關總計暫不顯示。</p>}
+      <RiskPanel holdings={holdings} model={models.short}/>
       <div className="wp-grid">{holdings.map(h=>
         <article className="wp-card" key={h.ticker}>
           <div className="wp-row"><a className="wp-symbol" href={'#analysis/'+h.ticker+'/short'}>{h.ticker} ↗</a>
@@ -100,10 +93,11 @@ export function PersonalPortfolio({models}:{models:typeof horizons}){
           </>}
         </article>
       )}</div>
+      {raw!==undefined&&<LedgerSync raw={raw} rows={rows}/>}
       <h2>成交紀錄 · {rows.length}</h2>
       {!rows.length&&<p className="wp-empty">尚無成交。新增買入後，就能依最新可用的收盤參考價追蹤損益。</p>}
       {chronological(rows).reverse().map(row=><div key={row.id} className="wp-line wp-row">
-        <div><strong>{summary(row)}</strong><p>手續費 {price(row.fee)}</p></div>
+        <div><strong>{summary(row)}</strong><p>手續費 {price(row.fee)}{row.plan&&' · 計畫 '+row.plan}</p></div>
         <div className="wp-actions">
           <button className="wp-button" type="button" onClick={()=>open(row)}>編輯</button>
           <button className="wp-button" type="button" onClick={()=>open(row,true)}>刪除</button>
@@ -119,6 +113,15 @@ export function PersonalPortfolio({models}:{models:typeof horizons}){
         </>:<form onSubmit={event=>{event.preventDefault();save(new FormData(event.currentTarget))}}>
           <h3>{ticker?'已選擇 '+ticker:'請先選擇股票'}</h3>
           <Directory selected={listings.find(s=>s.ticker===ticker)??{ticker:'',name:'',exchange:'',sector:''}} onChoose={s=>choose(s.ticker)}/>
+          <label className="wi-select">關聯追蹤計畫（選填）
+            <select name="link" key={ticker} defaultValue={edit.row?.ticker===ticker?edit.row.plan??'':''}>
+              <option value="">無關聯</option>
+              {edit.row?.plan&&edit.row.ticker===ticker&&!plans.some(p=>planId(p)===edit.row?.plan)&&
+                <option value={edit.row.plan}>已移除追蹤 · {edit.row.plan}</option>}
+              {plans.filter(p=>p.ticker===ticker).map(p=>
+                <option key={planId(p)} value={planId(p)}>{terms[p.period]} · {p.asOf} · {p.ticker}</option>)}
+            </select>
+          </label>
           <div className="wp-fields">
             <label>成交日（美東）<input name="date" type="date" required min={dates[0]} max={models.short.asOf} defaultValue={edit.row?.date??models.short.asOf}/></label>
             <label>交易方向<select name="side" defaultValue={edit.row?.side}>

@@ -5,6 +5,8 @@ import {archived,parseDailyDocument,snapshotUrl} from '@/lib/public-feed';
 import {closeUrl,marketUrl,parseClose,parseMarket,publicResource,type Publication} from '@/lib/live-feed';
 import {parseHealth,parseForward,parseLean,historyPaths} from '@/lib/live-support';
 import {cached,remember} from '@/lib/public-cache';
+import {parseMatrix,parseCandles} from '@/lib/portfolio-insights';
+import {parsePerformance,applyDeployment} from '@/lib/performance-gate';
 import archive from '@/lib/market-trends.json';
 
 type Phase='loading'|'verified'|'unavailable';
@@ -12,6 +14,7 @@ type Feed<T>={
   url:string; key:string; interval:number; limit:number;
   parse:(value:unknown)=>T; revision:(value:T)=>number; minimum:number;
   updated?:(value:T)=>number;
+  large?:boolean;
   encode?:(value:T)=>unknown;
 };
 
@@ -26,7 +29,7 @@ const market:Feed<ReturnType<typeof parseMarket>>={
   updated:doc=>Date.parse(doc.updatedAt),
 };
 const close:Feed<ReturnType<typeof parseClose>>={
-  url:closeUrl,key:'wzy:official:close:1',interval:300_000,limit:2_000_000,
+  url:closeUrl,large:true,key:'wzy:official:close:1',interval:300_000,limit:2_000_000,
   parse:parseClose,revision:doc=>Date.parse(doc.asOf),minimum:Date.parse(archive.dates.at(-1)!),
   updated:doc=>doc.publishedAt?Date.parse(doc.publishedAt):Date.parse(doc.asOf),
 };
@@ -42,6 +45,21 @@ const lean:Feed<ReturnType<typeof parseLean>>={
   url:publicResource('trends.json'),key:'wzy:trends:1',interval:300_000,limit:64000,
   parse:parseLean,revision:d=>Date.parse(d.asOf),updated:d=>Date.parse(d.publishedAt!),minimum:Date.parse(archive.dates.at(-1)!),
 };
+
+const performanceFeed:Feed<ReturnType<typeof parsePerformance>>={
+  url:publicResource('performance.json'),key:'wzy:metrics:1',interval:300_000,limit:1_500_000,large:true,
+  parse:parsePerformance,revision:d=>Date.parse(d.asOf),updated:d=>Date.parse(d.checkedAt)+d.revision,minimum:0,
+};
+const candles:Feed<ReturnType<typeof parseCandles>>={
+  url:publicResource('charts.json'),key:'wzy:candles:1',interval:300_000,large:true,limit:2_000_000,
+  parse:parseCandles,revision:d=>Date.parse(d.asOf),updated:d=>Date.parse(d.asOf)+d.revision,minimum:0,
+};
+const risk:Feed<ReturnType<typeof parseMatrix>>={
+  url:publicResource('risk.json'),key:'wzy:risk:1',interval:300_000,large:true,limit:1_500_000,
+  parse:parseMatrix,revision:d=>Date.parse(d.asOf),updated:d=>Date.parse(d.asOf)+d.revision,minimum:0,
+};
+export const useCandles=(enabled:boolean)=>usePublication(candles,enabled);
+export const useRisk=(enabled:boolean)=>usePublication(risk,enabled);
 
 // Fixed, anonymous public URLs only. file:// and https:// share this path.
 // Failures never replace a dated publication or prevent the other feeds loading.
@@ -79,7 +97,7 @@ function usePublication<T>(spec:Feed<T>,active:boolean) {
       try {
         // For large model files, recheck the object timestamp before fetching
         // the entire publication. A missing/excluded Last-Modified falls back to GET.
-        if(spec.url===closeUrl&&modified.current&&last.current) {
+        if(spec.large&&modified.current&&last.current) {
           const head=await fetch(spec.url,{...options,method:'HEAD'}).catch(()=>null);
           if(head?.ok&&modified.current===head.headers.get('last-modified')) {
             if(alive) setPhase('verified');
@@ -94,18 +112,18 @@ function usePublication<T>(spec:Feed<T>,active:boolean) {
         modified.current=res.headers.get('last-modified');
         setPhase('verified');
         const text=JSON.stringify(spec.encode?.(next)??next);
-        if(spec.url===closeUrl){
+        if(spec.large){
           const saved=await remember(spec.key,{raw:text,modified:modified.current});
           try {
             if(saved)localStorage.removeItem(spec.key);
-            else localStorage.setItem(spec.key,text);
+            else if(spec.url===closeUrl)localStorage.setItem(spec.key,text);
           }catch{}
         }else try { localStorage.setItem(spec.key,text); } catch {}
       } catch {
         if(alive) setPhase('unavailable');
       } finally { clearTimeout(timer); busy=false; }
     }
-    if(spec.url===closeUrl&&!last.current){
+    if(spec.large&&!last.current){
       void Promise.race([cached(spec.key),new Promise<undefined>(resolve=>setTimeout(resolve,350))]).then(saved=>{
         if(!alive)return;
         if(saved&&!last.current)try{accept(saved.raw);modified.current=saved.modified}catch{}
@@ -208,8 +226,13 @@ function useHistory(doc:Publication|null,enabled:boolean,watch:boolean){
   }:{data:doc,index:[]},[doc,loaded]);
 }
 
-export function useHeatmapModel(active:boolean){
-  return usePublication(close,active);
+export function useHeatmapModel(active:boolean,status:Official['health']){
+  const model=usePublication(close,active);
+  const performance=usePublication(performanceFeed,active);
+  const verified=active&&model.phase==='verified'&&performance.phase==='verified'&&status.phase==='verified';
+  const data=useMemo(()=>applyDeployment(model.data,performance.data,status.data,verified),
+    [model.data,performance.data,status.data,verified]);
+  return {...model,data};
 }
 export function useOfficial(active:boolean,interactive=true,needDetails=true,watch=false) {
   const summary=usePublication(daily,active);
@@ -218,8 +241,12 @@ export function useOfficial(active:boolean,interactive=true,needDetails=true,wat
   const outlook=usePublication(forward,active&&interactive&&needDetails);
   const trend=usePublication(lean,active&&interactive&&!needDetails);
   const live=usePublication(close,active&&interactive&&(needDetails||trend.phase==='unavailable'));
-  const history=useHistory(live.data,active&&interactive&&needDetails,watch);
+  const performance=usePublication(performanceFeed,active&&interactive&&(needDetails||trend.phase==='unavailable'));
+  const verified=live.phase==='verified'&&performance.phase==='verified'&&status.phase==='verified';
+  const candidate=useMemo(()=>applyDeployment(live.data,performance.data,status.data,verified),
+    [live.data,performance.data,status.data,verified]);
+  const history=useHistory(candidate,active&&interactive&&needDetails,watch);
   const model={...live,...history};
-  return {rows:summary.data??archived,phase:summary.phase,retry:summary.retry,tape,model,trend,health:status,forward:outlook};
+  return {rows:summary.data??archived,phase:summary.phase,retry:summary.retry,tape,model,trend,health:status,forward:outlook,performance};
 }
 export type Official=ReturnType<typeof useOfficial>;

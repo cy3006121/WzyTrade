@@ -165,9 +165,10 @@ function Evidence({row}: {row:Forecast}) {
   }
   return <div className="hv-evidence">
     <h3><ChartNoAxesColumn size={17}/>評分依據<small>貢獻值 · 百分點</small></h3>
+    {row.h1Prediction!==undefined&&<p className="hv-note">H4 已通過驗證 · 原 H1 預測 {signed(row.h1Prediction)} 百分點。歷史誤差參考 {row.equityBand?.toFixed(2)} 百分點，非保證區間。</p>}
     {sorted.slice(0, 3).map(factor)}
     <details>
-      <summary>查看全部 {sorted.length} 項特徵與截距<ChevronDown size={15}/></summary>
+      <summary>{row.h1Prediction===undefined?'查看全部 '+sorted.length+' 項特徵與截距':'查看主要貢獻、其餘合計與截距'}<ChevronDown size={15}/></summary>
       {sorted.slice(3).map(factor)}
       <div className="hv-baseline">模型截距<b>{signed(row.intercept)}</b></div>
       <p className="hv-note">Ridge 迴歸將各項特徵貢獻與截距相加，得到預測值。顯示數字經四捨五入，合計可能略有差異。</p>
@@ -332,7 +333,7 @@ export function HorizonView({stock, period, setPeriod, date, setDate, onSelect,m
         <div className="hv-origin">
           <span>{live ? (archived?'歷史推論':'盤後推論')+' · '+source : (archived ? '歷史推論' : '凍結快照')+' · Yahoo Finance 拆股調整日線'}
             <span className="hv-basis">預測未計股息與費用</span></span>
-          {row && <span>Ridge 訓練資料截至 {row.trainedThrough}</span>}
+          {row && <span>{row.h1Prediction!==undefined?'H4 ':''}Ridge 訓練資料截至 {row.trainedThrough}</span>}
           {archived && <button type="button" onClick={() => setDate('')}>回到最新快照</button>}
         </div>
         {model.historyIncomplete&&<p className="hv-note">部分歷史推論未載入。僅顯示已驗證的日期，缺漏日無法確認轉向。</p>}

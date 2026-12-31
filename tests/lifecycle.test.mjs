@@ -6,8 +6,8 @@ import {inferClose,symbols} from '../research/horizons/live.mjs';
 import {specs} from '../research/horizons/model.mjs';
 import {modelVersion} from '../backend/live/publish.mjs';
 import {aligned,initialState,keys,settleDay,quarterly} from '../backend/live/paired.mjs';
-import {lifecycle,downgrade} from '../backend/live/lifecycle.mjs';
-import {digestWindows,publishReport} from '../backend/live/reports.mjs';
+import {lifecycle,downgrade,advanceOrdinal,attest,saveCheckpoint,readCheckpoint} from '../backend/live/lifecycle.mjs';
+import {digestWindows,publishReport,previousWindows} from '../backend/live/reports.mjs';
 import {decide,extendPath} from '../research/lifecycle/decision.mjs';
 import study from '../research/lifecycle/study.json' with {type:'json'};
 import acceptance from '../scripts/acceptance.cjs';
@@ -54,11 +54,27 @@ test('Three separate durations seal signals, recover outbox, settle only when ma
   assert.deepEqual(system.active,{});
   assert.equal(system.asOf,start);
   assert.equal(system.windows.week.final,false);
+  const markdown=acceptance.performanceSummary(system,start);
+  assert.ok(markdown.includes('\n#### 週報')&&markdown.includes('\n#### 月報'));
+  assert.ok(!markdown.includes('\\n')&&markdown.includes('樹模型對照')&&markdown.includes('候選回撤'));
   assert.deepEqual(await lifecycle(args),system);
   assert.deepEqual(await store.read('performance.json'),system);
   assert.doesNotMatch(JSON.stringify(system),/"rows"|"ticker"|"prices"|"volume"|"shares"|"beta"/);
   const issue=await vault.read('models/HS4-20261231/signals/'+start+'.json');
   assert.ok(issue.sample);
+  const proof=await store.read('receipts/HS4-20261231/'+start+'.json');
+  assert.equal(proof.digest,system.receipt);
+  acceptance.verifyReceipt(api,system,proof,doc);
+  assert.throws(()=>acceptance.verifyReceipt(api,system,{...proof,digest:'0'.repeat(64)},doc));
+  assert.throws(()=>acceptance.verifyReceipt(api,system,proof,{...doc,revision:2}));
+  assert.throws(()=>acceptance.verifyReceipt(api,system,{...proof,periods:{}},doc));
+  assert.throws(()=>acceptance.verifyReceipt(api,{...system,issuedAt:rows[253].opens_at},
+    {...proof,issuedAt:rows[253].opens_at},doc));
+  assert.doesNotMatch(JSON.stringify(proof),/"ticker"|"rows"|"chosen"|"prices"|"control"/);
+  assert.ok(await attest(store,issue,doc,rows[253].opens_at));
+  assert.equal(await attest(store,{...issue,ordinal:2},doc,rows[253].opens_at),false);
+  assert.equal(await attest(memory(),issue,doc,rows[253].opens_at),false);
+  assert.equal(await attest(memory(),issue,doc,rows[253].opens_at,()=>Date.parse(rows[253].opens_at)),false);
   assert.equal(issue.periods.short.rows.length,doc.horizons.short.count);
   assert.equal(issue.periods.short.rows[0][6].length,27);
   const state=await vault.read('models/HS4-20261231/state.json');
@@ -74,6 +90,8 @@ test('Three separate durations seal signals, recover outbox, settle only when ma
     assert.ok(record.n>=556);
     assert.ok(stream.queue.length===1&&stream.paths.swing.standard.base.rounds===1);
     assert.equal(stream.paths.equity.slippage.candidate.rounds,1);
+    assert.equal(stream.control.equity.paths.standard.rounds,1);
+    assert.equal(stream.control.swing.paths.slippage.rounds,1);
     assert.throws(()=>run(),/Unverifiable/);
     const n=stream.stats.n;
     const through=stream.stats.labelEnd;
@@ -97,10 +115,20 @@ test('Period end reports preserve a zero and distinguish missing plans, holidays
   assert.equal(windows.week.periods.long.meanPlanNet,null);
   assert.equal(windows.week.periods.short.meanPlanNet,0);
   assert.ok(windows.month.final&&windows.week.final);
-  const body={windows,asOf:f.asOf,decisions:{}};
+  const body={windows,asOf:f.asOf,revision:1,input:'v1',decisions:{}};
+  const archive=previousWindows(body,start);
+  assert.deepEqual(archive,{week:[windows.week],month:[windows.month]});
+  assert.deepEqual(previousWindows({...body,archive},start),archive);
+  assert.deepEqual(previousWindows(body,f.asOf),{week:[],month:[]});
+  const past=Array.from({length:15},(_,i)=>({to:'2026-'+String(12-i).padStart(2,'0')+'-01'}));
+  assert.equal(previousWindows({...body,archive:{week:past}},start).week.length,12);
   await publishReport(store,body);
   await publishReport(store,body);
   assert.equal(store.data.size,3);
+  await assert.rejects(publishReport(store,{...body,input:'different'}),/regression/);
+  await assert.rejects(publishReport(store,{...body,windows:{...windows,week:{...windows.week,sessions:2}}}),/Conflicting/);
+  await publishReport(store,{...body,revision:2,input:'v2'});
+  await assert.rejects(publishReport(store,body),/regression/);
   await assert.rejects(publishReport(store,{...body,asOf:'2026-12-30'}));
 });
 test('Gate cannot use positive PnL alone, requires both stages, continuity, readiness and cost stress',()=>{
@@ -122,4 +150,41 @@ test('Gate cannot use positive PnL alone, requires both stages, continuity, read
   stream.paths.equity.slippage.candidate.netPct=-1;
   assert.equal(next().active,false);
   assert.throws(()=>extendPath({to:'2026-01-01'},{initial:1,status:'complete',rounds:[{entry:start,signal:start}],daily:[{}]}));
+});
+
+test('Missed calendar dates never compress forward horizons or allow promotion',()=>{
+  const state=initialState();
+  advanceOrdinal(state,dates.slice(0,255));
+  assert.equal(state.ordinal,2);
+  assert.equal(state.continuity,false);
+  state.asOf=dates[254];
+  advanceOrdinal(state,dates.slice(4,257));
+  assert.equal(state.ordinal,4);
+  assert.throws(()=>advanceOrdinal(state,dates.slice(255)));
+});
+
+test('Long study checkpoints survive a failed pointer write and reject a mismatched sample shard',async()=>{
+  const vault=memory(),state=initialState();
+  state.asOf=start;
+  // Exercise the actual 2 MB object boundary without fabricating performance.
+  for(const p of keys)state.streams[p].samples=Array(600).fill({padding:'x'.repeat(1000)});
+  state.outbox={padding:'x'.repeat(350000)};
+  assert.ok(Buffer.byteLength(JSON.stringify(state))>2e6);
+  await saveCheckpoint(vault,state);
+  const first=await readCheckpoint(vault);
+  assert.equal(first.shard.slot,0);
+  assert.deepEqual(first.streams,state.streams);
+  first.asOf=dates[253];
+  const broken={...vault,write:async(path,data)=>{
+    if(path.endsWith('/state.json'))throw Error('Interrupted');
+    await vault.write(path,data);
+  }};
+  await assert.rejects(saveCheckpoint(broken,first),/Interrupted/);
+  assert.equal((await readCheckpoint(vault)).asOf,start);
+  await saveCheckpoint(vault,first);
+  const next=await readCheckpoint(vault);
+  assert.equal(next.shard.slot,1);
+  assert.equal(next.asOf,dates[253]);
+  vault.data.get('models/HS4-20261231/samples-1.json').samples.long.pop();
+  await assert.rejects(readCheckpoint(vault),/sample checkpoint/);
 });

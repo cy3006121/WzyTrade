@@ -6,6 +6,13 @@
 
 **同一個訊號，少了一年的訓練資料，模型還會做出相同判斷嗎？** WzyTrade 讓訪客從個股判斷一路追到投組結算，再用相同的資金與成本假設檢查模型表現。
 
+## v3.1 使用重點
+
+- [本次版本紀錄](RELEASE-v3.1.md)列出修復範圍、實測涵蓋與限制。開盤後約每五分鐘檢查一次市場，個股模型和風險以盤後資料計算。免費報價可能延遲，請查看實際資料日及品質。
+- [模型績效](https://cy3006121.github.io/WzyTrade/#performance)分列首版到期週月報、歷史滾動研究、獨立前瞻與模型更換條件。[六個候選](research/lifecycle/README.md)均未通過歷史升級條件，目前維持 H1 與 P1。T3 只作前瞻對照，禁止用已看過的區間挑選參數。
+- 個股可切換 15、32、64 日相對 K 線及 5、20 日均線。日 K 以 64 日內最早的有效收盤為 100，並顯示相對過去十日均量。持股頁按市值列產業集中度，只有相同日期且可核對 63 日完整報酬的持股才估算波動與相關。計畫可連結手動登錄的成交。
+- 交易紀錄預設只存本機。在持股頁可選擇裝置端加密同步。[背景通知及同步說明](backend/private-desk/README.md)列出授權、版本衝突和刪除方法。功能不連接券商，任何價位觸及均不能證明實際成交。
+
 ## 兩分鐘體驗
 
 | 頁面 | 可以試的動作 | 觀察重點 |
@@ -15,7 +22,7 @@
 | [模擬試算](https://cy3006121.github.io/WzyTrade/#analysis/sim) | 比較 NOK 短、中、長期 | 同一模擬收盤價在不同期間的評分依據 |
 | [波段計畫](https://cy3006121.github.io/WzyTrade/#signals) | 切換三期、正值前十、全部候選與收藏，加入[計畫追蹤](https://cy3006121.github.io/WzyTrade/#tracking) | 保留資料日、觀察區、停損與兩段目標，與新參考價比較 |
 | [我的持股](https://cy3006121.github.io/WzyTrade/#portfolio) | 手動登錄成交、費用及股數，修改或刪除紀錄 | 使用移動平均成本，估值以有日期的盤後模型參考價計算。未連接券商 |
-| [我的收藏](https://cy3006121.github.io/WzyTrade/#favorites) | 跨期比較預測，從[通知中心](https://cy3006121.github.io/WzyTrade/#alerts)設定更新或方向提醒 | 個人設定只存在此瀏覽器。正式和[模擬研究](https://cy3006121.github.io/WzyTrade/#demo)的帳本分開 |
+| [我的收藏](https://cy3006121.github.io/WzyTrade/#favorites) | 跨期比較預測，從[通知中心](https://cy3006121.github.io/WzyTrade/#alerts)設定更新或方向提醒 | 收藏只存在此瀏覽器，背景通知需要另外啟用。正式和[模擬研究](https://cy3006121.github.io/WzyTrade/#demo)的帳本分開 |
 | [模型績效](https://cy3006121.github.io/WzyTrade/#performance) | 切換 Ridge、波段、SPY 及動能，拖曳月份查看淨值、回撤及滾動報酬 | [P1 波段研究](research/performance/README.md)列出 51 項壓力測試與獨立驗算。新發布的到期資料另列 |
 | [選股工具](https://cy3006121.github.io/WzyTrade/#lab) | 點開 ISRG 的 5 / 6，再切到 11 月 19 日 | 最新模擬日若移除 2022 年，方向就會改變。較早的模擬日六次都為正 |
 | [擴大初篩](https://cy3006121.github.io/WzyTrade/#lab/screen) | 搜尋 NOK、CRWV 和 ASML，也可匯入自己的日線 CSV | 分辨可計算、有資料但未通過，以及缺少資料的股票 |
@@ -35,7 +42,7 @@
 
 個股頁自動載入最新收盤推論，另可查 2026-09-30、10-30、11-30、12-18 四個凍結日期。同日換股會保留歷史日期。原 64 檔股票符合初篩時，短期頁另列既有 25 特徵 AS15 訊號。12 月 18 日另列 [41 特徵 AS15-2.0-shadow.1](scripts/legacy-inference.mjs) 的研究分數。後者沿用原 64 檔股票池、產業、90% 覆蓋門檻與 SPY，兩模型當天各有 64 檔獲評。兩組分數均不混入三期預測。66 檔固定權重試算留在獨立的模擬頁。
 
-首次開啟會帶入舊試算頁仍在名單內的收藏及最近查詢代號。個股提醒與波段計畫分開保存於本機。開啟分析頁會檢查最新推論及方向條件。提醒可標為已讀，同一方向不重複通知。頁面不提供背景推播或自動交易。觀察區、停損線及兩段目標依歷史波動與收盤價換算，計算方式可在計畫內展開。追蹤只比較盤後參考價，無法推斷盤中成交。
+首次開啟會帶入舊試算頁仍在名單內的收藏及最近查詢代號。個股提醒與波段計畫分開保存於本機。開啟分析頁會檢查最新推論及方向條件。提醒可標為已讀，同一方向不重複通知。正式網站可另行啟用週報、月報及個股背景通知，不提供自動交易。觀察區、停損線及兩段目標依歷史波動與收盤價換算，計算方式可在計畫內展開。追蹤只比較盤後參考價，無法推斷盤中成交。
 
 ### 市場自動更新
 
@@ -50,7 +57,7 @@
 
 個股、指數 ETF 與產業 ETF 報價由 TradingView 外部元件顯示，可能延遲。網頁不擷取圖表內容。後端只公開運算結果。盤中統計與收盤推論各自標示資料時間。產業圖的離線基準見下方。日常更新不需重新部署，後端作業與檢查方式見[排程文件](backend/live/README.md)。
 
-前端相容舊版公開檔案。後端升級後，概況優先讀精簡走勢。個股頁按需取得首版歷史，最近 12 份歷史檔可存入 IndexedDB。提醒開啟時最多回看 10 份先前發布，超出範圍或缺檔可能漏接。不同瀏覽器、網域及本機檔案不共用帳本。僅計美元現股與輸入的費用，不含稅、股息及匯差。缺少拆併股資料或持有期間超過可核對範圍時，暫停受影響的估值。
+前端相容舊版公開檔案。後端升級後，概況優先讀精簡走勢。個股頁按需取得首版歷史，最近 12 份歷史檔可存入 IndexedDB。提醒開啟時最多回看 10 份先前發布，超出範圍或缺檔可能漏接。不同瀏覽器、網域及本機檔案的帳本彼此獨立，手動配對後才同步已確認的成交。僅計美元現股與輸入的費用，不含稅、股息及匯差。缺少拆併股資料或持有期間超過可核對範圍時，暫停受影響的估值。
 
 舊代號可導向現行個股。依 [Everpure 公告](https://www.everpuredata.com/company/newsroom/press-releases/everpure-to-change-ticker-symbol.html)與 [EchoStar 公告](https://echostar.gcs-web.com/news-releases/news-release-details/echostar-changing-stocker-ticker-sats-echo-marking-companys-next)，PSTG 對應 P，SATS 對應 ECHO。H1 對 P 與 ECHO 的可用歷史分別始於 2026-04-17 和 2026-06-24。變更代號須查核發行人、交易所和生效日，登錄於 [issuer-changes.json](lib/issuer-changes.json)，重跑合約測試。舊代號的交易與價格不會自動合併。
 
@@ -231,7 +238,7 @@ node --test research/review.test.mjs research/screen.test.mjs
 | 介面 | Next.js、React、TypeScript、Tailwind CSS、SVG。支援桌面與手機直式操作。 |
 | 模擬與驗算 | JavaScript 依序重播每日行情，將部位、風險、現金及結案事件分開記錄。自訂資金只換算顯示數字。 |
 | 歷史研究 | Python 訓練、Node.js 逐日推論與投組重播，另用 Python 複核報告。共比較 3 種方法、2 種費率與 4 個年度。 |
-| 公開展示 | 靜態頁面讀取正式系統的公開統計快取，使用 TradingView 圖表並保留模擬範例。追蹤、試算與交易日誌儲存在訪客自己的瀏覽器，不連線至私人資料庫或券商。 |
+| 公開展示 | 靜態頁面讀取正式系統的公開統計快取，使用 TradingView 圖表並保留模擬範例。追蹤、試算與交易日誌預設儲存在訪客自己的瀏覽器。加密同步和背景通知須另行啟用。 |
 
 本專案供軟體工程與量化研究展示。所有情境及歷史模擬均不構成投資建議。
 
@@ -251,8 +258,8 @@ npm run dev
 - [資料與邏輯](lib/)包含名單、模擬資料、帳本和歷史結果。
 - [開發指引](AGENTS.md)列出各功能對應檔案、測試和 GitHub Pages 更新方式。
 
-修改後用 `npm run check` 確認測試和建置通過。若要發布到 GitHub Pages，接著執行 `npm run pages:update`，檢查並提交 `docs/index.html`。只修改原始碼不會自動覆寫已發布的單檔網頁。
+修改後用 `npm run check` 確認測試和建置通過。若要發布到 GitHub Pages，接著執行 `npm run pages:update`，檢查並提交 `docs/index.html`、`docs/sw.js`、`docs/manifest.webmanifest` 與兩個應用程式圖示。只修改原始碼不會自動覆寫已發布的單檔網頁。
 
 安裝 Chrome 的環境可用 `npm run pages:check` 比對本機建置，再以 `npm run test:analysis` 對單檔頁執行桌面 1440×1080、直式 390×844 及 320×740 驗收。測試隔離外部服務，檢查搜尋、期間、歷史、費率切換、缺資料、收藏、提醒、追蹤及版面。截圖留在已忽略的 `scratchpad/`。
 
-執行 `npm run test:desk` 驗收正式工具與績效頁。上述兩個瀏覽器測試加上 `-- --next` 可測試 Next.js 輸出。`npm run test:publication` 在封鎖外網的測試環境檢查精簡摘要、首版歷史、重試及快取。`npm run test:live` 使用正式公開資料檢查本機候選頁。研究原始日線不納入 Git，具備原封存時另執行 `npm run horizons:verify` 及 `npm run performance:verify`。
+執行 `npm run test:desk` 驗收正式工具與績效頁。上述兩個瀏覽器測試加上 `-- --next` 可測試 Next.js 輸出。`npm run test:publication` 在封鎖外網的測試環境檢查精簡摘要、首版歷史、重試及快取。`npm run test:live` 使用正式公開資料檢查本機候選頁。`npm run test:insights` 隔離驗證相對圖、風險、實際成交關聯、績效切換、通知及同步。研究原始日線不納入 Git，具備原封存時另執行 `npm run horizons:verify` 及 `npm run performance:verify`。

@@ -1,4 +1,5 @@
 'use client';
+import {PriceInsights} from './price-insights';
 import {lazy,Suspense,useEffect,useState} from 'react';
 import {ArrowUpRight,CalendarCheck2,ChevronDown,ChevronRight,FlaskConical,Radio,RefreshCw} from 'lucide-react';
 import {SectionHeading} from './interface';
@@ -173,6 +174,7 @@ export function PublicAnalysis({feed}:{feed:Feed}){
        quote={<Widget key={ticker} widget="single-quote" settings={{...common,symbol:stock.exchange+':'+ticker}}
          title={ticker+' 行情'} link={tvChart(stock.exchange+':'+ticker)}/>}/>
    </Suspense>
+   <PriceInsights ticker={ticker} model={feed.model.data?{asOf:feed.model.data.asOf,revision:feed.model.data.revision,input:feed.model.data.version?.inputSha256}:undefined}/>
    <DailyChart key={ticker} stock={stock}/>
    <article className="panel wm-summary">
      <div className="as-top"><h3 className="as-title">盤後統計與原短線投組研究</h3><Status feed={feed}/></div>
