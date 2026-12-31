@@ -1,17 +1,24 @@
 # WzyTrade
 
-**美股策略研究工作台** · Equity research, portfolio simulation & walk-forward validation
+[開啟網站](https://cy3006121.github.io/WzyTrade/) · **[線上閱讀使用手冊](https://cy3006121.github.io/WzyTrade/guide/)** · **[下載手冊（Markdown）](https://cy3006121.github.io/WzyTrade/guide/?download=md)** · [在 GitHub 看原文](docs/guide/WzyTrade-v3.1-Guide.zh-TW.md)
 
-[開啟互動工作台](https://cy3006121.github.io/WzyTrade/)　·　[比較選股訊號](https://cy3006121.github.io/WzyTrade/#lab)　·　[617 檔歷史回測](https://cy3006121.github.io/WzyTrade/#validation/expanded)　·　[操作工程案例](https://cy3006121.github.io/WzyTrade/?view=cases)
+WzyTrade 收錄 617 檔美股。你可以看今天哪些產業在漲跌，查一家公司未來三週、一季或一年的預測，也能把當時記下的價位和自己後來的成交放在一起比較。網站不會連接券商或代你下單。
 
-**同一個訊號，少了一年的訓練資料，模型還會做出相同判斷嗎？** WzyTrade 讓訪客從個股判斷一路追到投組結算，再用相同的資金與成本假設檢查模型表現。
+第一次用，可以先打開 [NOK 的短期分析](https://cy3006121.github.io/WzyTrade/#analysis/NOK/short)。預測前面有加號，股價還可能下跌嗎？[手冊第 3 章](https://cy3006121.github.io/WzyTrade/guide/#stock)用一次收盤後的數字，說明怎麼跟大盤比較。
+
+| 你想做的事 | 直接看 |
+|---|---|
+| 查股票、看行情有沒有延遲 | [617 檔代號索引](https://cy3006121.github.io/WzyTrade/guide/#universe) · [市場與產業](https://cy3006121.github.io/WzyTrade/guide/#market) |
+| 留下觀察價位、設定通知或記帳 | [波段計畫](https://cy3006121.github.io/WzyTrade/guide/#plan) · [收藏與提醒](https://cy3006121.github.io/WzyTrade/guide/#alerts) · [持股與換手機](https://cy3006121.github.io/WzyTrade/guide/#portfolio) |
+| 看過去猜得準不準、虧損最多的一段跌了多少 | [回測怎麼讀](https://cy3006121.github.io/WzyTrade/guide/#performance) · [新舊模型比較](https://cy3006121.github.io/WzyTrade/guide/#candidate) |
+| 在自己的電腦上跑這個專案 | [開發與測試](https://cy3006121.github.io/WzyTrade/guide/#engineering) · [版本紀錄](RELEASE-v3.1.md) |
 
 ## v3.1 使用重點
 
-- [本次版本紀錄](RELEASE-v3.1.md)列出修復範圍、實測涵蓋與限制。開盤後約每五分鐘檢查一次市場，個股模型和風險以盤後資料計算。免費報價可能延遲，請查看實際資料日及品質。
-- [模型績效](https://cy3006121.github.io/WzyTrade/#performance)分列首版到期週月報、歷史滾動研究、獨立前瞻與模型更換條件。[六個候選](research/lifecycle/README.md)均未通過歷史升級條件，目前維持 H1 與 P1。T3 只作前瞻對照，禁止用已看過的區間挑選參數。
-- 個股可切換 15、32、64 日相對 K 線及 5、20 日均線。日 K 以 64 日內最早的有效收盤為 100，並顯示相對過去十日均量。持股頁按市值列產業集中度，只有相同日期且可核對 63 日完整報酬的持股才估算波動與相關。計畫可連結手動登錄的成交。
-- 交易紀錄預設只存本機。在持股頁可選擇裝置端加密同步。[背景通知及同步說明](backend/private-desk/README.md)列出授權、版本衝突和刪除方法。功能不連接券商，任何價位觸及均不能證明實際成交。
+- 美股開盤後，網站約每五分鐘整理一次行情。免費報價可能延遲，請看「行情日」和「資料品質」。個股預測等收盤後才更新。
+- [模型績效](https://cy3006121.github.io/WzyTrade/#performance)把歷史回測和網站上線後才公布的預測分開統計。[六組新模型](research/lifecycle/README.md)都沒通過更換條件，目前仍用 H1 分析個股、P1 安排波段進出場。T3 留作後續比較。
+- 個股圖可以切到 15、32 或 64 天。圖上的 100 代表整段 64 天裡第一個有效收盤價。把圖縮到 15 天，起點仍然相同。想看美元報價可展開 TradingView 行情圖。
+- 交易紀錄預設存在這台裝置。你可以選擇[加密同步或背景通知](backend/private-desk/README.md)。持股頁能查產業占比，並用相同日期的 63 筆完整日報酬比較持股是否經常一起漲跌。
 
 ## 兩分鐘體驗
 
@@ -63,7 +70,7 @@
 
 ### 每日雲端驗收與版本管理
 
-- [每日驗收](.github/workflows/market-acceptance.yml)在預設分支使用 GitHub Actions。週一到五 UTC 15:07 同步驗證桌面與手機兩次涵蓋 617 檔的盤中更新。重複輪詢不增計，首次讀到過期成交的批次會重新累計。週二到六 UTC 04:17 等獨立統計服務的夜間重試時段結束後，核對美東前一日的統計、三期推論、走勢與到期結算，將前瞻指標列在工作摘要。使用美東交易日曆，略過休市與 2026-12-29 當日及更早的定時檢查。執行時間可能延後。日曆收錄至 2031 年，需按交易所異動更新。
+- [每日驗收](.github/workflows/market-acceptance.yml)在預設分支使用 GitHub Actions。週一到五 UTC 15:07 檢查桌面與手機。盤中須連續三批都涵蓋 617 檔與 11 個產業，沒有過期報價。相鄰兩批相隔 3 至 8 分鐘，且至少一個產業的漲跌幅有變。週二到六 UTC 04:17 等獨立統計服務的夜間重試時段結束後，核對美東前一日的統計、三期推論、走勢與到期結算，將前瞻指標列在工作摘要。使用美東交易日曆，略過休市與 2026-12-29 當日及更早的定時檢查。執行時間可能延後。日曆收錄至 2031 年，需按交易所異動更新。
 - 驗收在失敗時回傳非零狀態並寫入 Actions 摘要。通知方式依 GitHub Actions 個人設定。網站通知中心亦會顯示作業異常。正式環境需先完成[獨立後端升級](backend/live/README.md)，否則嚴格驗收會因缺少新檔案失敗。手動執行 `npm run test:production` 可在舊站檢查當前畫面與相容性，無法證明盤中連續更新。
 - [模型登錄](lib/model-registry.json)記載 H1 的 12 組權重摘要、特徵順序、訓練截止日和驗證用途。更新模型先固定新研究規格與版本號，產生對應報告，調整 Worker 與登錄產生器，執行 `node scripts/model-registry.mjs --write` 及 `npm run models:check`。回復時要一起回復相符的前端、登錄及 Worker。首版歷史與既有結果不得覆寫。
 - 前瞻結果只納入下個交易日開盤前發布的首版訊號。按模型和權重識別不同版本，顯示最近 252 個結算日內最新到期版本的結果。近 20 個有效日期平均絕對誤差高於零超額基準或平均排名相關為負時標記觀察。未滿 20 日先等待，不自動調參或換模。
