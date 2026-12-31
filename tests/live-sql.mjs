@@ -89,6 +89,44 @@ test('SQL scheduling, role grants, repair and retention boundaries',async()=>{
     assert.equal((await first('select public.wzy_rate_limited() limited')).limited,true);
     assert.equal((await first('select wzy_private.refresh_quotes() n')).n,0);
     assert.equal((await first('select count(*) n from public.wzy_quote_inputs()')).n,0);
+    // A trade 14m18s old at repair crosses 15m before release. At the
+    // conservative horizon the exact 15m boundary is still permissible.
+    async function waves(prefix) {
+      for(let i=0;i<3;i++){
+        await at(prefix+i+':00Z');
+        await job('wzy-market-input');
+      }
+    }
+    async function moveTrade(batch,stamp){
+      await db.query(`update net._http_response set content=jsonb_set(content::jsonb,
+        '{spark,result,0,response,0,meta,regularMarketTime}',to_jsonb(extract(epoch from $2::timestamptz)::bigint))::text
+        where id=(select request_id from wzy_private.quotes where batch=$1)`,[batch,stamp]);
+    }
+    await waves('2026-12-18T20:4');
+    await moveTrade(0,'2026-12-18T20:28:42Z');
+    await moveTrade(1,'2026-12-18T20:29:05Z');
+    await moveTrade(2,'2026-12-18T20:29:04Z');
+    await moveTrade(3,'2026-12-18T20:43:10Z');
+    await at('2026-12-18T20:43:00Z');
+    assert.equal((await first('select wzy_private.refresh_quotes() n')).n,3);
+    const repairs=async()=> (await first('select array_agg(batch order by batch) slots from wzy_private.quotes where attempt=2')).slots;
+    assert.deepEqual(await repairs(),[0,2,3]);
+    assert.equal((await first('select wzy_private.refresh_quotes() n')).n,0);
+    assert.equal((await first('select count(*) n from public.wzy_quote_inputs()')).n,617);
+    // If there are too many repairs, cap them and keep the failed batch.
+    await waves('2026-12-18T20:5');
+    for(let i=0;i<12;i++)await moveTrade(i,'2026-12-18T20:38:42Z');
+    await execute('update net._http_response set status_code=503 where id=(select request_id from wzy_private.quotes where batch=30)');
+    await at('2026-12-18T20:53:00Z');
+    assert.equal((await first('select wzy_private.refresh_quotes() n')).n,11);
+    assert.deepEqual(await repairs(),[0,1,2,3,4,5,6,7,8,9,30]);
+    // The clock is capped at the closing bell even in a later wave.
+    await waves('2026-12-18T21:0');
+    await moveTrade(0,'2026-12-18T20:45:00Z');
+    await moveTrade(1,'2026-12-18T20:44:59Z');
+    await at('2026-12-18T21:03:00Z');
+    assert.equal((await first('select wzy_private.refresh_quotes() n')).n,1);
+    assert.deepEqual(await repairs(),[1]);
     // A complete staging run and HTTP-200 semantic failure repair.
     for(let i=45;i<55;i++){
       await at('2026-12-18T21:'+i+':00Z');
