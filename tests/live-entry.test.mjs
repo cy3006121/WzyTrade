@@ -63,7 +63,7 @@ async function worker(options){
             regularMarketTime:options.now/1000,range:'1d',dataGranularity:'5m'}};
         })};
         case 'wzy_close_review':return {data:null};
-        case 'wzy_close_inputs':return {data:symbols.slice(args.offset_rows,args.offset_rows+20).map(staged)};
+        case 'wzy_close_inputs':return {data:symbols.slice(args.offset_rows,args.offset_rows+20).map(s=>options.missing===s.ticker?{ticker:s.ticker,payload:null}:staged(s))};
         default:throw Error('Unknown RPC');
       }
     },
@@ -125,6 +125,10 @@ test('Worker enforces scheduler auth, leases, throttling and redacted health rep
   assert.equal(response.status,200);
   assert.equal(read('market.json').groups.all.count,617);
   assert.equal(read('health.json').market.status,'ok');
+  const audit=read('checks/'+today+'.json');
+  assert.equal(audit.samples.length,1);
+  assert.equal(audit.samples[0].sectors.length,11);
+  assert.equal(audit.summary.firstPass,null);
   options.now+=300000;
   options.limited=true;
   const limited=await request('market');
@@ -165,4 +169,31 @@ test('Bundled worker publishes independent public and private files accepted by 
   assert.equal(api.parseLean(read('trends.json'),asOf).counts.short,body.counts[0]);
   assert.equal(api.parseForward(read('forward.json'),asOf).periods.short.n,0);
   assert.equal(api.historyPaths(read('manifest.json'),'2026-12-21',asOf).length,1);
+});
+
+test('Pre-open repair adds only missing signals and leaves the first prediction and forward ledger untouched',async()=>{
+  const options={now:Date.parse(iso(today,'22:00')),missing:'TSM'};
+  const {request,read,files}=await worker(options);
+  assert.equal((await request('close')).status,200);
+  const old=read('close.json'),original=read('history/'+today+'/r1.json');
+  assert.equal(old.issues.TSM,'NO_RESPONSE');
+  const forward=files.get('wzytrade-live-public/forward.json');
+  assert.equal((await request('repair')).status,503);
+  options.now=Date.parse('2026-12-19T11:10:00Z');
+  options.missing=null;
+  const response=await request('repair');
+  const result=await response.json();
+  assert.equal(response.status,200,result.reason);
+  const amended=read('close.json');
+  assert.deepEqual(amended.amendment.added,['TSM']);
+  assert.equal(amended.revision,2);
+  assert.equal(amended.horizons.short.count,old.horizons.short.count+1);
+  assert.ok(amended.horizons.short.rows.TSM);
+  assert.deepEqual(amended.trends,old.trends);
+  assert.deepEqual(read('history/'+today+'/r1.json'),original);
+  assert.equal(files.get('wzytrade-live-public/forward.json'),forward);
+  assert.equal((await request('repair')).status,200);
+  assert.equal(read('close.json').revision,2);
+  options.now=Date.parse('2026-12-21T14:30:00Z');
+  assert.equal((await request('repair')).status,503);
 });

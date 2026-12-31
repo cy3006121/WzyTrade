@@ -41,7 +41,7 @@ export function leanTrends(doc){
 // 'read' returns null for confirmed absence only, never for a transport
 // error. Immutable writes use upsert:false. An interrupted commit is resumed
 // by adopting the existing archive object before changing the public index.
-export async function release({store,doc,clock=Date.now}){
+export async function release({store,doc,clock=Date.now,repairDeadline=null}){
   const {asOf}=doc;
   const close=Date.parse(doc.closeAt);
   if(!dayPattern.test(asOf)||!Number.isFinite(close)||new Date(close).toISOString().slice(0,10)!==asOf)
@@ -71,7 +71,9 @@ export async function release({store,doc,clock=Date.now}){
     } else {
       if(current&&!upgrade(current,doc))break;
       const now=clock();
-      if(!Number.isFinite(now)||now<close+45*60000||now>close+5*3600000)
+      const amendment=Number.isFinite(repairDeadline)&&current&&doc.amendment?.parent===current.revision&&
+        doc.amendment?.added?.length>0&&now>=close+6*3600000&&now<=close+22*3600000&&now<repairDeadline;
+      if(!Number.isFinite(now)||now<close+45*60000||now>close+5*3600000&&!amendment)
         throw Error('Outside release window');
       current={...doc,revision,publishedAt:new Date(now).toISOString()};
       await store.write(path,current,{once:true});
