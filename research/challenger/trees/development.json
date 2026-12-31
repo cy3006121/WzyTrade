@@ -1,0 +1,1308 @@
+{
+  "schema": 1,
+  "study": "H3-S3-dev-20261229",
+  "through": "2024-12-31",
+  "lock": {
+    "protocol": "062fcc485ed16b698f9fe2a46473060c09f690d91f8cd8fc14552808848f0463",
+    "sourceData": "7abcbbdc504b339b25cdecc37c18ebc2df149f1632de87786336572c6ca8d069",
+    "weights": "66336e3b7360cf152909a86e8e9440e5aad6230cd6bdbd501c605203215c0902",
+    "code": "1554474af5504666d1369ff3ebd339348d396c94e0daec6e2f59672addaae090"
+  },
+  "periods": {
+    "short": {
+      "period": "short",
+      "days": 15,
+      "audit": [
+        {
+          "quarter": "2023Q1",
+          "first": "2023-01-03",
+          "lastSignal": "2022-12-01",
+          "labelEnd": "2022-12-22",
+          "version": "1.8.0",
+          "n": 72921,
+          "dates": 128,
+          "predictions": 10016
+        },
+        {
+          "quarter": "2023Q2",
+          "first": "2023-04-03",
+          "lastSignal": "2023-03-01",
+          "labelEnd": "2023-03-22",
+          "version": "1.8.0",
+          "n": 79992,
+          "dates": 140,
+          "predictions": 9447
+        },
+        {
+          "quarter": "2023Q3",
+          "first": "2023-07-03",
+          "lastSignal": "2023-05-25",
+          "labelEnd": "2023-06-16",
+          "version": "1.8.0",
+          "n": 87064,
+          "dates": 152,
+          "predictions": 10081
+        },
+        {
+          "quarter": "2023Q4",
+          "first": "2023-10-02",
+          "lastSignal": "2023-08-29",
+          "labelEnd": "2023-09-20",
+          "version": "1.8.0",
+          "n": 94769,
+          "dates": 165,
+          "predictions": 10093
+        },
+        {
+          "quarter": "2024Q1",
+          "first": "2024-01-02",
+          "lastSignal": "2023-11-30",
+          "labelEnd": "2023-12-21",
+          "version": "1.8.0",
+          "n": 102482,
+          "dates": 178,
+          "predictions": 9541
+        },
+        {
+          "quarter": "2024Q2",
+          "first": "2024-04-01",
+          "lastSignal": "2024-02-28",
+          "labelEnd": "2024-03-20",
+          "version": "1.8.0",
+          "n": 109625,
+          "dates": 190,
+          "predictions": 9570
+        },
+        {
+          "quarter": "2024Q3",
+          "first": "2024-07-01",
+          "lastSignal": "2024-05-23",
+          "labelEnd": "2024-06-14",
+          "version": "1.8.0",
+          "n": 116801,
+          "dates": 202,
+          "predictions": 10828
+        },
+        {
+          "quarter": "2024Q4",
+          "first": "2024-10-01",
+          "lastSignal": "2024-08-27",
+          "labelEnd": "2024-09-18",
+          "version": "1.8.0",
+          "n": 124599,
+          "dates": 215,
+          "predictions": 9680
+        }
+      ],
+      "predictionSha256": "7882d44cc333e252f613750cbdcc558f929f549581c31ef1698bd274be1f445f",
+      "results": {
+        "equity": {
+          "all": {
+            "total": 59602,
+            "n": 57782,
+            "pending": 1818,
+            "missing": 2,
+            "sessions": 97,
+            "baseIC": -0.01424926,
+            "candidateIC": 0.02413273,
+            "baseMAE": 5.72585365,
+            "candidateMAE": 5.71139156,
+            "zeroMAE": 5.70092363,
+            "directionPct": 49.28005261,
+            "baseDirectionPct": 48.52203108
+          },
+          "years": {
+            "2023": {
+              "total": 29582,
+              "n": 29580,
+              "pending": 0,
+              "missing": 2,
+              "sessions": 50,
+              "baseIC": -0.04760986,
+              "candidateIC": 0.02991544,
+              "baseMAE": 5.50298691,
+              "candidateMAE": 5.47693927,
+              "zeroMAE": 5.46129134,
+              "directionPct": 48.31643002,
+              "baseDirectionPct": 45.8586883
+            },
+            "2024": {
+              "total": 30020,
+              "n": 28202,
+              "pending": 1818,
+              "missing": 0,
+              "sessions": 47,
+              "baseIC": 0.02124075,
+              "candidateIC": 0.0179809,
+              "baseMAE": 5.95961005,
+              "candidateMAE": 5.9572996,
+              "zeroMAE": 5.95226477,
+              "directionPct": 50.29075952,
+              "baseDirectionPct": 51.31550954
+            }
+          },
+          "portfolios": {
+            "standard": {
+              "base": {
+                "status": "complete",
+                "rounds": 33,
+                "netPct": 392.553777,
+                "maxDrawdownPct": 29.706261,
+                "sharpe": 1.731352,
+                "trades": 330,
+                "winPct": 48.787879
+              },
+              "candidate": {
+                "status": "complete",
+                "rounds": 33,
+                "netPct": 270.551038,
+                "maxDrawdownPct": 22.627767,
+                "sharpe": 2.357023,
+                "trades": 330,
+                "winPct": 59.393939
+              },
+              "spyPct": 40.319516
+            },
+            "double": {
+              "base": {
+                "status": "complete",
+                "rounds": 33,
+                "netPct": 361.094722,
+                "maxDrawdownPct": 29.846709,
+                "sharpe": 1.671112,
+                "trades": 330,
+                "winPct": 46.363636
+              },
+              "candidate": {
+                "status": "complete",
+                "rounds": 33,
+                "netPct": 246.88421,
+                "maxDrawdownPct": 22.782357,
+                "sharpe": 2.246306,
+                "trades": 330,
+                "winPct": 57.878788
+              },
+              "spyPct": 31.35741
+            },
+            "slippage": {
+              "base": {
+                "status": "complete",
+                "rounds": 33,
+                "netPct": 331.644991,
+                "maxDrawdownPct": 29.986875,
+                "sharpe": 1.610773,
+                "trades": 330,
+                "winPct": 45.151515
+              },
+              "candidate": {
+                "status": "complete",
+                "rounds": 33,
+                "netPct": 224.729008,
+                "maxDrawdownPct": 22.936638,
+                "sharpe": 2.134948,
+                "trades": 330,
+                "winPct": 56.969697
+              },
+              "spyPct": 22.967723
+            }
+          }
+        },
+        "swing": {
+          "all": {
+            "total": 59602,
+            "n": 57782,
+            "pending": 1818,
+            "missing": 2,
+            "sessions": 97,
+            "baseIC": -0.00762262,
+            "candidateIC": 0.01057982,
+            "baseMAE": null,
+            "candidateMAE": 5.1386378,
+            "zeroMAE": 5.10829276,
+            "directionPct": 47.94745769,
+            "baseDirectionPct": null
+          },
+          "years": {
+            "2023": {
+              "total": 29582,
+              "n": 29580,
+              "pending": 0,
+              "missing": 2,
+              "sessions": 50,
+              "baseIC": -0.05187697,
+              "candidateIC": 0.01351008,
+              "baseMAE": null,
+              "candidateMAE": 5.22651354,
+              "zeroMAE": 5.19934996,
+              "directionPct": 47.65382015,
+              "baseDirectionPct": null
+            },
+            "2024": {
+              "total": 30020,
+              "n": 28202,
+              "pending": 1818,
+              "missing": 0,
+              "sessions": 47,
+              "baseIC": 0.03945648,
+              "candidateIC": 0.00746252,
+              "baseMAE": null,
+              "candidateMAE": 5.04646831,
+              "zeroMAE": 5.01278634,
+              "directionPct": 48.25544288,
+              "baseDirectionPct": null
+            }
+          },
+          "portfolios": {
+            "standard": {
+              "base": {
+                "status": "complete",
+                "rounds": 33,
+                "netPct": 57.895061,
+                "maxDrawdownPct": 28.064055,
+                "sharpe": 0.890116,
+                "trades": 294,
+                "winPct": 49.319728,
+                "plan": {
+                  "planned": 330,
+                  "filled": 294,
+                  "expired": 35,
+                  "canceled": 1,
+                  "stop": 27,
+                  "tp1": 81,
+                  "tp2": 31,
+                  "timeExit": 236,
+                  "ambiguous": 1,
+                  "gapStops": 5,
+                  "avgDays": 13.843537,
+                  "avgWinLoss": 1.416089,
+                  "fillPct": 89.090909,
+                  "expiredPct": 10.606061,
+                  "canceledPct": 0.30303,
+                  "tp1Pct": 27.55102,
+                  "tp2Pct": 10.544218,
+                  "stopPct": 9.183673
+                }
+              },
+              "candidate": {
+                "status": "complete",
+                "rounds": 33,
+                "netPct": 73.95145,
+                "maxDrawdownPct": 16.27252,
+                "sharpe": 1.389176,
+                "trades": 286,
+                "winPct": 54.545455,
+                "plan": {
+                  "planned": 330,
+                  "filled": 286,
+                  "expired": 41,
+                  "canceled": 3,
+                  "stop": 21,
+                  "tp1": 84,
+                  "tp2": 23,
+                  "timeExit": 242,
+                  "ambiguous": 1,
+                  "gapStops": 6,
+                  "avgDays": 14.066434,
+                  "avgWinLoss": 1.341302,
+                  "fillPct": 86.666667,
+                  "expiredPct": 12.424242,
+                  "canceledPct": 0.909091,
+                  "tp1Pct": 29.370629,
+                  "tp2Pct": 8.041958,
+                  "stopPct": 7.342657
+                }
+              },
+              "spyPct": 40.319516
+            },
+            "double": {
+              "base": {
+                "status": "complete",
+                "rounds": 33,
+                "netPct": 48.862736,
+                "maxDrawdownPct": 30.780576,
+                "sharpe": 0.795762,
+                "trades": 294,
+                "winPct": 47.959184,
+                "plan": {
+                  "planned": 330,
+                  "filled": 294,
+                  "expired": 35,
+                  "canceled": 1,
+                  "stop": 27,
+                  "tp1": 81,
+                  "tp2": 31,
+                  "timeExit": 236,
+                  "ambiguous": 1,
+                  "gapStops": 5,
+                  "avgDays": 13.843537,
+                  "avgWinLoss": 1.44309,
+                  "fillPct": 89.090909,
+                  "expiredPct": 10.606061,
+                  "canceledPct": 0.30303,
+                  "tp1Pct": 27.55102,
+                  "tp2Pct": 10.544218,
+                  "stopPct": 9.183673
+                }
+              },
+              "candidate": {
+                "status": "complete",
+                "rounds": 33,
+                "netPct": 64.259042,
+                "maxDrawdownPct": 16.43521,
+                "sharpe": 1.25605,
+                "trades": 286,
+                "winPct": 52.797203,
+                "plan": {
+                  "planned": 330,
+                  "filled": 286,
+                  "expired": 41,
+                  "canceled": 3,
+                  "stop": 21,
+                  "tp1": 84,
+                  "tp2": 23,
+                  "timeExit": 242,
+                  "ambiguous": 1,
+                  "gapStops": 6,
+                  "avgDays": 14.066434,
+                  "avgWinLoss": 1.37338,
+                  "fillPct": 86.666667,
+                  "expiredPct": 12.424242,
+                  "canceledPct": 0.909091,
+                  "tp1Pct": 29.370629,
+                  "tp2Pct": 8.041958,
+                  "stopPct": 7.342657
+                }
+              },
+              "spyPct": 31.35741
+            },
+            "slippage": {
+              "base": {
+                "status": "complete",
+                "rounds": 33,
+                "netPct": 40.348562,
+                "maxDrawdownPct": 33.394127,
+                "sharpe": 0.701334,
+                "trades": 294,
+                "winPct": 46.598639,
+                "plan": {
+                  "planned": 330,
+                  "filled": 294,
+                  "expired": 35,
+                  "canceled": 1,
+                  "stop": 27,
+                  "tp1": 81,
+                  "tp2": 31,
+                  "timeExit": 236,
+                  "ambiguous": 1,
+                  "gapStops": 5,
+                  "avgDays": 13.843537,
+                  "avgWinLoss": 1.470871,
+                  "fillPct": 89.090909,
+                  "expiredPct": 10.606061,
+                  "canceledPct": 0.30303,
+                  "tp1Pct": 27.55102,
+                  "tp2Pct": 10.544218,
+                  "stopPct": 9.183673
+                }
+              },
+              "candidate": {
+                "status": "complete",
+                "rounds": 33,
+                "netPct": 55.108465,
+                "maxDrawdownPct": 16.597546,
+                "sharpe": 1.122822,
+                "trades": 286,
+                "winPct": 52.797203,
+                "plan": {
+                  "planned": 330,
+                  "filled": 286,
+                  "expired": 41,
+                  "canceled": 3,
+                  "stop": 21,
+                  "tp1": 84,
+                  "tp2": 23,
+                  "timeExit": 242,
+                  "ambiguous": 1,
+                  "gapStops": 6,
+                  "avgDays": 14.066434,
+                  "avgWinLoss": 1.310765,
+                  "fillPct": 86.666667,
+                  "expiredPct": 12.424242,
+                  "canceledPct": 0.909091,
+                  "tp1Pct": 29.370629,
+                  "tp2Pct": 8.041958,
+                  "stopPct": 7.342657
+                }
+              },
+              "spyPct": 22.967723
+            }
+          }
+        }
+      }
+    },
+    "medium": {
+      "period": "medium",
+      "days": 63,
+      "audit": [
+        {
+          "quarter": "2023Q1",
+          "first": "2023-01-03",
+          "lastSignal": "2022-09-21",
+          "labelEnd": "2022-12-20",
+          "version": "1.8.0",
+          "n": 61082,
+          "dates": 108,
+          "predictions": 7660
+        },
+        {
+          "quarter": "2023Q2",
+          "first": "2023-04-03",
+          "lastSignal": "2022-12-15",
+          "labelEnd": "2023-03-20",
+          "version": "1.8.0",
+          "n": 68146,
+          "dates": 120,
+          "predictions": 7657
+        },
+        {
+          "quarter": "2023Q3",
+          "first": "2023-07-03",
+          "lastSignal": "2023-03-22",
+          "labelEnd": "2023-06-22",
+          "version": "1.8.0",
+          "n": 75803,
+          "dates": 133,
+          "predictions": 8274
+        },
+        {
+          "quarter": "2023Q4",
+          "first": "2023-10-02",
+          "lastSignal": "2023-06-16",
+          "labelEnd": "2023-09-18",
+          "version": "1.8.0",
+          "n": 82871,
+          "dates": 145,
+          "predictions": 7709
+        },
+        {
+          "quarter": "2024Q1",
+          "first": "2024-01-02",
+          "lastSignal": "2023-09-20",
+          "labelEnd": "2023-12-19",
+          "version": "1.8.0",
+          "n": 90552,
+          "dates": 158,
+          "predictions": 7723
+        },
+        {
+          "quarter": "2024Q2",
+          "first": "2024-04-01",
+          "lastSignal": "2023-12-14",
+          "labelEnd": "2024-03-18",
+          "version": "1.8.0",
+          "n": 97668,
+          "dates": 170,
+          "predictions": 7758
+        },
+        {
+          "quarter": "2024Q3",
+          "first": "2024-07-01",
+          "lastSignal": "2024-03-20",
+          "labelEnd": "2024-06-20",
+          "version": "1.8.0",
+          "n": 105389,
+          "dates": 183,
+          "predictions": 8377
+        },
+        {
+          "quarter": "2024Q4",
+          "first": "2024-10-01",
+          "lastSignal": "2024-06-24",
+          "labelEnd": "2024-09-23",
+          "version": "1.8.0",
+          "n": 113147,
+          "dates": 196,
+          "predictions": 7835
+        }
+      ],
+      "predictionSha256": "e11b6b0e9e8b52bc97d35c104843877384535fff4e34b6d8d4538eda5d984c94",
+      "results": {
+        "equity": {
+          "all": {
+            "total": 59439,
+            "n": 51602,
+            "pending": 7835,
+            "missing": 2,
+            "sessions": 87,
+            "baseIC": 0.09912675,
+            "candidateIC": 0.04472703,
+            "baseMAE": 13.25025521,
+            "candidateMAE": 13.26541658,
+            "zeroMAE": 13.16807208,
+            "directionPct": 47.69388783,
+            "baseDirectionPct": 49.73644432
+          },
+          "years": {
+            "2023": {
+              "total": 29532,
+              "n": 29530,
+              "pending": 0,
+              "missing": 2,
+              "sessions": 50,
+              "baseIC": 0.12909124,
+              "candidateIC": 0.04250766,
+              "baseMAE": 12.6310689,
+              "candidateMAE": 12.61762992,
+              "zeroMAE": 12.46155969,
+              "directionPct": 45.12360312,
+              "baseDirectionPct": 47.20284456
+            },
+            "2024": {
+              "total": 29907,
+              "n": 22072,
+              "pending": 7835,
+              "missing": 0,
+              "sessions": 37,
+              "baseIC": 0.05863419,
+              "candidateIC": 0.04772616,
+              "baseMAE": 14.07866096,
+              "candidateMAE": 14.13208658,
+              "zeroMAE": 14.11331089,
+              "directionPct": 51.13265676,
+              "baseDirectionPct": 53.12613266
+            }
+          },
+          "portfolios": {
+            "standard": {
+              "base": {
+                "status": "complete",
+                "rounds": 7,
+                "netPct": 215.533021,
+                "maxDrawdownPct": 34.675377,
+                "sharpe": 1.492601,
+                "trades": 70,
+                "winPct": 47.142857
+              },
+              "candidate": {
+                "status": "complete",
+                "rounds": 7,
+                "netPct": 190.014671,
+                "maxDrawdownPct": 24.227431,
+                "sharpe": 1.848882,
+                "trades": 70,
+                "winPct": 68.571429
+              },
+              "spyPct": 47.647739
+            },
+            "double": {
+              "base": {
+                "status": "complete",
+                "rounds": 7,
+                "netPct": 211.146327,
+                "maxDrawdownPct": 34.805896,
+                "sharpe": 1.477504,
+                "trades": 70,
+                "winPct": 47.142857
+              },
+              "candidate": {
+                "status": "complete",
+                "rounds": 7,
+                "netPct": 185.982746,
+                "maxDrawdownPct": 24.227431,
+                "sharpe": 1.826403,
+                "trades": 70,
+                "winPct": 68.571429
+              },
+              "spyPct": 45.595068
+            },
+            "slippage": {
+              "base": {
+                "status": "complete",
+                "rounds": 7,
+                "netPct": 206.820627,
+                "maxDrawdownPct": 34.936154,
+                "sharpe": 1.462387,
+                "trades": 70,
+                "winPct": 47.142857
+              },
+              "candidate": {
+                "status": "complete",
+                "rounds": 7,
+                "netPct": 182.006882,
+                "maxDrawdownPct": 24.227431,
+                "sharpe": 1.80386,
+                "trades": 70,
+                "winPct": 68.571429
+              },
+              "spyPct": 43.570939
+            }
+          }
+        },
+        "swing": {
+          "all": {
+            "total": 59439,
+            "n": 51602,
+            "pending": 7835,
+            "missing": 2,
+            "sessions": 87,
+            "baseIC": 0.11870598,
+            "candidateIC": 0.0651708,
+            "baseMAE": null,
+            "candidateMAE": 10.70160427,
+            "zeroMAE": 10.8401145,
+            "directionPct": 55.06957095,
+            "baseDirectionPct": null
+          },
+          "years": {
+            "2023": {
+              "total": 29532,
+              "n": 29530,
+              "pending": 0,
+              "missing": 2,
+              "sessions": 50,
+              "baseIC": 0.14148076,
+              "candidateIC": 0.05829163,
+              "baseMAE": null,
+              "candidateMAE": 10.9472056,
+              "zeroMAE": 11.0390752,
+              "directionPct": 53.70132069,
+              "baseDirectionPct": null
+            },
+            "2024": {
+              "total": 29907,
+              "n": 22072,
+              "pending": 7835,
+              "missing": 0,
+              "sessions": 37,
+              "baseIC": 0.08792925,
+              "candidateIC": 0.07446698,
+              "baseMAE": null,
+              "candidateMAE": 10.37301568,
+              "zeroMAE": 10.57392614,
+              "directionPct": 56.90014498,
+              "baseDirectionPct": null
+            }
+          },
+          "portfolios": {
+            "standard": {
+              "base": {
+                "status": "complete",
+                "rounds": 7,
+                "netPct": 46.756898,
+                "maxDrawdownPct": 21.576051,
+                "sharpe": 0.849967,
+                "trades": 63,
+                "winPct": 53.968254,
+                "plan": {
+                  "planned": 70,
+                  "filled": 63,
+                  "expired": 7,
+                  "canceled": 0,
+                  "stop": 9,
+                  "tp1": 33,
+                  "tp2": 22,
+                  "timeExit": 32,
+                  "ambiguous": 0,
+                  "gapStops": 2,
+                  "avgDays": 47.952381,
+                  "avgWinLoss": 1.483062,
+                  "fillPct": 90,
+                  "expiredPct": 10,
+                  "canceledPct": 0,
+                  "tp1Pct": 52.380952,
+                  "tp2Pct": 34.920635,
+                  "stopPct": 14.285714
+                }
+              },
+              "candidate": {
+                "status": "complete",
+                "rounds": 7,
+                "netPct": 93.817802,
+                "maxDrawdownPct": 17.263138,
+                "sharpe": 1.57608,
+                "trades": 66,
+                "winPct": 68.181818,
+                "plan": {
+                  "planned": 70,
+                  "filled": 66,
+                  "expired": 4,
+                  "canceled": 0,
+                  "stop": 3,
+                  "tp1": 38,
+                  "tp2": 20,
+                  "timeExit": 43,
+                  "ambiguous": 0,
+                  "gapStops": 1,
+                  "avgDays": 54.772727,
+                  "avgWinLoss": 1.312522,
+                  "fillPct": 94.285714,
+                  "expiredPct": 5.714286,
+                  "canceledPct": 0,
+                  "tp1Pct": 57.575758,
+                  "tp2Pct": 30.30303,
+                  "stopPct": 4.545455
+                }
+              },
+              "spyPct": 47.647739
+            },
+            "double": {
+              "base": {
+                "status": "complete",
+                "rounds": 7,
+                "netPct": 44.897535,
+                "maxDrawdownPct": 21.696925,
+                "sharpe": 0.826912,
+                "trades": 63,
+                "winPct": 52.380952,
+                "plan": {
+                  "planned": 70,
+                  "filled": 63,
+                  "expired": 7,
+                  "canceled": 0,
+                  "stop": 9,
+                  "tp1": 33,
+                  "tp2": 22,
+                  "timeExit": 32,
+                  "ambiguous": 0,
+                  "gapStops": 2,
+                  "avgDays": 47.952381,
+                  "avgWinLoss": 1.553401,
+                  "fillPct": 90,
+                  "expiredPct": 10,
+                  "canceledPct": 0,
+                  "tp1Pct": 52.380952,
+                  "tp2Pct": 34.920635,
+                  "stopPct": 14.285714
+                }
+              },
+              "candidate": {
+                "status": "complete",
+                "rounds": 7,
+                "netPct": 91.271839,
+                "maxDrawdownPct": 17.409963,
+                "sharpe": 1.547314,
+                "trades": 66,
+                "winPct": 66.666667,
+                "plan": {
+                  "planned": 70,
+                  "filled": 66,
+                  "expired": 4,
+                  "canceled": 0,
+                  "stop": 3,
+                  "tp1": 38,
+                  "tp2": 20,
+                  "timeExit": 43,
+                  "ambiguous": 0,
+                  "gapStops": 1,
+                  "avgDays": 54.772727,
+                  "avgWinLoss": 1.379756,
+                  "fillPct": 94.285714,
+                  "expiredPct": 5.714286,
+                  "canceledPct": 0,
+                  "tp1Pct": 57.575758,
+                  "tp2Pct": 30.30303,
+                  "stopPct": 4.545455
+                }
+              },
+              "spyPct": 45.595068
+            },
+            "slippage": {
+              "base": {
+                "status": "complete",
+                "rounds": 7,
+                "netPct": 43.061999,
+                "maxDrawdownPct": 21.81763,
+                "sharpe": 0.803845,
+                "trades": 63,
+                "winPct": 52.380952,
+                "plan": {
+                  "planned": 70,
+                  "filled": 63,
+                  "expired": 7,
+                  "canceled": 0,
+                  "stop": 9,
+                  "tp1": 33,
+                  "tp2": 22,
+                  "timeExit": 32,
+                  "ambiguous": 0,
+                  "gapStops": 2,
+                  "avgDays": 47.952381,
+                  "avgWinLoss": 1.52658,
+                  "fillPct": 90,
+                  "expiredPct": 10,
+                  "canceledPct": 0,
+                  "tp1Pct": 52.380952,
+                  "tp2Pct": 34.920635,
+                  "stopPct": 14.285714
+                }
+              },
+              "candidate": {
+                "status": "complete",
+                "rounds": 7,
+                "netPct": 88.759575,
+                "maxDrawdownPct": 17.556501,
+                "sharpe": 1.518476,
+                "trades": 66,
+                "winPct": 66.666667,
+                "plan": {
+                  "planned": 70,
+                  "filled": 66,
+                  "expired": 4,
+                  "canceled": 0,
+                  "stop": 3,
+                  "tp1": 38,
+                  "tp2": 20,
+                  "timeExit": 43,
+                  "ambiguous": 0,
+                  "gapStops": 1,
+                  "avgDays": 54.772727,
+                  "avgWinLoss": 1.353676,
+                  "fillPct": 94.285714,
+                  "expiredPct": 5.714286,
+                  "canceledPct": 0,
+                  "tp1Pct": 57.575758,
+                  "tp2Pct": 30.30303,
+                  "stopPct": 4.545455
+                }
+              },
+              "spyPct": 43.570939
+            }
+          }
+        }
+      }
+    },
+    "long": {
+      "period": "long",
+      "days": 252,
+      "audit": [
+        {
+          "quarter": "2023Q1",
+          "first": "2023-01-03",
+          "lastSignal": "2021-12-17",
+          "labelEnd": "2022-12-19",
+          "version": "1.8.0",
+          "n": 26973,
+          "dates": 49,
+          "predictions": 7629
+        },
+        {
+          "quarter": "2023Q2",
+          "first": "2023-04-03",
+          "lastSignal": "2022-03-23",
+          "labelEnd": "2023-03-24",
+          "version": "1.8.0",
+          "n": 34371,
+          "dates": 62,
+          "predictions": 7066
+        },
+        {
+          "quarter": "2023Q3",
+          "first": "2023-07-03",
+          "lastSignal": "2022-06-17",
+          "labelEnd": "2023-06-21",
+          "version": "1.8.0",
+          "n": 41259,
+          "dates": 74,
+          "predictions": 7657
+        },
+        {
+          "quarter": "2023Q4",
+          "first": "2023-10-02",
+          "lastSignal": "2022-09-21",
+          "labelEnd": "2023-09-22",
+          "version": "1.8.0",
+          "n": 48751,
+          "dates": 87,
+          "predictions": 7661
+        },
+        {
+          "quarter": "2024Q1",
+          "first": "2024-01-02",
+          "lastSignal": "2022-12-15",
+          "labelEnd": "2023-12-18",
+          "version": "1.8.0",
+          "n": 55736,
+          "dates": 99,
+          "predictions": 7110
+        },
+        {
+          "quarter": "2024Q2",
+          "first": "2024-04-01",
+          "lastSignal": "2023-03-15",
+          "labelEnd": "2024-03-15",
+          "version": "1.8.0",
+          "n": 62771,
+          "dates": 111,
+          "predictions": 7117
+        },
+        {
+          "quarter": "2024Q3",
+          "first": "2024-07-01",
+          "lastSignal": "2023-06-16",
+          "labelEnd": "2024-06-18",
+          "version": "1.8.0",
+          "n": 70424,
+          "dates": 124,
+          "predictions": 7732
+        },
+        {
+          "quarter": "2024Q4",
+          "first": "2024-10-01",
+          "lastSignal": "2023-09-20",
+          "labelEnd": "2024-09-20",
+          "version": "1.8.0",
+          "n": 78081,
+          "dates": 137,
+          "predictions": 7771
+        }
+      ],
+      "predictionSha256": "d312881247d72bc82b1ab6c6f654be51a090c89e2b05945f0618d7dd238d257d",
+      "results": {
+        "equity": {
+          "all": {
+            "total": 59157,
+            "n": 29425,
+            "pending": 29730,
+            "missing": 2,
+            "sessions": 50,
+            "baseIC": -0.20482815,
+            "candidateIC": -0.08257803,
+            "baseMAE": 33.61878596,
+            "candidateMAE": 33.16249391,
+            "zeroMAE": 32.10112566,
+            "directionPct": 40.91079014,
+            "baseDirectionPct": 37.93712829
+          },
+          "years": {
+            "2023": {
+              "total": 29427,
+              "n": 29425,
+              "pending": 0,
+              "missing": 2,
+              "sessions": 50,
+              "baseIC": -0.20482815,
+              "candidateIC": -0.08257803,
+              "baseMAE": 33.61878596,
+              "candidateMAE": 33.16249391,
+              "zeroMAE": 32.10112566,
+              "directionPct": 40.91079014,
+              "baseDirectionPct": 37.93712829
+            },
+            "2024": {
+              "total": 29730,
+              "n": 0,
+              "pending": 29730,
+              "missing": 0,
+              "sessions": 0,
+              "baseIC": null,
+              "candidateIC": null,
+              "baseMAE": null,
+              "candidateMAE": null,
+              "zeroMAE": null,
+              "directionPct": null,
+              "baseDirectionPct": null
+            }
+          },
+          "portfolios": {
+            "standard": {
+              "base": {
+                "status": "complete",
+                "rounds": 1,
+                "netPct": 3.4622,
+                "maxDrawdownPct": 11.039935,
+                "sharpe": 0.353749,
+                "trades": 10,
+                "winPct": 60
+              },
+              "candidate": {
+                "status": "complete",
+                "rounds": 1,
+                "netPct": 56.62341,
+                "maxDrawdownPct": 21.260629,
+                "sharpe": 1.524004,
+                "trades": 10,
+                "winPct": 70
+              },
+              "spyPct": 21.704259
+            },
+            "double": {
+              "base": {
+                "status": "complete",
+                "rounds": 1,
+                "netPct": 3.255482,
+                "maxDrawdownPct": 11.039935,
+                "sharpe": 0.336285,
+                "trades": 10,
+                "winPct": 60
+              },
+              "candidate": {
+                "status": "complete",
+                "rounds": 1,
+                "netPct": 56.310475,
+                "maxDrawdownPct": 21.260629,
+                "sharpe": 1.517846,
+                "trades": 10,
+                "winPct": 70
+              },
+              "spyPct": 21.461094
+            },
+            "slippage": {
+              "base": {
+                "status": "complete",
+                "rounds": 1,
+                "netPct": 3.049178,
+                "maxDrawdownPct": 11.039935,
+                "sharpe": 0.318797,
+                "trades": 10,
+                "winPct": 60
+              },
+              "candidate": {
+                "status": "complete",
+                "rounds": 1,
+                "netPct": 55.998167,
+                "maxDrawdownPct": 21.260629,
+                "sharpe": 1.511667,
+                "trades": 10,
+                "winPct": 70
+              },
+              "spyPct": 21.218414
+            }
+          }
+        },
+        "swing": {
+          "all": {
+            "total": 59157,
+            "n": 29425,
+            "pending": 29730,
+            "missing": 2,
+            "sessions": 50,
+            "baseIC": -0.22308243,
+            "candidateIC": -0.13297064,
+            "baseMAE": null,
+            "candidateMAE": 21.77219059,
+            "zeroMAE": 21.14906257,
+            "directionPct": 45.68903993,
+            "baseDirectionPct": null
+          },
+          "years": {
+            "2023": {
+              "total": 29427,
+              "n": 29425,
+              "pending": 0,
+              "missing": 2,
+              "sessions": 50,
+              "baseIC": -0.22308243,
+              "candidateIC": -0.13297064,
+              "baseMAE": null,
+              "candidateMAE": 21.77219059,
+              "zeroMAE": 21.14906257,
+              "directionPct": 45.68903993,
+              "baseDirectionPct": null
+            },
+            "2024": {
+              "total": 29730,
+              "n": 0,
+              "pending": 29730,
+              "missing": 0,
+              "sessions": 0,
+              "baseIC": null,
+              "candidateIC": null,
+              "baseMAE": null,
+              "candidateMAE": null,
+              "zeroMAE": null,
+              "directionPct": null,
+              "baseDirectionPct": null
+            }
+          },
+          "portfolios": {
+            "standard": {
+              "base": {
+                "status": "complete",
+                "rounds": 1,
+                "netPct": 0.671663,
+                "maxDrawdownPct": 7.395522,
+                "sharpe": 0.127114,
+                "trades": 6,
+                "winPct": 50,
+                "plan": {
+                  "planned": 10,
+                  "filled": 6,
+                  "expired": 4,
+                  "canceled": 0,
+                  "stop": 0,
+                  "tp1": 0,
+                  "tp2": 0,
+                  "timeExit": 6,
+                  "ambiguous": 0,
+                  "gapStops": 0,
+                  "avgDays": 252,
+                  "avgWinLoss": 1.296182,
+                  "fillPct": 60,
+                  "expiredPct": 40,
+                  "canceledPct": 0,
+                  "tp1Pct": 0,
+                  "tp2Pct": 0,
+                  "stopPct": 0
+                }
+              },
+              "candidate": {
+                "status": "complete",
+                "rounds": 1,
+                "netPct": 20.995095,
+                "maxDrawdownPct": 9.604028,
+                "sharpe": 1.595097,
+                "trades": 10,
+                "winPct": 70,
+                "plan": {
+                  "planned": 10,
+                  "filled": 10,
+                  "expired": 0,
+                  "canceled": 0,
+                  "stop": 3,
+                  "tp1": 9,
+                  "tp2": 7,
+                  "timeExit": 0,
+                  "ambiguous": 0,
+                  "gapStops": 0,
+                  "avgDays": 108.9,
+                  "avgWinLoss": 2.206352,
+                  "fillPct": 100,
+                  "expiredPct": 0,
+                  "canceledPct": 0,
+                  "tp1Pct": 90,
+                  "tp2Pct": 70,
+                  "stopPct": 30
+                }
+              },
+              "spyPct": 21.704259
+            },
+            "double": {
+              "base": {
+                "status": "complete",
+                "rounds": 1,
+                "netPct": 0.55044,
+                "maxDrawdownPct": 7.392671,
+                "sharpe": 0.110966,
+                "trades": 6,
+                "winPct": 50,
+                "plan": {
+                  "planned": 10,
+                  "filled": 6,
+                  "expired": 4,
+                  "canceled": 0,
+                  "stop": 0,
+                  "tp1": 0,
+                  "tp2": 0,
+                  "timeExit": 6,
+                  "ambiguous": 0,
+                  "gapStops": 0,
+                  "avgDays": 252,
+                  "avgWinLoss": 1.236937,
+                  "fillPct": 60,
+                  "expiredPct": 40,
+                  "canceledPct": 0,
+                  "tp1Pct": 0,
+                  "tp2Pct": 0,
+                  "stopPct": 0
+                }
+              },
+              "candidate": {
+                "status": "complete",
+                "rounds": 1,
+                "netPct": 20.753346,
+                "maxDrawdownPct": 9.624677,
+                "sharpe": 1.579806,
+                "trades": 10,
+                "winPct": 70,
+                "plan": {
+                  "planned": 10,
+                  "filled": 10,
+                  "expired": 0,
+                  "canceled": 0,
+                  "stop": 3,
+                  "tp1": 9,
+                  "tp2": 7,
+                  "timeExit": 0,
+                  "ambiguous": 0,
+                  "gapStops": 0,
+                  "avgDays": 108.9,
+                  "avgWinLoss": 2.16875,
+                  "fillPct": 100,
+                  "expiredPct": 0,
+                  "canceledPct": 0,
+                  "tp1Pct": 90,
+                  "tp2Pct": 70,
+                  "stopPct": 30
+                }
+              },
+              "spyPct": 21.461094
+            },
+            "slippage": {
+              "base": {
+                "status": "complete",
+                "rounds": 1,
+                "netPct": 0.42946,
+                "maxDrawdownPct": 7.389817,
+                "sharpe": 0.094811,
+                "trades": 6,
+                "winPct": 50,
+                "plan": {
+                  "planned": 10,
+                  "filled": 6,
+                  "expired": 4,
+                  "canceled": 0,
+                  "stop": 0,
+                  "tp1": 0,
+                  "tp2": 0,
+                  "timeExit": 6,
+                  "ambiguous": 0,
+                  "gapStops": 0,
+                  "avgDays": 252,
+                  "avgWinLoss": 1.180563,
+                  "fillPct": 60,
+                  "expiredPct": 40,
+                  "canceledPct": 0,
+                  "tp1Pct": 0,
+                  "tp2Pct": 0,
+                  "stopPct": 0
+                }
+              },
+              "candidate": {
+                "status": "complete",
+                "rounds": 1,
+                "netPct": 20.512081,
+                "maxDrawdownPct": 9.645304,
+                "sharpe": 1.564415,
+                "trades": 10,
+                "winPct": 70,
+                "plan": {
+                  "planned": 10,
+                  "filled": 10,
+                  "expired": 0,
+                  "canceled": 0,
+                  "stop": 3,
+                  "tp1": 9,
+                  "tp2": 7,
+                  "timeExit": 0,
+                  "ambiguous": 0,
+                  "gapStops": 0,
+                  "avgDays": 108.9,
+                  "avgWinLoss": 2.131947,
+                  "fillPct": 100,
+                  "expiredPct": 0,
+                  "canceledPct": 0,
+                  "tp1Pct": 90,
+                  "tp2Pct": 70,
+                  "stopPct": 30
+                }
+              },
+              "spyPct": 21.218414
+            }
+          }
+        }
+      }
+    }
+  },
+  "holdoutEvaluated": false,
+  "eligibleForDeployment": false
+}
