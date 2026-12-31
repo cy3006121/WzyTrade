@@ -1,0 +1,954 @@
+{
+  "schema": 1,
+  "stage": "development",
+  "inputs": {
+    "protocol": "9da28b2b8a464c5609867c4e06e6d1ac61648b8717c89cc0853597bc0796ea4d",
+    "data": "7abcbbdc504b339b25cdecc37c18ebc2df149f1632de87786336572c6ca8d069",
+    "weightsSha256": "66336e3b7360cf152909a86e8e9440e5aad6230cd6bdbd501c605203215c0902",
+    "source": "https://query1.finance.yahoo.com/v8/finance/chart/",
+    "start": "2020-01-02",
+    "through": "2026-12-18",
+    "bars": 1038842,
+    "gaps": 397
+  },
+  "codeSha256": "5d02a1591eb48a1e695c93f3f5a3c8c155a61f40a1ea6075f52b868a7657bfc6",
+  "sealedThrough": "2024-12-31",
+  "periods": {
+    "short": {
+      "period": "short",
+      "selected": {
+        "equity": "B",
+        "swing": "A"
+      },
+      "scores": {
+        "equity": {
+          "A": {
+            "total": 59602,
+            "n": 57782,
+            "pending": 1818,
+            "missing": 2,
+            "sessions": 97,
+            "baseIC": -0.01424926,
+            "candidateIC": 0.00373522,
+            "baseMAE": 5.72585365,
+            "candidateMAE": 5.71513003,
+            "zeroMAE": 5.70092363,
+            "directionPct": 47.99591568,
+            "baseDirectionPct": 48.52203108
+          },
+          "B": {
+            "total": 59602,
+            "n": 57782,
+            "pending": 1818,
+            "missing": 2,
+            "sessions": 97,
+            "baseIC": -0.01424926,
+            "candidateIC": 0.00897001,
+            "baseMAE": 5.72585365,
+            "candidateMAE": 5.71509234,
+            "zeroMAE": 5.70092363,
+            "directionPct": 49.07064484,
+            "baseDirectionPct": 48.52203108
+          }
+        },
+        "swing": {
+          "A": {
+            "total": 59602,
+            "n": 57782,
+            "pending": 1818,
+            "missing": 2,
+            "sessions": 97,
+            "baseIC": -0.00762262,
+            "candidateIC": 0.01678585,
+            "baseMAE": null,
+            "candidateMAE": 5.13440815,
+            "zeroMAE": 5.10829276,
+            "directionPct": 46.87618982,
+            "baseDirectionPct": null
+          },
+          "B": {
+            "total": 59602,
+            "n": 57782,
+            "pending": 1818,
+            "missing": 2,
+            "sessions": 97,
+            "baseIC": -0.00762262,
+            "candidateIC": 0.00477885,
+            "baseMAE": null,
+            "candidateMAE": 5.13574321,
+            "zeroMAE": 5.10829276,
+            "directionPct": 47.83496591,
+            "baseDirectionPct": null
+          }
+        }
+      },
+      "audit": [
+        {
+          "quarter": "2023Q1",
+          "first": "2023-01-03",
+          "models": {
+            "equityA": {
+              "training": 72921,
+              "lastSignal": "2022-12-01",
+              "labelEnd": "2022-12-22",
+              "modelSha256": "7e31feb00dc60ec3b736f1c93b65fd7e264c0497a7a8cc3bba8676319c9b74d5"
+            },
+            "equityB": {
+              "training": 72921,
+              "lastSignal": "2022-12-01",
+              "labelEnd": "2022-12-22",
+              "modelSha256": "d777c80107bc4fce29fac52ffef296b7c574b2c47352bf8c1350ea5e14e6c1ba"
+            },
+            "swingA": {
+              "training": 72921,
+              "lastSignal": "2022-12-01",
+              "labelEnd": "2022-12-22",
+              "modelSha256": "6dd73460063d1a4d552016bc86af2644e1f51fc21e254563cfdc07890e90363a"
+            },
+            "swingB": {
+              "training": 72921,
+              "lastSignal": "2022-12-01",
+              "labelEnd": "2022-12-22",
+              "modelSha256": "b2e6a8e716e970a5559f9ae4f70ae562c40842abc60e96098ebfb2bdccad1091"
+            }
+          }
+        },
+        {
+          "quarter": "2023Q2",
+          "first": "2023-04-03",
+          "models": {
+            "equityA": {
+              "training": 79992,
+              "lastSignal": "2023-03-01",
+              "labelEnd": "2023-03-22",
+              "modelSha256": "1e649e2e312d43e3af84aaa953b0bcf0c0b36bb6d0c00066bb012ee4a915f20d"
+            },
+            "equityB": {
+              "training": 79992,
+              "lastSignal": "2023-03-01",
+              "labelEnd": "2023-03-22",
+              "modelSha256": "261321b4e631533568d2d08329f673595b0d4c0c66719eb6b202fada2a0a3301"
+            },
+            "swingA": {
+              "training": 79992,
+              "lastSignal": "2023-03-01",
+              "labelEnd": "2023-03-22",
+              "modelSha256": "6fd28a7c86382e3a04fee27c03d4dd3acdceea9dad2e8856a9495d121486d73c"
+            },
+            "swingB": {
+              "training": 79992,
+              "lastSignal": "2023-03-01",
+              "labelEnd": "2023-03-22",
+              "modelSha256": "643fa0466ce4b494d84aa06340bf241f685ee7b9924658b06db7f222214ee0d9"
+            }
+          }
+        },
+        {
+          "quarter": "2023Q3",
+          "first": "2023-07-03",
+          "models": {
+            "equityA": {
+              "training": 87064,
+              "lastSignal": "2023-05-25",
+              "labelEnd": "2023-06-16",
+              "modelSha256": "1ab706d993f4045f0e63c45215d337ca067bae232911372d0ca268fd2fb4c094"
+            },
+            "equityB": {
+              "training": 87064,
+              "lastSignal": "2023-05-25",
+              "labelEnd": "2023-06-16",
+              "modelSha256": "779d041cb9463fed520ffa07a2875fe769718274638fc0a77ebbf3c36fbc4263"
+            },
+            "swingA": {
+              "training": 87064,
+              "lastSignal": "2023-05-25",
+              "labelEnd": "2023-06-16",
+              "modelSha256": "5a929c40b04d4c5304148ee6c4db30676a04ea6816336018ddf4918a41ac4d61"
+            },
+            "swingB": {
+              "training": 87064,
+              "lastSignal": "2023-05-25",
+              "labelEnd": "2023-06-16",
+              "modelSha256": "8e1fd4eb8a3b278c3b550d60464348f5bb681a4ba6d8e8ba0d9e7187380e1db9"
+            }
+          }
+        },
+        {
+          "quarter": "2023Q4",
+          "first": "2023-10-02",
+          "models": {
+            "equityA": {
+              "training": 94769,
+              "lastSignal": "2023-08-29",
+              "labelEnd": "2023-09-20",
+              "modelSha256": "7ef93b21f4a020d1e5e46b7581782e2ca7e2cdac9ad59d29866fdade4c74927d"
+            },
+            "equityB": {
+              "training": 94769,
+              "lastSignal": "2023-08-29",
+              "labelEnd": "2023-09-20",
+              "modelSha256": "991c6ed3d5204bc5323c1c0df7c32fb71fb7de2f9edf40347d5c9405b801b229"
+            },
+            "swingA": {
+              "training": 94769,
+              "lastSignal": "2023-08-29",
+              "labelEnd": "2023-09-20",
+              "modelSha256": "d980984dcb1e097f8615ac3f09a0d8a80d697e3712d2c9642bb527c4985c0634"
+            },
+            "swingB": {
+              "training": 94769,
+              "lastSignal": "2023-08-29",
+              "labelEnd": "2023-09-20",
+              "modelSha256": "aef1a18268450975f395d14a6b840c0a4dd24b9b77ed44bf9ff9c1227a65a452"
+            }
+          }
+        },
+        {
+          "quarter": "2024Q1",
+          "first": "2024-01-02",
+          "models": {
+            "equityA": {
+              "training": 102482,
+              "lastSignal": "2023-11-30",
+              "labelEnd": "2023-12-21",
+              "modelSha256": "1a6dea7a0a18fe7ec81159e4bab03c6f4491e63f6e48dd569590373955e514a2"
+            },
+            "equityB": {
+              "training": 102482,
+              "lastSignal": "2023-11-30",
+              "labelEnd": "2023-12-21",
+              "modelSha256": "53ac90d8dc2f2e3bb865ad5420113b5969694ed4b1667af14bfae715c6b34e68"
+            },
+            "swingA": {
+              "training": 102482,
+              "lastSignal": "2023-11-30",
+              "labelEnd": "2023-12-21",
+              "modelSha256": "9bd47054c64822ea3a40c5bac38265cff8ae8e032c5faf73eb3dca68ef24f187"
+            },
+            "swingB": {
+              "training": 102482,
+              "lastSignal": "2023-11-30",
+              "labelEnd": "2023-12-21",
+              "modelSha256": "14ef6730fb08fc4dd9109d0d520f824e837a0b8f5e5d982cb0b698db6e009f57"
+            }
+          }
+        },
+        {
+          "quarter": "2024Q2",
+          "first": "2024-04-01",
+          "models": {
+            "equityA": {
+              "training": 109625,
+              "lastSignal": "2024-02-28",
+              "labelEnd": "2024-03-20",
+              "modelSha256": "27448c3b641afe357d1c4a35044ca5d252a2e8864b400ea45abada3c06452c9b"
+            },
+            "equityB": {
+              "training": 109625,
+              "lastSignal": "2024-02-28",
+              "labelEnd": "2024-03-20",
+              "modelSha256": "44434f6e1a1b257f888fb0f058b31307e91bc99fb458fdb61e4a3558396408d5"
+            },
+            "swingA": {
+              "training": 109625,
+              "lastSignal": "2024-02-28",
+              "labelEnd": "2024-03-20",
+              "modelSha256": "697974a4c5ae84e2b597bcb0d9c2a2e089c51063c7d52e0aacbd3529d880fca3"
+            },
+            "swingB": {
+              "training": 109625,
+              "lastSignal": "2024-02-28",
+              "labelEnd": "2024-03-20",
+              "modelSha256": "5983df6c78f7ba2a3c402aa41b9bff2a3e295c37e54579b0966ea23c62b2ebee"
+            }
+          }
+        },
+        {
+          "quarter": "2024Q3",
+          "first": "2024-07-01",
+          "models": {
+            "equityA": {
+              "training": 116801,
+              "lastSignal": "2024-05-23",
+              "labelEnd": "2024-06-14",
+              "modelSha256": "e849c03f51f5d6d33e66cc7ae3b9ea75a0b64b6aa67284516ec835e16216e1b8"
+            },
+            "equityB": {
+              "training": 116801,
+              "lastSignal": "2024-05-23",
+              "labelEnd": "2024-06-14",
+              "modelSha256": "0a90abf3ffaed5d6ffb6320fa40c810cc179db22837bd3b635bb76d6589e8f06"
+            },
+            "swingA": {
+              "training": 116801,
+              "lastSignal": "2024-05-23",
+              "labelEnd": "2024-06-14",
+              "modelSha256": "98f591034001ff44a48bf81a4216e568ca20ba00fe1ea81303ae16285743f0e3"
+            },
+            "swingB": {
+              "training": 116801,
+              "lastSignal": "2024-05-23",
+              "labelEnd": "2024-06-14",
+              "modelSha256": "30ef5163a1806b784f8b69d68e4948b87961918079e903e9fe6978fe1fe9b5a0"
+            }
+          }
+        },
+        {
+          "quarter": "2024Q4",
+          "first": "2024-10-01",
+          "models": {
+            "equityA": {
+              "training": 124599,
+              "lastSignal": "2024-08-27",
+              "labelEnd": "2024-09-18",
+              "modelSha256": "3e693f930de9921928ae89b371536cd3f728ba5d25cfe4b469e39888c616ddeb"
+            },
+            "equityB": {
+              "training": 124599,
+              "lastSignal": "2024-08-27",
+              "labelEnd": "2024-09-18",
+              "modelSha256": "5b7efb5c2e34964762ee4f271e60b07800571ce65ebbf9323a6d674db3d8d366"
+            },
+            "swingA": {
+              "training": 124599,
+              "lastSignal": "2024-08-27",
+              "labelEnd": "2024-09-18",
+              "modelSha256": "0938aefdcacea9d85372e274ccefd1b93fde6cf2a400c54490e959cd4a0a49f1"
+            },
+            "swingB": {
+              "training": 124599,
+              "lastSignal": "2024-08-27",
+              "labelEnd": "2024-09-18",
+              "modelSha256": "98489ac95c6ac5b2783394a1c25b97734fcb455e1d647b91e45541a4c51068ea"
+            }
+          }
+        }
+      ],
+      "predictionSha256": "d48d6b8bdd53a9747a74789492ecf5e498937849cfd6d6f664a883a883d83960"
+    },
+    "medium": {
+      "period": "medium",
+      "selected": {
+        "equity": "A",
+        "swing": "A"
+      },
+      "scores": {
+        "equity": {
+          "A": {
+            "total": 59439,
+            "n": 51602,
+            "pending": 7835,
+            "missing": 2,
+            "sessions": 87,
+            "baseIC": 0.09912675,
+            "candidateIC": 0.09460392,
+            "baseMAE": 13.25025521,
+            "candidateMAE": 13.23693765,
+            "zeroMAE": 13.16807208,
+            "directionPct": 49.79458161,
+            "baseDirectionPct": 49.73644432
+          },
+          "B": {
+            "total": 59439,
+            "n": 51602,
+            "pending": 7835,
+            "missing": 2,
+            "sessions": 87,
+            "baseIC": 0.09912675,
+            "candidateIC": 0.06250372,
+            "baseMAE": 13.25025521,
+            "candidateMAE": 13.24582727,
+            "zeroMAE": 13.16807208,
+            "directionPct": 49.82558816,
+            "baseDirectionPct": 49.73644432
+          }
+        },
+        "swing": {
+          "A": {
+            "total": 59439,
+            "n": 51602,
+            "pending": 7835,
+            "missing": 2,
+            "sessions": 87,
+            "baseIC": 0.11870598,
+            "candidateIC": 0.10571817,
+            "baseMAE": null,
+            "candidateMAE": 10.80121387,
+            "zeroMAE": 10.8401145,
+            "directionPct": 51.99798457,
+            "baseDirectionPct": null
+          },
+          "B": {
+            "total": 59439,
+            "n": 51602,
+            "pending": 7835,
+            "missing": 2,
+            "sessions": 87,
+            "baseIC": 0.11870598,
+            "candidateIC": 0.08995735,
+            "baseMAE": null,
+            "candidateMAE": 10.68377174,
+            "zeroMAE": 10.8401145,
+            "directionPct": 54.61028642,
+            "baseDirectionPct": null
+          }
+        }
+      },
+      "audit": [
+        {
+          "quarter": "2023Q1",
+          "first": "2023-01-03",
+          "models": {
+            "equityA": {
+              "training": 61082,
+              "lastSignal": "2022-09-21",
+              "labelEnd": "2022-12-20",
+              "modelSha256": "252086115608b8b3926f9402602ed49a2630a347711468dda3a86c4d8181881a"
+            },
+            "equityB": {
+              "training": 61082,
+              "lastSignal": "2022-09-21",
+              "labelEnd": "2022-12-20",
+              "modelSha256": "9cbdc016a123c9072c61a580b1691f20bae56e752ebcdf9137d252a24d97fbf5"
+            },
+            "swingA": {
+              "training": 61082,
+              "lastSignal": "2022-09-21",
+              "labelEnd": "2022-12-20",
+              "modelSha256": "03b8394ebd354980ca7ef276b5d14ea0c2795849cf4e3872590e38a4842d59d1"
+            },
+            "swingB": {
+              "training": 61082,
+              "lastSignal": "2022-09-21",
+              "labelEnd": "2022-12-20",
+              "modelSha256": "b06cf83d810dc257569862dffb82ca8a863f7488bdce165622fefb895e320334"
+            }
+          }
+        },
+        {
+          "quarter": "2023Q2",
+          "first": "2023-04-03",
+          "models": {
+            "equityA": {
+              "training": 68146,
+              "lastSignal": "2022-12-15",
+              "labelEnd": "2023-03-20",
+              "modelSha256": "1e2b7022d93fe51b5613f6db44384f6647786cfe9c192d5558982c428db0a22a"
+            },
+            "equityB": {
+              "training": 68146,
+              "lastSignal": "2022-12-15",
+              "labelEnd": "2023-03-20",
+              "modelSha256": "be933c7ae8292a9d6bf221630e47e19dbc7f5781e8b41ca8c4687c57118b66b9"
+            },
+            "swingA": {
+              "training": 68146,
+              "lastSignal": "2022-12-15",
+              "labelEnd": "2023-03-20",
+              "modelSha256": "bbba5e431c26f609df352227f3fe5f07b824625cdfd029353cedf892b72e1103"
+            },
+            "swingB": {
+              "training": 68146,
+              "lastSignal": "2022-12-15",
+              "labelEnd": "2023-03-20",
+              "modelSha256": "85eaa2d9cd27cd4a4ee707823a68d28fe2309b337b812069f449041425893a28"
+            }
+          }
+        },
+        {
+          "quarter": "2023Q3",
+          "first": "2023-07-03",
+          "models": {
+            "equityA": {
+              "training": 75803,
+              "lastSignal": "2023-03-22",
+              "labelEnd": "2023-06-22",
+              "modelSha256": "1f611a298822a46f302abd4698468208a8f556feab9ab102d46f15d3bfe03b2f"
+            },
+            "equityB": {
+              "training": 75803,
+              "lastSignal": "2023-03-22",
+              "labelEnd": "2023-06-22",
+              "modelSha256": "bb16ecc791784c92fb71f5b05f308dd2af4758bbcbe9546cf7ea0b1338d0471b"
+            },
+            "swingA": {
+              "training": 75803,
+              "lastSignal": "2023-03-22",
+              "labelEnd": "2023-06-22",
+              "modelSha256": "799c0c7922c01ea7cc7dd1d7ae8c4497c5b8c059d3666d6d1f2800ba5effb916"
+            },
+            "swingB": {
+              "training": 75803,
+              "lastSignal": "2023-03-22",
+              "labelEnd": "2023-06-22",
+              "modelSha256": "a2c21ba151b8a53ac1cd76ae9dc8047d51a01919fe6926b4dabea300ef1a629f"
+            }
+          }
+        },
+        {
+          "quarter": "2023Q4",
+          "first": "2023-10-02",
+          "models": {
+            "equityA": {
+              "training": 82871,
+              "lastSignal": "2023-06-16",
+              "labelEnd": "2023-09-18",
+              "modelSha256": "c3942a08cf5237a67190198db5c94eb89180851ede6cf2c2da1e98759af428c7"
+            },
+            "equityB": {
+              "training": 82871,
+              "lastSignal": "2023-06-16",
+              "labelEnd": "2023-09-18",
+              "modelSha256": "f27490ce5abde7da586c77ba9fbf2e566903b7fba2605790e5ca88ca6112aef5"
+            },
+            "swingA": {
+              "training": 82871,
+              "lastSignal": "2023-06-16",
+              "labelEnd": "2023-09-18",
+              "modelSha256": "50cea812ce8523c54cfa68c843723679394a34d579466a57f795fab3a6e9b391"
+            },
+            "swingB": {
+              "training": 82871,
+              "lastSignal": "2023-06-16",
+              "labelEnd": "2023-09-18",
+              "modelSha256": "fb98bddfa1a4b2e3cd5a00f0daa5450be60baf71a15f3e0e86c68d3b6c31d456"
+            }
+          }
+        },
+        {
+          "quarter": "2024Q1",
+          "first": "2024-01-02",
+          "models": {
+            "equityA": {
+              "training": 90552,
+              "lastSignal": "2023-09-20",
+              "labelEnd": "2023-12-19",
+              "modelSha256": "5dbc738908989553e3c1dc02014cd8446263ab3f9940dcc7925c675d5a016586"
+            },
+            "equityB": {
+              "training": 90552,
+              "lastSignal": "2023-09-20",
+              "labelEnd": "2023-12-19",
+              "modelSha256": "9284c9524997445fa551e281af6b2571cfb59150d7046f2bdffe2f15ab7e3e83"
+            },
+            "swingA": {
+              "training": 90552,
+              "lastSignal": "2023-09-20",
+              "labelEnd": "2023-12-19",
+              "modelSha256": "a1e8533c872a9e15be6411e8c7b95f484a86c9c087bf4ce291c881231ae48a8b"
+            },
+            "swingB": {
+              "training": 90552,
+              "lastSignal": "2023-09-20",
+              "labelEnd": "2023-12-19",
+              "modelSha256": "d780bff1f7d2bbdc46a4456b28ddcebe6ba47553c597dac784949b6f81d3ed93"
+            }
+          }
+        },
+        {
+          "quarter": "2024Q2",
+          "first": "2024-04-01",
+          "models": {
+            "equityA": {
+              "training": 97668,
+              "lastSignal": "2023-12-14",
+              "labelEnd": "2024-03-18",
+              "modelSha256": "e6865d9ecb59bde3ccb9c6ef8d20db4d32464d8534dfd44b326c76be5aa2e061"
+            },
+            "equityB": {
+              "training": 97668,
+              "lastSignal": "2023-12-14",
+              "labelEnd": "2024-03-18",
+              "modelSha256": "0b7bedabd2dbac70cae68a841bc18d802fadecbb7daebbf38bf19ec27fcea234"
+            },
+            "swingA": {
+              "training": 97668,
+              "lastSignal": "2023-12-14",
+              "labelEnd": "2024-03-18",
+              "modelSha256": "9793c44b77e5795758f6d7a62a98f1f246e673e62d18704df75c9810b0f0fe3d"
+            },
+            "swingB": {
+              "training": 97668,
+              "lastSignal": "2023-12-14",
+              "labelEnd": "2024-03-18",
+              "modelSha256": "08e11f91b6049719740394e77263ed8ded7e06408b5e84064da107d9fb8882b1"
+            }
+          }
+        },
+        {
+          "quarter": "2024Q3",
+          "first": "2024-07-01",
+          "models": {
+            "equityA": {
+              "training": 105389,
+              "lastSignal": "2024-03-20",
+              "labelEnd": "2024-06-20",
+              "modelSha256": "342a0e33571c0c6e214b47542bbde1c9f396914409b8f7298991c5c3910625fd"
+            },
+            "equityB": {
+              "training": 105389,
+              "lastSignal": "2024-03-20",
+              "labelEnd": "2024-06-20",
+              "modelSha256": "64139021567758b1bdb5924f871a8c822f800c971e71b5c27a782c93fcd40711"
+            },
+            "swingA": {
+              "training": 105389,
+              "lastSignal": "2024-03-20",
+              "labelEnd": "2024-06-20",
+              "modelSha256": "b4c49d60d9e2af5a7593296d59acc8e7b216f0084e204d5be92a1a6df564ea89"
+            },
+            "swingB": {
+              "training": 105389,
+              "lastSignal": "2024-03-20",
+              "labelEnd": "2024-06-20",
+              "modelSha256": "290106b37ed9f2fef312e45a1e4a7d958e81ec806cbedc5b81d20088153d4d07"
+            }
+          }
+        },
+        {
+          "quarter": "2024Q4",
+          "first": "2024-10-01",
+          "models": {
+            "equityA": {
+              "training": 113147,
+              "lastSignal": "2024-06-24",
+              "labelEnd": "2024-09-23",
+              "modelSha256": "8efaea3aba3f1baf4554522a031ce4248b4c6d024593c9ef853462000c7ab87f"
+            },
+            "equityB": {
+              "training": 113147,
+              "lastSignal": "2024-06-24",
+              "labelEnd": "2024-09-23",
+              "modelSha256": "45f0a29e51f9b4adc92a28ef04440c0a6eaa1670d80d5126ce62d17728044702"
+            },
+            "swingA": {
+              "training": 113147,
+              "lastSignal": "2024-06-24",
+              "labelEnd": "2024-09-23",
+              "modelSha256": "88392648a406349e7b3fbffc08a9a5e01ea071236ffd567fb0b9fd1517ed1952"
+            },
+            "swingB": {
+              "training": 113147,
+              "lastSignal": "2024-06-24",
+              "labelEnd": "2024-09-23",
+              "modelSha256": "e05012227b2ab85eb31bfbc75f286a24421b2831ad7c1901729e28f4b2abc327"
+            }
+          }
+        }
+      ],
+      "predictionSha256": "997a4ce07d8add24baee35c5a28715afe3d2d2d0886aeaafb4cc09844c1efd21"
+    },
+    "long": {
+      "period": "long",
+      "selected": {
+        "equity": "A",
+        "swing": "A"
+      },
+      "scores": {
+        "equity": {
+          "A": {
+            "total": 59157,
+            "n": 29425,
+            "pending": 29730,
+            "missing": 2,
+            "sessions": 50,
+            "baseIC": -0.20482815,
+            "candidateIC": -0.15712991,
+            "baseMAE": 33.61878596,
+            "candidateMAE": 33.44295778,
+            "zeroMAE": 32.10112566,
+            "directionPct": 38.42650807,
+            "baseDirectionPct": 37.93712829
+          },
+          "B": {
+            "total": 59157,
+            "n": 29425,
+            "pending": 29730,
+            "missing": 2,
+            "sessions": 50,
+            "baseIC": -0.20482815,
+            "candidateIC": -0.02344492,
+            "baseMAE": 33.61878596,
+            "candidateMAE": 33.02135743,
+            "zeroMAE": 32.10112566,
+            "directionPct": 45.73661852,
+            "baseDirectionPct": 37.93712829
+          }
+        },
+        "swing": {
+          "A": {
+            "total": 59157,
+            "n": 29425,
+            "pending": 29730,
+            "missing": 2,
+            "sessions": 50,
+            "baseIC": -0.22308243,
+            "candidateIC": 0.16518793,
+            "baseMAE": null,
+            "candidateMAE": 20.54905598,
+            "zeroMAE": 21.14906257,
+            "directionPct": 56.75785896,
+            "baseDirectionPct": null
+          },
+          "B": {
+            "total": 59157,
+            "n": 29425,
+            "pending": 29730,
+            "missing": 2,
+            "sessions": 50,
+            "baseIC": -0.22308243,
+            "candidateIC": -0.09745343,
+            "baseMAE": null,
+            "candidateMAE": 21.6353564,
+            "zeroMAE": 21.14906257,
+            "directionPct": 44.41801189,
+            "baseDirectionPct": null
+          }
+        }
+      },
+      "audit": [
+        {
+          "quarter": "2023Q1",
+          "first": "2023-01-03",
+          "models": {
+            "equityA": {
+              "training": 26973,
+              "lastSignal": "2021-12-17",
+              "labelEnd": "2022-12-19",
+              "modelSha256": "e0d1c68356957bed728e2f46f500a7141841fbb29e70f8ca46b1832bf7ff9be9"
+            },
+            "equityB": {
+              "training": 26973,
+              "lastSignal": "2021-12-17",
+              "labelEnd": "2022-12-19",
+              "modelSha256": "dc8c6492fda1bb8198532d9fc898c10122ff961d57d50953f9c99557bacf2866"
+            },
+            "swingA": {
+              "training": 26973,
+              "lastSignal": "2021-12-17",
+              "labelEnd": "2022-12-19",
+              "modelSha256": "fe641dae49420a0280493d234bf3f1e59766a2c148c0547ef87e20a5d1d0e10c"
+            },
+            "swingB": {
+              "training": 26973,
+              "lastSignal": "2021-12-17",
+              "labelEnd": "2022-12-19",
+              "modelSha256": "bb64c517bfc17b34ff911d1254948800b323eb06e1c8d6e7a6864621f2b4e227"
+            }
+          }
+        },
+        {
+          "quarter": "2023Q2",
+          "first": "2023-04-03",
+          "models": {
+            "equityA": {
+              "training": 34371,
+              "lastSignal": "2022-03-23",
+              "labelEnd": "2023-03-24",
+              "modelSha256": "d838dac7ebe948f6d7d0f8fcf2d45c7e59e116398c03156d2ba958be4857f83b"
+            },
+            "equityB": {
+              "training": 34371,
+              "lastSignal": "2022-03-23",
+              "labelEnd": "2023-03-24",
+              "modelSha256": "ecbda63d33f91f4dff091f370d5b8476301b104642135285a1e39005f738968d"
+            },
+            "swingA": {
+              "training": 34371,
+              "lastSignal": "2022-03-23",
+              "labelEnd": "2023-03-24",
+              "modelSha256": "b5a26ab452faf194f3cb4a0818bcd248a781e1aab119b5ab8156d94e098ea3f0"
+            },
+            "swingB": {
+              "training": 34371,
+              "lastSignal": "2022-03-23",
+              "labelEnd": "2023-03-24",
+              "modelSha256": "328bac47cd0aa606851c1336b564caaa07642c4f81f85ac5c1fd11405e7c612b"
+            }
+          }
+        },
+        {
+          "quarter": "2023Q3",
+          "first": "2023-07-03",
+          "models": {
+            "equityA": {
+              "training": 41259,
+              "lastSignal": "2022-06-17",
+              "labelEnd": "2023-06-21",
+              "modelSha256": "694c62730441bdf924e1ec2fc7989967736c11475081a45db99b87ecdc34036c"
+            },
+            "equityB": {
+              "training": 41259,
+              "lastSignal": "2022-06-17",
+              "labelEnd": "2023-06-21",
+              "modelSha256": "a527032c9e0a13bafa1171ef8f3d5b58621b7d01961d5ebefd10793f92931070"
+            },
+            "swingA": {
+              "training": 41259,
+              "lastSignal": "2022-06-17",
+              "labelEnd": "2023-06-21",
+              "modelSha256": "0700b9d1e3137685a4f2f958cb7ffc75608f82829e3d42274426212a47f770dc"
+            },
+            "swingB": {
+              "training": 41259,
+              "lastSignal": "2022-06-17",
+              "labelEnd": "2023-06-21",
+              "modelSha256": "d646284d67dba07dacb68492efeb3f224e34332182a56489e81240ab8a9bb243"
+            }
+          }
+        },
+        {
+          "quarter": "2023Q4",
+          "first": "2023-10-02",
+          "models": {
+            "equityA": {
+              "training": 48751,
+              "lastSignal": "2022-09-21",
+              "labelEnd": "2023-09-22",
+              "modelSha256": "9ab4c9772423e6f02f92f798804082664da1b1173eee21e4ef68bd732387f35d"
+            },
+            "equityB": {
+              "training": 48751,
+              "lastSignal": "2022-09-21",
+              "labelEnd": "2023-09-22",
+              "modelSha256": "c1a138dece0752cdd5595bf1241e72097d0699f9d39724dac702b9a04e246136"
+            },
+            "swingA": {
+              "training": 48751,
+              "lastSignal": "2022-09-21",
+              "labelEnd": "2023-09-22",
+              "modelSha256": "4548150f6b8f724669c8e89e8d51d18826776b5ce2fae23276e490343af07143"
+            },
+            "swingB": {
+              "training": 48751,
+              "lastSignal": "2022-09-21",
+              "labelEnd": "2023-09-22",
+              "modelSha256": "2394e1df51f41907e50fbe026b2676475790dca8c0bf99bf761cc4077541269c"
+            }
+          }
+        },
+        {
+          "quarter": "2024Q1",
+          "first": "2024-01-02",
+          "models": {
+            "equityA": {
+              "training": 55736,
+              "lastSignal": "2022-12-15",
+              "labelEnd": "2023-12-18",
+              "modelSha256": "89b6fbf3cd77fdbb3e0dfe124c7a694691ec30bce2f818870e9f0c34d8ef031f"
+            },
+            "equityB": {
+              "training": 55736,
+              "lastSignal": "2022-12-15",
+              "labelEnd": "2023-12-18",
+              "modelSha256": "b4d72db57df91a1427cdf7b599f284459e0772e49c0369e628ba3f676f483964"
+            },
+            "swingA": {
+              "training": 55736,
+              "lastSignal": "2022-12-15",
+              "labelEnd": "2023-12-18",
+              "modelSha256": "860360cc9b0bbcbf56ad4204782c997a4eea476815a58d0b0b003fe70b54ade6"
+            },
+            "swingB": {
+              "training": 55736,
+              "lastSignal": "2022-12-15",
+              "labelEnd": "2023-12-18",
+              "modelSha256": "17586c63b7219702f767cf8ca611f26823e832b1d6976d8b43038f28fba6fa1e"
+            }
+          }
+        },
+        {
+          "quarter": "2024Q2",
+          "first": "2024-04-01",
+          "models": {
+            "equityA": {
+              "training": 62771,
+              "lastSignal": "2023-03-15",
+              "labelEnd": "2024-03-15",
+              "modelSha256": "aea0b3b2a5dc5de2a53d8e8881f3e4fd532d786314e29509e67ecbf490e80c95"
+            },
+            "equityB": {
+              "training": 62771,
+              "lastSignal": "2023-03-15",
+              "labelEnd": "2024-03-15",
+              "modelSha256": "4e65c4ba9f57fe9158b1bd1ba966583be3b512c06830869e6a4e3b39a3e9f66f"
+            },
+            "swingA": {
+              "training": 62771,
+              "lastSignal": "2023-03-15",
+              "labelEnd": "2024-03-15",
+              "modelSha256": "f9aa3a34abfad77c796693c7c2e2cb17c0482bbf7860006331e1f1e05cba5796"
+            },
+            "swingB": {
+              "training": 62771,
+              "lastSignal": "2023-03-15",
+              "labelEnd": "2024-03-15",
+              "modelSha256": "054f6f4ddb804a6ccb67754dbcdb49126d3d8565571ef8c4fef22f47a8249ef8"
+            }
+          }
+        },
+        {
+          "quarter": "2024Q3",
+          "first": "2024-07-01",
+          "models": {
+            "equityA": {
+              "training": 70424,
+              "lastSignal": "2023-06-16",
+              "labelEnd": "2024-06-18",
+              "modelSha256": "84e3c1a94b1eb85c8af0350169487dc15283ca9d1f8f3ce02303ebc4b7e3044f"
+            },
+            "equityB": {
+              "training": 70424,
+              "lastSignal": "2023-06-16",
+              "labelEnd": "2024-06-18",
+              "modelSha256": "d672f676df5cb7e62584c58dbdf4b9201b50cfaa870483b0cef0ffc4dc653d64"
+            },
+            "swingA": {
+              "training": 70424,
+              "lastSignal": "2023-06-16",
+              "labelEnd": "2024-06-18",
+              "modelSha256": "8026558d82dfb70aa135e0a6d4ad7ec4cc2dda2703f3d10f94f8dae4a2823195"
+            },
+            "swingB": {
+              "training": 70424,
+              "lastSignal": "2023-06-16",
+              "labelEnd": "2024-06-18",
+              "modelSha256": "dd5b243e215eb615290c05ee8634eebfb23c38e5746a3acae97f01736952dc91"
+            }
+          }
+        },
+        {
+          "quarter": "2024Q4",
+          "first": "2024-10-01",
+          "models": {
+            "equityA": {
+              "training": 78081,
+              "lastSignal": "2023-09-20",
+              "labelEnd": "2024-09-20",
+              "modelSha256": "9e687dd7afd95012409b9a244b6a377c9b0a113016e814f30d4e93daabb0ac38"
+            },
+            "equityB": {
+              "training": 78081,
+              "lastSignal": "2023-09-20",
+              "labelEnd": "2024-09-20",
+              "modelSha256": "d6ff693c5f21623ed0a97ec1d98935cf7b0f501997856948a51a22dcb94468d7"
+            },
+            "swingA": {
+              "training": 78081,
+              "lastSignal": "2023-09-20",
+              "labelEnd": "2024-09-20",
+              "modelSha256": "38289744b92db175b0d8f388da459a05f1a9e1bdbc1358bb60fbbaa810da9e6f"
+            },
+            "swingB": {
+              "training": 78081,
+              "lastSignal": "2023-09-20",
+              "labelEnd": "2024-09-20",
+              "modelSha256": "ce095fc58d5092265051d148fe8df757a8f5ab43a4e075e639a0e2ee630bf8c0"
+            }
+          }
+        }
+      ],
+      "predictionSha256": "3bf73c5db22e1e01709dfcdd44ba2fc61049ec7425693eb0cb9418a43db0f118"
+    }
+  }
+}

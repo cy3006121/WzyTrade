@@ -1,0 +1,2105 @@
+{
+  "schema": 1,
+  "stage": "temporal-replay",
+  "inputs": {
+    "protocol": "9da28b2b8a464c5609867c4e06e6d1ac61648b8717c89cc0853597bc0796ea4d",
+    "data": "7abcbbdc504b339b25cdecc37c18ebc2df149f1632de87786336572c6ca8d069",
+    "weightsSha256": "66336e3b7360cf152909a86e8e9440e5aad6230cd6bdbd501c605203215c0902",
+    "source": "https://query1.finance.yahoo.com/v8/finance/chart/",
+    "start": "2020-01-02",
+    "through": "2026-12-18",
+    "bars": 1038842,
+    "gaps": 397
+  },
+  "codeSha256": "5d02a1591eb48a1e695c93f3f5a3c8c155a61f40a1ea6075f52b868a7657bfc6",
+  "developmentSha256": "39ac99b675108e245926a9fb415f7b30a004144179e27e759df60a38ba9618b5",
+  "from": "2025-01-02",
+  "periods": {
+    "short": {
+      "period": "short",
+      "days": 15,
+      "records": {
+        "equity": {
+          "design": "B",
+          "all": {
+            "total": 60378,
+            "n": 58530,
+            "pending": 1848,
+            "missing": 0,
+            "sessions": 96,
+            "baseIC": 0.03126006,
+            "candidateIC": 0.00430961,
+            "baseMAE": 7.00116804,
+            "candidateMAE": 6.99534781,
+            "zeroMAE": 6.98727031,
+            "directionPct": 49.67708867,
+            "baseDirectionPct": 50.74150009,
+            "icChange": {
+              "block": 3,
+              "sessions": 96,
+              "estimate": -0.02695045,
+              "ci95": [
+                -0.05043076,
+                -0.00361592
+              ],
+              "simultaneousLower": -0.05762693
+            },
+            "maeReduction": {
+              "block": 3,
+              "sessions": 96,
+              "estimate": 0.00578234,
+              "ci95": [
+                -0.01665464,
+                0.02748538
+              ],
+              "simultaneousLower": -0.02429174
+            }
+          },
+          "years": {
+            "2025": {
+              "total": 30383,
+              "n": 30383,
+              "pending": 0,
+              "missing": 0,
+              "sessions": 50,
+              "baseIC": 0.08341317,
+              "candidateIC": 0.04374136,
+              "baseMAE": 6.35935401,
+              "candidateMAE": 6.37160284,
+              "zeroMAE": 6.37309214,
+              "directionPct": 50.67636507,
+              "baseDirectionPct": 51.07790541
+            },
+            "2026": {
+              "total": 29995,
+              "n": 28147,
+              "pending": 1848,
+              "missing": 0,
+              "sessions": 46,
+              "baseIC": -0.02542811,
+              "candidateIC": -0.03855099,
+              "baseMAE": 7.69396784,
+              "candidateMAE": 7.66864314,
+              "zeroMAE": 7.65023886,
+              "directionPct": 48.59842967,
+              "baseDirectionPct": 50.3783707
+            }
+          },
+          "portfolios": {
+            "standard": {
+              "base": {
+                "status": "complete",
+                "rounds": 32,
+                "from": "2025-01-03",
+                "to": "2026-12-02",
+                "netPct": 67.76089,
+                "maxDrawdownPct": 57.766901,
+                "cagrPct": 31.208699,
+                "sharpe": 0.737233,
+                "trades": 320,
+                "winPct": 47.5,
+                "expectancyPct": 3.173136,
+                "turnoverPct": 1684.571599
+              },
+              "candidate": {
+                "status": "complete",
+                "rounds": 32,
+                "from": "2025-01-03",
+                "to": "2026-12-02",
+                "netPct": 43.950409,
+                "maxDrawdownPct": 66.139228,
+                "cagrPct": 21.077034,
+                "sharpe": 0.6247,
+                "trades": 320,
+                "winPct": 50,
+                "expectancyPct": 1.94732,
+                "turnoverPct": 1684.638613
+              },
+              "spy": {
+                "status": "complete",
+                "rounds": 32,
+                "from": "2025-01-03",
+                "to": "2026-12-02",
+                "netPct": 12.439901,
+                "maxDrawdownPct": 19.368291,
+                "cagrPct": 6.348958,
+                "sharpe": 0.437461,
+                "trades": 32,
+                "winPct": 56.25,
+                "expectancyPct": 0.414082,
+                "turnoverPct": 1680.288182
+              }
+            },
+            "double": {
+              "base": {
+                "status": "complete",
+                "rounds": 32,
+                "from": "2025-01-03",
+                "to": "2026-12-02",
+                "netPct": 57.36053,
+                "maxDrawdownPct": 58.437255,
+                "cagrPct": 26.873319,
+                "sharpe": 0.693968,
+                "trades": 320,
+                "winPct": 47.1875,
+                "expectancyPct": 2.966995,
+                "turnoverPct": 1683.734113
+              },
+              "candidate": {
+                "status": "complete",
+                "rounds": 32,
+                "from": "2025-01-03",
+                "to": "2026-12-02",
+                "netPct": 35.026183,
+                "maxDrawdownPct": 66.676691,
+                "cagrPct": 17.076423,
+                "sharpe": 0.561734,
+                "trades": 320,
+                "winPct": 49.6875,
+                "expectancyPct": 1.743628,
+                "turnoverPct": 1683.801127
+              },
+              "spy": {
+                "status": "complete",
+                "rounds": 32,
+                "from": "2025-01-03",
+                "to": "2026-12-02",
+                "netPct": 5.469174,
+                "maxDrawdownPct": 19.896563,
+                "cagrPct": 2.83499,
+                "sharpe": 0.246186,
+                "trades": 32,
+                "winPct": 50,
+                "expectancyPct": 0.213454,
+                "turnoverPct": 1679.450696
+              }
+            },
+            "slippage": {
+              "base": {
+                "status": "complete",
+                "rounds": 32,
+                "from": "2025-01-03",
+                "to": "2026-12-02",
+                "netPct": 47.604961,
+                "maxDrawdownPct": 59.096967,
+                "cagrPct": 22.681196,
+                "sharpe": 0.650688,
+                "trades": 320,
+                "winPct": 47.1875,
+                "expectancyPct": 2.761267,
+                "turnoverPct": 1682.880778
+              },
+              "candidate": {
+                "status": "complete",
+                "rounds": 32,
+                "from": "2025-01-03",
+                "to": "2026-12-02",
+                "netPct": 26.655232,
+                "maxDrawdownPct": 67.205621,
+                "cagrPct": 13.208007,
+                "sharpe": 0.498721,
+                "trades": 320,
+                "winPct": 49.6875,
+                "expectancyPct": 1.540344,
+                "turnoverPct": 1682.947658
+              },
+              "spy": {
+                "status": "complete",
+                "rounds": 32,
+                "from": "2025-01-03",
+                "to": "2026-12-02",
+                "netPct": -1.06939,
+                "maxDrawdownPct": 20.534834,
+                "cagrPct": -0.562863,
+                "sharpe": 0.055006,
+                "trades": 32,
+                "winPct": 50,
+                "expectancyPct": 0.013228,
+                "turnoverPct": 1678.605927
+              }
+            }
+          },
+          "historicalPass": false,
+          "vetoes": [
+            "IC_UNCERTAIN",
+            "YEAR_IC",
+            "MAE",
+            "MAE_UNCERTAIN",
+            "standard:RETURN",
+            "standard:DRAWDOWN",
+            "SHARPE",
+            "double:RETURN",
+            "double:DRAWDOWN",
+            "slippage:RETURN",
+            "slippage:DRAWDOWN"
+          ],
+          "forward": {
+            "pairedRounds": 0,
+            "verified": false
+          },
+          "deployment": "KEEP_BASELINE"
+        },
+        "swing": {
+          "design": "A",
+          "all": {
+            "total": 60378,
+            "n": 58530,
+            "pending": 1848,
+            "missing": 0,
+            "sessions": 96,
+            "baseIC": 0.04869177,
+            "candidateIC": 0.02938811,
+            "baseMAE": null,
+            "candidateMAE": 6.21910501,
+            "zeroMAE": 6.18444423,
+            "directionPct": 47.83871519,
+            "baseDirectionPct": null,
+            "icChange": {
+              "block": 3,
+              "sessions": 96,
+              "estimate": -0.01930366,
+              "ci95": [
+                -0.04188709,
+                0.00373614
+              ],
+              "simultaneousLower": -0.04920445
+            },
+            "maeReduction": null
+          },
+          "years": {
+            "2025": {
+              "total": 30383,
+              "n": 30383,
+              "pending": 0,
+              "missing": 0,
+              "sessions": 50,
+              "baseIC": 0.09579741,
+              "candidateIC": 0.07725038,
+              "baseMAE": null,
+              "candidateMAE": 5.81677097,
+              "zeroMAE": 5.81074082,
+              "directionPct": 49.52440509,
+              "baseDirectionPct": null
+            },
+            "2026": {
+              "total": 29995,
+              "n": 28147,
+              "pending": 1848,
+              "missing": 0,
+              "sessions": 46,
+              "baseIC": -0.00251001,
+              "candidateIC": -0.0226361,
+              "baseMAE": null,
+              "candidateMAE": 6.6534005,
+              "zeroMAE": 6.58783467,
+              "directionPct": 46.01911394,
+              "baseDirectionPct": null
+            }
+          },
+          "portfolios": {
+            "standard": {
+              "base": {
+                "status": "complete",
+                "rounds": 32,
+                "from": "2025-01-03",
+                "to": "2026-12-02",
+                "netPct": 7.183229,
+                "maxDrawdownPct": 47.035411,
+                "cagrPct": 3.709034,
+                "sharpe": 0.348424,
+                "trades": 283,
+                "winPct": 50.176678,
+                "expectancyPct": 1.2581,
+                "turnoverPct": 1492.481926,
+                "plan": {
+                  "planned": 320,
+                  "filled": 283,
+                  "expired": 36,
+                  "canceled": 1,
+                  "stop": 32,
+                  "tp1": 100,
+                  "tp2": 33,
+                  "timeExit": 218,
+                  "ambiguous": 1,
+                  "gapStops": 2,
+                  "avgDays": 13.5053,
+                  "avgWinLoss": 1.131811,
+                  "fillPct": 88.4375,
+                  "expiredPct": 11.25,
+                  "canceledPct": 0.3125,
+                  "tp1Pct": 35.335689,
+                  "tp2Pct": 11.660777,
+                  "stopPct": 11.30742
+                }
+              },
+              "candidate": {
+                "status": "complete",
+                "rounds": 32,
+                "from": "2025-01-03",
+                "to": "2026-12-02",
+                "netPct": 16.670106,
+                "maxDrawdownPct": 58.838184,
+                "cagrPct": 8.431081,
+                "sharpe": 0.423592,
+                "trades": 280,
+                "winPct": 50,
+                "expectancyPct": 1.47765,
+                "turnoverPct": 1480.158797,
+                "plan": {
+                  "planned": 320,
+                  "filled": 280,
+                  "expired": 36,
+                  "canceled": 4,
+                  "stop": 18,
+                  "tp1": 98,
+                  "tp2": 34,
+                  "timeExit": 228,
+                  "ambiguous": 1,
+                  "gapStops": 0,
+                  "avgDays": 13.992857,
+                  "avgWinLoss": 1.181747,
+                  "fillPct": 87.5,
+                  "expiredPct": 11.25,
+                  "canceledPct": 1.25,
+                  "tp1Pct": 35,
+                  "tp2Pct": 12.142857,
+                  "stopPct": 6.428571
+                }
+              },
+              "spy": {
+                "status": "complete",
+                "rounds": 32,
+                "from": "2025-01-03",
+                "to": "2026-12-02",
+                "netPct": 12.439901,
+                "maxDrawdownPct": 19.368291,
+                "cagrPct": 6.348958,
+                "sharpe": 0.437461,
+                "trades": 32,
+                "winPct": 56.25,
+                "expectancyPct": 0.414082,
+                "turnoverPct": 1680.288182
+              }
+            },
+            "double": {
+              "base": {
+                "status": "complete",
+                "rounds": 32,
+                "from": "2025-01-03",
+                "to": "2026-12-02",
+                "netPct": 1.271894,
+                "maxDrawdownPct": 47.81387,
+                "cagrPct": 0.66574,
+                "sharpe": 0.29592,
+                "trades": 283,
+                "winPct": 48.763251,
+                "expectancyPct": 1.055786,
+                "turnoverPct": 1491.909593,
+                "plan": {
+                  "planned": 320,
+                  "filled": 283,
+                  "expired": 36,
+                  "canceled": 1,
+                  "stop": 32,
+                  "tp1": 100,
+                  "tp2": 33,
+                  "timeExit": 218,
+                  "ambiguous": 1,
+                  "gapStops": 2,
+                  "avgDays": 13.5053,
+                  "avgWinLoss": 1.172894,
+                  "fillPct": 88.4375,
+                  "expiredPct": 11.25,
+                  "canceledPct": 0.3125,
+                  "tp1Pct": 35.335689,
+                  "tp2Pct": 11.660777,
+                  "stopPct": 11.30742
+                }
+              },
+              "candidate": {
+                "status": "complete",
+                "rounds": 32,
+                "from": "2025-01-03",
+                "to": "2026-12-02",
+                "netPct": 10.279826,
+                "maxDrawdownPct": 60.169204,
+                "cagrPct": 5.271409,
+                "sharpe": 0.371246,
+                "trades": 280,
+                "winPct": 49.642857,
+                "expectancyPct": 1.274897,
+                "turnoverPct": 1479.554809,
+                "plan": {
+                  "planned": 320,
+                  "filled": 280,
+                  "expired": 36,
+                  "canceled": 4,
+                  "stop": 18,
+                  "tp1": 98,
+                  "tp2": 34,
+                  "timeExit": 228,
+                  "ambiguous": 1,
+                  "gapStops": 0,
+                  "avgDays": 13.992857,
+                  "avgWinLoss": 1.171826,
+                  "fillPct": 87.5,
+                  "expiredPct": 11.25,
+                  "canceledPct": 1.25,
+                  "tp1Pct": 35,
+                  "tp2Pct": 12.142857,
+                  "stopPct": 6.428571
+                }
+              },
+              "spy": {
+                "status": "complete",
+                "rounds": 32,
+                "from": "2025-01-03",
+                "to": "2026-12-02",
+                "netPct": 5.469174,
+                "maxDrawdownPct": 19.896563,
+                "cagrPct": 2.83499,
+                "sharpe": 0.246186,
+                "trades": 32,
+                "winPct": 50,
+                "expectancyPct": 0.213454,
+                "turnoverPct": 1679.450696
+              }
+            },
+            "slippage": {
+              "base": {
+                "status": "complete",
+                "rounds": 32,
+                "from": "2025-01-03",
+                "to": "2026-12-02",
+                "netPct": -4.312652,
+                "maxDrawdownPct": 48.580839,
+                "cagrPct": -2.287838,
+                "sharpe": 0.243408,
+                "trades": 283,
+                "winPct": 48.763251,
+                "expectancyPct": 0.853876,
+                "turnoverPct": 1491.316244,
+                "plan": {
+                  "planned": 320,
+                  "filled": 283,
+                  "expired": 36,
+                  "canceled": 1,
+                  "stop": 32,
+                  "tp1": 100,
+                  "tp2": 33,
+                  "timeExit": 218,
+                  "ambiguous": 1,
+                  "gapStops": 2,
+                  "avgDays": 13.5053,
+                  "avgWinLoss": 1.148622,
+                  "fillPct": 88.4375,
+                  "expiredPct": 11.25,
+                  "canceledPct": 0.3125,
+                  "tp1Pct": 35.335689,
+                  "tp2Pct": 11.660777,
+                  "stopPct": 11.30742
+                }
+              },
+              "candidate": {
+                "status": "complete",
+                "rounds": 32,
+                "from": "2025-01-03",
+                "to": "2026-12-02",
+                "netPct": 4.240643,
+                "maxDrawdownPct": 61.456983,
+                "cagrPct": 2.20437,
+                "sharpe": 0.318897,
+                "trades": 280,
+                "winPct": 49.642857,
+                "expectancyPct": 1.072549,
+                "turnoverPct": 1478.922015,
+                "plan": {
+                  "planned": 320,
+                  "filled": 280,
+                  "expired": 36,
+                  "canceled": 4,
+                  "stop": 18,
+                  "tp1": 98,
+                  "tp2": 34,
+                  "timeExit": 228,
+                  "ambiguous": 1,
+                  "gapStops": 0,
+                  "avgDays": 13.992857,
+                  "avgWinLoss": 1.145494,
+                  "fillPct": 87.5,
+                  "expiredPct": 11.25,
+                  "canceledPct": 1.25,
+                  "tp1Pct": 35,
+                  "tp2Pct": 12.142857,
+                  "stopPct": 6.428571
+                }
+              },
+              "spy": {
+                "status": "complete",
+                "rounds": 32,
+                "from": "2025-01-03",
+                "to": "2026-12-02",
+                "netPct": -1.06939,
+                "maxDrawdownPct": 20.534834,
+                "cagrPct": -0.562863,
+                "sharpe": 0.055006,
+                "trades": 32,
+                "winPct": 50,
+                "expectancyPct": 0.013228,
+                "turnoverPct": 1678.605927
+              }
+            }
+          },
+          "historicalPass": false,
+          "vetoes": [
+            "IC_UNCERTAIN",
+            "YEAR_IC",
+            "standard:DRAWDOWN",
+            "double:DRAWDOWN",
+            "slippage:DRAWDOWN"
+          ],
+          "forward": {
+            "pairedRounds": 0,
+            "verified": false
+          },
+          "deployment": "KEEP_BASELINE"
+        }
+      },
+      "audit": [
+        {
+          "quarter": "2025Q1",
+          "first": "2025-01-02",
+          "models": {
+            "equityB": {
+              "training": 132456,
+              "lastSignal": "2024-11-27",
+              "labelEnd": "2024-12-19",
+              "modelSha256": "b161281f2f860ce2d7c75a0408711d762faf6123d0b9cc58a8a333685f442918"
+            },
+            "swingA": {
+              "training": 132456,
+              "lastSignal": "2024-11-27",
+              "labelEnd": "2024-12-19",
+              "modelSha256": "3b1ac96f27ad4379df11316c0f8f94370891415ac95ddc13801efc86688ad3f6"
+            }
+          }
+        },
+        {
+          "quarter": "2025Q2",
+          "first": "2025-04-01",
+          "models": {
+            "equityB": {
+              "training": 139728,
+              "lastSignal": "2025-02-27",
+              "labelEnd": "2025-03-20",
+              "modelSha256": "d476ae2bb505ae199a96e558de9e2cb59ff4ac67f1f59691bfe10f3d837c2457"
+            },
+            "swingA": {
+              "training": 139728,
+              "lastSignal": "2025-02-27",
+              "labelEnd": "2025-03-20",
+              "modelSha256": "4156296e10d47fd10f8144bc6c06228789058bc999d04260aaaeeee2f17eb7f7"
+            }
+          }
+        },
+        {
+          "quarter": "2025Q3",
+          "first": "2025-07-01",
+          "models": {
+            "equityB": {
+              "training": 147010,
+              "lastSignal": "2025-05-23",
+              "labelEnd": "2025-06-16",
+              "modelSha256": "070606ea5ae77a7fa6e42d4c304c67c5b14724aafc899447f8c8e299a2eaeafd"
+            },
+            "swingA": {
+              "training": 147010,
+              "lastSignal": "2025-05-23",
+              "labelEnd": "2025-06-16",
+              "modelSha256": "91d52623f95debd4ec61e60f4cc3e15662b012b455b28de7e08f3f2f3f68e6ab"
+            }
+          }
+        },
+        {
+          "quarter": "2025Q4",
+          "first": "2025-10-01",
+          "models": {
+            "equityB": {
+              "training": 154909,
+              "lastSignal": "2025-08-27",
+              "labelEnd": "2025-09-18",
+              "modelSha256": "0a4933f4721c58cca43381d5d342b16fb09efdf3d32e674348cf82dfcc149e79"
+            },
+            "swingA": {
+              "training": 154909,
+              "lastSignal": "2025-08-27",
+              "labelEnd": "2025-09-18",
+              "modelSha256": "042d13a4b195171a5e86a71dedd804d6a0de73d33d98b92b80e4e3eed63ed7a7"
+            }
+          }
+        },
+        {
+          "quarter": "2026Q1",
+          "first": "2026-01-02",
+          "models": {
+            "equityB": {
+              "training": 162826,
+              "lastSignal": "2025-11-28",
+              "labelEnd": "2025-12-19",
+              "modelSha256": "fdda29d44accce05bc7b35c96b4c656e3f68af03c4a980987681456ad6b73baa"
+            },
+            "swingA": {
+              "training": 162826,
+              "lastSignal": "2025-11-28",
+              "labelEnd": "2025-12-19",
+              "modelSha256": "b410a44b0a4acace198a88df85b13f2c9e6ccc6269716849f009f40527913c03"
+            }
+          }
+        },
+        {
+          "quarter": "2026Q2",
+          "first": "2026-04-01",
+          "models": {
+            "equityB": {
+              "training": 170143,
+              "lastSignal": "2026-02-26",
+              "labelEnd": "2026-03-19",
+              "modelSha256": "9a2e9b894bfa73ffb260c313f8661513e6e261976767dd35dc41a90bef5f8bb5"
+            },
+            "swingA": {
+              "training": 170143,
+              "lastSignal": "2026-02-26",
+              "labelEnd": "2026-03-19",
+              "modelSha256": "7a2b344acc42223e1940a885a367601abc5d82b01e80f8419c3bc2cf85531606"
+            }
+          }
+        },
+        {
+          "quarter": "2026Q3",
+          "first": "2026-07-01",
+          "models": {
+            "equityB": {
+              "training": 178087,
+              "lastSignal": "2026-06-01",
+              "labelEnd": "2026-06-23",
+              "modelSha256": "d7f2fa4f42798914286c83697ec75e057347ab8c5ac329ef8bcb68e9c5ac3ea5"
+            },
+            "swingA": {
+              "training": 178087,
+              "lastSignal": "2026-06-01",
+              "labelEnd": "2026-06-23",
+              "modelSha256": "8faded5f8e6c26d4198e697450a28b059dd18b539b3674aaceb34c60f57baa4b"
+            }
+          }
+        },
+        {
+          "quarter": "2026Q4",
+          "first": "2026-10-01",
+          "models": {
+            "equityB": {
+              "training": 185431,
+              "lastSignal": "2026-08-26",
+              "labelEnd": "2026-09-17",
+              "modelSha256": "90c692ed60864ae938407290726058048a82738fe10defdf0da00fc6254694c4"
+            },
+            "swingA": {
+              "training": 185431,
+              "lastSignal": "2026-08-26",
+              "labelEnd": "2026-09-17",
+              "modelSha256": "a80f27d54354693a5e580a9d0f03eb2f24e185aae57b364917d0e5aa6cce966f"
+            }
+          }
+        }
+      ],
+      "latest": {
+        "date": "2026-12-18",
+        "coverage": 616,
+        "plans": 616,
+        "forecastSha256": "47620551499072b6c695aa7ac9ffd427fcb6f440eade01a2b9043acd8bac544c"
+      },
+      "predictionSha256": "b57ce464feb7edc47c884821a85068998e78c9a1dab9050c11c7a835b5bc64ad"
+    },
+    "medium": {
+      "period": "medium",
+      "days": 63,
+      "records": {
+        "equity": {
+          "design": "A",
+          "all": {
+            "total": 60281,
+            "n": 52320,
+            "pending": 7961,
+            "missing": 0,
+            "sessions": 86,
+            "baseIC": 0.041777,
+            "candidateIC": 0.02221768,
+            "baseMAE": 15.65419921,
+            "candidateMAE": 15.48145082,
+            "zeroMAE": 15.43120545,
+            "directionPct": 50.56383792,
+            "baseDirectionPct": 52.6662844,
+            "icChange": {
+              "block": 13,
+              "sessions": 86,
+              "estimate": -0.01955931,
+              "ci95": [
+                -0.05133644,
+                0.01230599
+              ],
+              "simultaneousLower": -0.06083711
+            },
+            "maeReduction": {
+              "block": 13,
+              "sessions": 86,
+              "estimate": 0.1718093,
+              "ci95": [
+                -0.09249971,
+                0.43830838
+              ],
+              "simultaneousLower": -0.18242649
+            }
+          },
+          "years": {
+            "2025": {
+              "total": 30345,
+              "n": 30345,
+              "pending": 0,
+              "missing": 0,
+              "sessions": 50,
+              "baseIC": 0.11078303,
+              "candidateIC": 0.08917373,
+              "baseMAE": 14.93895984,
+              "candidateMAE": 14.97535618,
+              "zeroMAE": 15.00452333,
+              "directionPct": 50.73323447,
+              "baseDirectionPct": 53.97594332
+            },
+            "2026": {
+              "total": 29936,
+              "n": 21975,
+              "pending": 7961,
+              "missing": 0,
+              "sessions": 36,
+              "baseIC": -0.05406471,
+              "candidateIC": -0.07077682,
+              "baseMAE": 16.64186421,
+              "candidateMAE": 16.18031051,
+              "zeroMAE": 16.02040541,
+              "directionPct": 50.32992036,
+              "baseDirectionPct": 50.85779295
+            }
+          },
+          "portfolios": {
+            "standard": {
+              "base": {
+                "status": "complete",
+                "rounds": 7,
+                "from": "2025-01-03",
+                "to": "2026-10-07",
+                "netPct": 168.630548,
+                "maxDrawdownPct": 54.063387,
+                "cagrPct": 75.886155,
+                "sharpe": 1.117925,
+                "trades": 70,
+                "winPct": 47.142857,
+                "expectancyPct": 27.525188,
+                "turnoverPct": 401.003884
+              },
+              "candidate": {
+                "status": "complete",
+                "rounds": 7,
+                "from": "2025-01-03",
+                "to": "2026-10-07",
+                "netPct": 172.66647,
+                "maxDrawdownPct": 54.170615,
+                "cagrPct": 77.391343,
+                "sharpe": 1.152344,
+                "trades": 70,
+                "winPct": 51.428571,
+                "expectancyPct": 26.76912,
+                "turnoverPct": 400.514801
+              },
+              "spy": {
+                "status": "complete",
+                "rounds": 7,
+                "from": "2025-01-03",
+                "to": "2026-10-07",
+                "netPct": 34.124117,
+                "maxDrawdownPct": 17.645616,
+                "cagrPct": 18.266317,
+                "sharpe": 1.064258,
+                "trades": 7,
+                "winPct": 71.428571,
+                "expectancyPct": 4.921114,
+                "turnoverPct": 399.285265
+              }
+            },
+            "double": {
+              "base": {
+                "status": "complete",
+                "rounds": 7,
+                "from": "2025-01-03",
+                "to": "2026-10-07",
+                "netPct": 164.895915,
+                "maxDrawdownPct": 54.155168,
+                "cagrPct": 74.484676,
+                "sharpe": 1.10764,
+                "trades": 70,
+                "winPct": 47.142857,
+                "expectancyPct": 27.270392,
+                "turnoverPct": 400.804483
+              },
+              "candidate": {
+                "status": "complete",
+                "rounds": 7,
+                "from": "2025-01-03",
+                "to": "2026-10-07",
+                "netPct": 168.875728,
+                "maxDrawdownPct": 54.262182,
+                "cagrPct": 75.97787,
+                "sharpe": 1.141426,
+                "trades": 70,
+                "winPct": 51.428571,
+                "expectancyPct": 26.515834,
+                "turnoverPct": 400.3154
+              },
+              "spy": {
+                "status": "complete",
+                "rounds": 7,
+                "from": "2025-01-03",
+                "to": "2026-10-07",
+                "netPct": 32.259458,
+                "maxDrawdownPct": 17.728053,
+                "cagrPct": 17.323958,
+                "sharpe": 1.017541,
+                "trades": 7,
+                "winPct": 71.428571,
+                "expectancyPct": 4.711481,
+                "turnoverPct": 399.085864
+              }
+            },
+            "slippage": {
+              "base": {
+                "status": "complete",
+                "rounds": 7,
+                "from": "2025-01-03",
+                "to": "2026-10-07",
+                "netPct": 161.21321,
+                "maxDrawdownPct": 54.246766,
+                "cagrPct": 73.094367,
+                "sharpe": 1.097347,
+                "trades": 70,
+                "winPct": 47.142857,
+                "expectancyPct": 27.016106,
+                "turnoverPct": 400.601477
+              },
+              "candidate": {
+                "status": "complete",
+                "rounds": 7,
+                "from": "2025-01-03",
+                "to": "2026-10-07",
+                "netPct": 165.137694,
+                "maxDrawdownPct": 54.353566,
+                "cagrPct": 74.575663,
+                "sharpe": 1.130497,
+                "trades": 70,
+                "winPct": 51.428571,
+                "expectancyPct": 26.263055,
+                "turnoverPct": 400.113372
+              },
+              "spy": {
+                "status": "complete",
+                "rounds": 7,
+                "from": "2025-01-03",
+                "to": "2026-10-07",
+                "netPct": 30.420726,
+                "maxDrawdownPct": 17.810325,
+                "cagrPct": 16.389111,
+                "sharpe": 0.970616,
+                "trades": 7,
+                "winPct": 71.428571,
+                "expectancyPct": 4.502267,
+                "turnoverPct": 398.886295
+              }
+            }
+          },
+          "historicalPass": false,
+          "vetoes": [
+            "IC_UNCERTAIN",
+            "YEAR_IC",
+            "MAE",
+            "MAE_UNCERTAIN",
+            "standard:TOO_FEW_ROUNDS",
+            "standard:DRAWDOWN",
+            "double:TOO_FEW_ROUNDS",
+            "double:DRAWDOWN",
+            "slippage:TOO_FEW_ROUNDS",
+            "slippage:DRAWDOWN"
+          ],
+          "forward": {
+            "pairedRounds": 0,
+            "verified": false
+          },
+          "deployment": "KEEP_BASELINE"
+        },
+        "swing": {
+          "design": "A",
+          "all": {
+            "total": 60281,
+            "n": 52320,
+            "pending": 7961,
+            "missing": 0,
+            "sessions": 86,
+            "baseIC": 0.08019195,
+            "candidateIC": 0.06195913,
+            "baseMAE": null,
+            "candidateMAE": 12.77846152,
+            "zeroMAE": 12.64307912,
+            "directionPct": 49.88723242,
+            "baseDirectionPct": null,
+            "icChange": {
+              "block": 13,
+              "sessions": 86,
+              "estimate": -0.01823282,
+              "ci95": [
+                -0.04590278,
+                0.00761681
+              ],
+              "simultaneousLower": -0.05469284
+            },
+            "maeReduction": null
+          },
+          "years": {
+            "2025": {
+              "total": 30345,
+              "n": 30345,
+              "pending": 0,
+              "missing": 0,
+              "sessions": 50,
+              "baseIC": 0.12236961,
+              "candidateIC": 0.10696347,
+              "baseMAE": null,
+              "candidateMAE": 12.56563486,
+              "zeroMAE": 12.51891328,
+              "directionPct": 50.72993903,
+              "baseDirectionPct": null
+            },
+            "2026": {
+              "total": 29936,
+              "n": 21975,
+              "pending": 7961,
+              "missing": 0,
+              "sessions": 36,
+              "baseIC": 0.02161187,
+              "candidateIC": -0.00054689,
+              "baseMAE": null,
+              "candidateMAE": 13.07235117,
+              "zeroMAE": 12.81453816,
+              "directionPct": 48.72354949,
+              "baseDirectionPct": null
+            }
+          },
+          "portfolios": {
+            "standard": {
+              "base": {
+                "status": "complete",
+                "rounds": 7,
+                "from": "2025-01-03",
+                "to": "2026-10-07",
+                "netPct": 65.014703,
+                "maxDrawdownPct": 34.582753,
+                "cagrPct": 33.136965,
+                "sharpe": 0.891157,
+                "trades": 66,
+                "winPct": 59.090909,
+                "expectancyPct": 10.928664,
+                "turnoverPct": 386.316244,
+                "plan": {
+                  "planned": 70,
+                  "filled": 66,
+                  "expired": 4,
+                  "canceled": 0,
+                  "stop": 20,
+                  "tp1": 43,
+                  "tp2": 31,
+                  "timeExit": 15,
+                  "ambiguous": 1,
+                  "gapStops": 0,
+                  "avgDays": 36.015152,
+                  "avgWinLoss": 1.407018,
+                  "fillPct": 94.285714,
+                  "expiredPct": 5.714286,
+                  "canceledPct": 0,
+                  "tp1Pct": 65.151515,
+                  "tp2Pct": 46.969697,
+                  "stopPct": 30.30303
+                }
+              },
+              "candidate": {
+                "status": "complete",
+                "rounds": 7,
+                "from": "2025-01-03",
+                "to": "2026-10-07",
+                "netPct": 68.416738,
+                "maxDrawdownPct": 32.780636,
+                "cagrPct": 34.698575,
+                "sharpe": 0.948462,
+                "trades": 64,
+                "winPct": 62.5,
+                "expectancyPct": 11.474077,
+                "turnoverPct": 374.842957,
+                "plan": {
+                  "planned": 70,
+                  "filled": 64,
+                  "expired": 6,
+                  "canceled": 0,
+                  "stop": 17,
+                  "tp1": 41,
+                  "tp2": 29,
+                  "timeExit": 18,
+                  "ambiguous": 1,
+                  "gapStops": 1,
+                  "avgDays": 37.484375,
+                  "avgWinLoss": 1.286621,
+                  "fillPct": 91.428571,
+                  "expiredPct": 8.571429,
+                  "canceledPct": 0,
+                  "tp1Pct": 64.0625,
+                  "tp2Pct": 45.3125,
+                  "stopPct": 26.5625
+                }
+              },
+              "spy": {
+                "status": "complete",
+                "rounds": 7,
+                "from": "2025-01-03",
+                "to": "2026-10-07",
+                "netPct": 34.124117,
+                "maxDrawdownPct": 17.645616,
+                "cagrPct": 18.266317,
+                "sharpe": 1.064258,
+                "trades": 7,
+                "winPct": 71.428571,
+                "expectancyPct": 4.921114,
+                "turnoverPct": 399.285265
+              }
+            },
+            "double": {
+              "base": {
+                "status": "complete",
+                "rounds": 7,
+                "from": "2025-01-03",
+                "to": "2026-10-07",
+                "netPct": 62.847052,
+                "maxDrawdownPct": 34.732136,
+                "cagrPct": 32.134762,
+                "sharpe": 0.873352,
+                "trades": 66,
+                "winPct": 59.090909,
+                "expectancyPct": 10.707028,
+                "turnoverPct": 386.205759,
+                "plan": {
+                  "planned": 70,
+                  "filled": 66,
+                  "expired": 4,
+                  "canceled": 0,
+                  "stop": 20,
+                  "tp1": 43,
+                  "tp2": 31,
+                  "timeExit": 15,
+                  "ambiguous": 1,
+                  "gapStops": 0,
+                  "avgDays": 36.015152,
+                  "avgWinLoss": 1.388539,
+                  "fillPct": 94.285714,
+                  "expiredPct": 5.714286,
+                  "canceledPct": 0,
+                  "tp1Pct": 65.151515,
+                  "tp2Pct": 46.969697,
+                  "stopPct": 30.30303
+                }
+              },
+              "candidate": {
+                "status": "complete",
+                "rounds": 7,
+                "from": "2025-01-03",
+                "to": "2026-10-07",
+                "netPct": 66.258486,
+                "maxDrawdownPct": 32.872694,
+                "cagrPct": 33.709475,
+                "sharpe": 0.930198,
+                "trades": 64,
+                "winPct": 62.5,
+                "expectancyPct": 11.251351,
+                "turnoverPct": 374.731624,
+                "plan": {
+                  "planned": 70,
+                  "filled": 64,
+                  "expired": 6,
+                  "canceled": 0,
+                  "stop": 17,
+                  "tp1": 41,
+                  "tp2": 29,
+                  "timeExit": 18,
+                  "ambiguous": 1,
+                  "gapStops": 1,
+                  "avgDays": 37.484375,
+                  "avgWinLoss": 1.269627,
+                  "fillPct": 91.428571,
+                  "expiredPct": 8.571429,
+                  "canceledPct": 0,
+                  "tp1Pct": 64.0625,
+                  "tp2Pct": 45.3125,
+                  "stopPct": 26.5625
+                }
+              },
+              "spy": {
+                "status": "complete",
+                "rounds": 7,
+                "from": "2025-01-03",
+                "to": "2026-10-07",
+                "netPct": 32.259458,
+                "maxDrawdownPct": 17.728053,
+                "cagrPct": 17.323958,
+                "sharpe": 1.017541,
+                "trades": 7,
+                "winPct": 71.428571,
+                "expectancyPct": 4.711481,
+                "turnoverPct": 399.085864
+              }
+            },
+            "slippage": {
+              "base": {
+                "status": "complete",
+                "rounds": 7,
+                "from": "2025-01-03",
+                "to": "2026-10-07",
+                "netPct": 60.708032,
+                "maxDrawdownPct": 34.881152,
+                "cagrPct": 31.140176,
+                "sharpe": 0.855518,
+                "trades": 66,
+                "winPct": 59.090909,
+                "expectancyPct": 10.485835,
+                "turnoverPct": 386.074526,
+                "plan": {
+                  "planned": 70,
+                  "filled": 66,
+                  "expired": 4,
+                  "canceled": 0,
+                  "stop": 20,
+                  "tp1": 43,
+                  "tp2": 31,
+                  "timeExit": 15,
+                  "ambiguous": 1,
+                  "gapStops": 0,
+                  "avgDays": 36.015152,
+                  "avgWinLoss": 1.370306,
+                  "fillPct": 94.285714,
+                  "expiredPct": 5.714286,
+                  "canceledPct": 0,
+                  "tp1Pct": 65.151515,
+                  "tp2Pct": 46.969697,
+                  "stopPct": 30.30303
+                }
+              },
+              "candidate": {
+                "status": "complete",
+                "rounds": 7,
+                "from": "2025-01-03",
+                "to": "2026-10-07",
+                "netPct": 64.128157,
+                "maxDrawdownPct": 32.964659,
+                "cagrPct": 32.727761,
+                "sharpe": 0.911901,
+                "trades": 64,
+                "winPct": 62.5,
+                "expectancyPct": 11.02907,
+                "turnoverPct": 374.599581,
+                "plan": {
+                  "planned": 70,
+                  "filled": 64,
+                  "expired": 6,
+                  "canceled": 0,
+                  "stop": 17,
+                  "tp1": 41,
+                  "tp2": 29,
+                  "timeExit": 18,
+                  "ambiguous": 1,
+                  "gapStops": 1,
+                  "avgDays": 37.484375,
+                  "avgWinLoss": 1.252851,
+                  "fillPct": 91.428571,
+                  "expiredPct": 8.571429,
+                  "canceledPct": 0,
+                  "tp1Pct": 64.0625,
+                  "tp2Pct": 45.3125,
+                  "stopPct": 26.5625
+                }
+              },
+              "spy": {
+                "status": "complete",
+                "rounds": 7,
+                "from": "2025-01-03",
+                "to": "2026-10-07",
+                "netPct": 30.420726,
+                "maxDrawdownPct": 17.810325,
+                "cagrPct": 16.389111,
+                "sharpe": 0.970616,
+                "trades": 7,
+                "winPct": 71.428571,
+                "expectancyPct": 4.502267,
+                "turnoverPct": 398.886295
+              }
+            }
+          },
+          "historicalPass": false,
+          "vetoes": [
+            "IC_UNCERTAIN",
+            "YEAR_IC",
+            "standard:TOO_FEW_ROUNDS",
+            "double:TOO_FEW_ROUNDS",
+            "slippage:TOO_FEW_ROUNDS"
+          ],
+          "forward": {
+            "pairedRounds": 0,
+            "verified": false
+          },
+          "deployment": "KEEP_BASELINE"
+        }
+      },
+      "audit": [
+        {
+          "quarter": "2025Q1",
+          "first": "2025-01-02",
+          "models": {
+            "equityA": {
+              "training": 120327,
+              "lastSignal": "2024-09-18",
+              "labelEnd": "2024-12-17",
+              "modelSha256": "df5148ee268142d1b4c1572dae1eb37f13a64317cc6fb8c34027e58e30a325a9"
+            },
+            "swingA": {
+              "training": 120327,
+              "lastSignal": "2024-09-18",
+              "labelEnd": "2024-12-17",
+              "modelSha256": "bcc866d1e4c2bc051b36913ea67b1dd3338dea4754f26d786506efc4c0a6e273"
+            }
+          }
+        },
+        {
+          "quarter": "2025Q2",
+          "first": "2025-04-01",
+          "models": {
+            "equityA": {
+              "training": 127553,
+              "lastSignal": "2024-12-12",
+              "labelEnd": "2025-03-18",
+              "modelSha256": "31ab32f3cad2708c3be9ac74a036986ae2801d41de50c425063bc901476583ad"
+            },
+            "swingA": {
+              "training": 127553,
+              "lastSignal": "2024-12-12",
+              "labelEnd": "2025-03-18",
+              "modelSha256": "7f1cae2da14444746e49690ffa8ff5cdb710416f51c11c7c6ba6c4df96a43a29"
+            }
+          }
+        },
+        {
+          "quarter": "2025Q3",
+          "first": "2025-07-01",
+          "models": {
+            "equityA": {
+              "training": 135420,
+              "lastSignal": "2025-03-20",
+              "labelEnd": "2025-06-20",
+              "modelSha256": "70a48fa91dddcb7c2d9268c2b1115ef3ec1d73a6e9e626d719021eff610421b4"
+            },
+            "swingA": {
+              "training": 135420,
+              "lastSignal": "2025-03-20",
+              "labelEnd": "2025-06-20",
+              "modelSha256": "4221453ce0e37bd4cc5536f8080cec6835843f3c3125737d7e240f1c3db3d6f4"
+            }
+          }
+        },
+        {
+          "quarter": "2025Q4",
+          "first": "2025-10-01",
+          "models": {
+            "equityA": {
+              "training": 143302,
+              "lastSignal": "2025-06-24",
+              "labelEnd": "2025-09-23",
+              "modelSha256": "f738856054bb9466cfc57c425a2ce4fe3dbe13a7a69583196a411ad1f7b60ba3"
+            },
+            "swingA": {
+              "training": 143302,
+              "lastSignal": "2025-06-24",
+              "labelEnd": "2025-09-23",
+              "modelSha256": "ba7e78e5677beead2001974b2903e1119c4a72e1bdfa5db92c226cd89c12448a"
+            }
+          }
+        },
+        {
+          "quarter": "2026Q1",
+          "first": "2026-01-02",
+          "models": {
+            "equityA": {
+              "training": 150586,
+              "lastSignal": "2025-09-18",
+              "labelEnd": "2025-12-17",
+              "modelSha256": "1dd79518beea931cc727945b3ed588d75d0664938392c9293a064306307d211d"
+            },
+            "swingA": {
+              "training": 150586,
+              "lastSignal": "2025-09-18",
+              "labelEnd": "2025-12-17",
+              "modelSha256": "641184f9cde2c77c16ad9083d02b8998c7ebcfb462be68c585ef88f3e37cb2f8"
+            }
+          }
+        },
+        {
+          "quarter": "2026Q2",
+          "first": "2026-04-01",
+          "models": {
+            "equityA": {
+              "training": 158497,
+              "lastSignal": "2025-12-19",
+              "labelEnd": "2026-03-24",
+              "modelSha256": "82b1a9bdcf3ca2d2576fc6348108004ee554f831a3fabfdd823320d4be8a8e45"
+            },
+            "swingA": {
+              "training": 158497,
+              "lastSignal": "2025-12-19",
+              "labelEnd": "2026-03-24",
+              "modelSha256": "b9e4cac260858824e3669f0ec726dc1e994beb723d1a53c0f92f6f650710be65"
+            }
+          }
+        },
+        {
+          "quarter": "2026Q3",
+          "first": "2026-07-01",
+          "models": {
+            "equityA": {
+              "training": 165807,
+              "lastSignal": "2026-03-19",
+              "labelEnd": "2026-06-18",
+              "modelSha256": "6e1286b1e35bdcf82a120d5828815a653a6303fb6fd1e21301df1833cb3139bc"
+            },
+            "swingA": {
+              "training": 165807,
+              "lastSignal": "2026-03-19",
+              "labelEnd": "2026-06-18",
+              "modelSha256": "27b89d43acd4d451071e08a845896275db7c0c9644e7384fd62ed9385832b27e"
+            }
+          }
+        },
+        {
+          "quarter": "2026Q4",
+          "first": "2026-10-01",
+          "models": {
+            "equityA": {
+              "training": 173739,
+              "lastSignal": "2026-06-23",
+              "labelEnd": "2026-09-22",
+              "modelSha256": "ecb6dea5b162ba0e7ced1eddcf652060bb598769d0284e5893a5543522e06333"
+            },
+            "swingA": {
+              "training": 173739,
+              "lastSignal": "2026-06-23",
+              "labelEnd": "2026-09-22",
+              "modelSha256": "3842a78b654892003d21b4ef622234e614522fcdc0ef217dbdf153cabffa0809"
+            }
+          }
+        }
+      ],
+      "latest": {
+        "date": "2026-12-18",
+        "coverage": 613,
+        "plans": 613,
+        "forecastSha256": "f4369e5bb35b9bf76edc94953015bc52689a3714522819a982e5f00f80e8f52f"
+      },
+      "predictionSha256": "5e82f08c3a638e80593e7186d6d99884fab4aec3e982ffd6cc6aa1499dfe6472"
+    },
+    "long": {
+      "period": "long",
+      "days": 252,
+      "records": {
+        "equity": {
+          "design": "A",
+          "all": {
+            "total": 60055,
+            "n": 28990,
+            "pending": 31065,
+            "missing": 0,
+            "sessions": 48,
+            "baseIC": 0.14125551,
+            "candidateIC": 0.15176083,
+            "baseMAE": 39.01092069,
+            "candidateMAE": 39.08418771,
+            "zeroMAE": 39.64165423,
+            "directionPct": 60.64505002,
+            "baseDirectionPct": 59.03070024,
+            "icChange": null,
+            "maeReduction": null
+          },
+          "years": {
+            "2025": {
+              "total": 30204,
+              "n": 28990,
+              "pending": 1214,
+              "missing": 0,
+              "sessions": 48,
+              "baseIC": 0.14125551,
+              "candidateIC": 0.15176083,
+              "baseMAE": 39.01092069,
+              "candidateMAE": 39.08418771,
+              "zeroMAE": 39.64165423,
+              "directionPct": 60.64505002,
+              "baseDirectionPct": 59.03070024
+            },
+            "2026": {
+              "total": 29851,
+              "n": 0,
+              "pending": 29851,
+              "missing": 0,
+              "sessions": 0,
+              "baseIC": null,
+              "candidateIC": null,
+              "baseMAE": null,
+              "candidateMAE": null,
+              "zeroMAE": null,
+              "directionPct": null,
+              "baseDirectionPct": null
+            }
+          },
+          "portfolios": {
+            "standard": {
+              "base": {
+                "status": "complete",
+                "rounds": 1,
+                "from": "2025-01-03",
+                "to": "2026-01-06",
+                "netPct": 97.956288,
+                "maxDrawdownPct": 49.685062,
+                "cagrPct": 97.956288,
+                "sharpe": 1.308009,
+                "trades": 10,
+                "winPct": 70,
+                "expectancyPct": 97.956288,
+                "turnoverPct": 100.58683
+              },
+              "candidate": {
+                "status": "complete",
+                "rounds": 1,
+                "from": "2025-01-03",
+                "to": "2026-01-06",
+                "netPct": 100.977323,
+                "maxDrawdownPct": 48.228506,
+                "cagrPct": 100.977323,
+                "sharpe": 1.383801,
+                "trades": 10,
+                "winPct": 70,
+                "expectancyPct": 100.977323,
+                "turnoverPct": 99.799702
+              },
+              "spy": {
+                "status": "complete",
+                "rounds": 1,
+                "from": "2025-01-03",
+                "to": "2026-01-06",
+                "netPct": 17.513612,
+                "maxDrawdownPct": 18.998904,
+                "cagrPct": 17.513612,
+                "sharpe": 0.928124,
+                "trades": 1,
+                "winPct": 100,
+                "expectancyPct": 17.513612,
+                "turnoverPct": 100.247411
+              }
+            },
+            "double": {
+              "base": {
+                "status": "complete",
+                "rounds": 1,
+                "from": "2025-01-03",
+                "to": "2026-01-06",
+                "netPct": 97.56077,
+                "maxDrawdownPct": 49.685062,
+                "cagrPct": 97.56077,
+                "sharpe": 1.305415,
+                "trades": 10,
+                "winPct": 70,
+                "expectancyPct": 97.56077,
+                "turnoverPct": 100.53698
+              },
+              "candidate": {
+                "status": "complete",
+                "rounds": 1,
+                "from": "2025-01-03",
+                "to": "2026-01-06",
+                "netPct": 100.575769,
+                "maxDrawdownPct": 48.228506,
+                "cagrPct": 100.575769,
+                "sharpe": 1.380964,
+                "trades": 10,
+                "winPct": 70,
+                "expectancyPct": 100.575769,
+                "turnoverPct": 99.749851
+              },
+              "spy": {
+                "status": "complete",
+                "rounds": 1,
+                "from": "2025-01-03",
+                "to": "2026-01-06",
+                "netPct": 17.278819,
+                "maxDrawdownPct": 18.998904,
+                "cagrPct": 17.278819,
+                "sharpe": 0.917977,
+                "trades": 1,
+                "winPct": 100,
+                "expectancyPct": 17.278819,
+                "turnoverPct": 100.197561
+              }
+            },
+            "slippage": {
+              "base": {
+                "status": "complete",
+                "rounds": 1,
+                "from": "2025-01-03",
+                "to": "2026-01-06",
+                "netPct": 97.166043,
+                "maxDrawdownPct": 49.685062,
+                "cagrPct": 97.166043,
+                "sharpe": 1.302818,
+                "trades": 10,
+                "winPct": 60,
+                "expectancyPct": 97.166043,
+                "turnoverPct": 100.485557
+              },
+              "candidate": {
+                "status": "complete",
+                "rounds": 1,
+                "from": "2025-01-03",
+                "to": "2026-01-06",
+                "netPct": 100.175018,
+                "maxDrawdownPct": 48.228506,
+                "cagrPct": 100.175018,
+                "sharpe": 1.378121,
+                "trades": 10,
+                "winPct": 70,
+                "expectancyPct": 100.175018,
+                "turnoverPct": 99.700002
+              },
+              "spy": {
+                "status": "complete",
+                "rounds": 1,
+                "from": "2025-01-03",
+                "to": "2026-01-06",
+                "netPct": 17.044496,
+                "maxDrawdownPct": 18.998904,
+                "cagrPct": 17.044496,
+                "sharpe": 0.907787,
+                "trades": 1,
+                "winPct": 100,
+                "expectancyPct": 17.044496,
+                "turnoverPct": 100.146817
+              }
+            }
+          },
+          "historicalPass": false,
+          "vetoes": [
+            "IC_UNCERTAIN",
+            "MAE",
+            "MAE_UNCERTAIN",
+            "standard:TOO_FEW_ROUNDS",
+            "double:TOO_FEW_ROUNDS",
+            "slippage:TOO_FEW_ROUNDS"
+          ],
+          "forward": {
+            "pairedRounds": 0,
+            "verified": false
+          },
+          "deployment": "KEEP_BASELINE"
+        },
+        "swing": {
+          "design": "A",
+          "all": {
+            "total": 60055,
+            "n": 28990,
+            "pending": 31065,
+            "missing": 0,
+            "sessions": 48,
+            "baseIC": 0.16611552,
+            "candidateIC": 0.16016822,
+            "baseMAE": null,
+            "candidateMAE": 21.16250105,
+            "zeroMAE": 21.6517179,
+            "directionPct": 53.68747844,
+            "baseDirectionPct": null,
+            "icChange": null,
+            "maeReduction": null
+          },
+          "years": {
+            "2025": {
+              "total": 30204,
+              "n": 28990,
+              "pending": 1214,
+              "missing": 0,
+              "sessions": 48,
+              "baseIC": 0.16611552,
+              "candidateIC": 0.16016822,
+              "baseMAE": null,
+              "candidateMAE": 21.16250105,
+              "zeroMAE": 21.6517179,
+              "directionPct": 53.68747844,
+              "baseDirectionPct": null
+            },
+            "2026": {
+              "total": 29851,
+              "n": 0,
+              "pending": 29851,
+              "missing": 0,
+              "sessions": 0,
+              "baseIC": null,
+              "candidateIC": null,
+              "baseMAE": null,
+              "candidateMAE": null,
+              "zeroMAE": null,
+              "directionPct": null,
+              "baseDirectionPct": null
+            }
+          },
+          "portfolios": {
+            "standard": {
+              "base": {
+                "status": "complete",
+                "rounds": 1,
+                "from": "2025-01-03",
+                "to": "2026-01-06",
+                "netPct": -1.952137,
+                "maxDrawdownPct": 11.487601,
+                "cagrPct": -1.952137,
+                "sharpe": -0.070193,
+                "trades": 7,
+                "winPct": 28.571429,
+                "expectancyPct": -2.788768,
+                "turnoverPct": 67.422078,
+                "plan": {
+                  "planned": 10,
+                  "filled": 7,
+                  "expired": 3,
+                  "canceled": 0,
+                  "stop": 5,
+                  "tp1": 5,
+                  "tp2": 2,
+                  "timeExit": 0,
+                  "ambiguous": 1,
+                  "gapStops": 1,
+                  "avgDays": 55.428571,
+                  "avgWinLoss": 1.980691,
+                  "fillPct": 70,
+                  "expiredPct": 30,
+                  "canceledPct": 0,
+                  "tp1Pct": 71.428571,
+                  "tp2Pct": 28.571429,
+                  "stopPct": 71.428571
+                }
+              },
+              "candidate": {
+                "status": "complete",
+                "rounds": 1,
+                "from": "2025-01-03",
+                "to": "2026-01-06",
+                "netPct": -7.717191,
+                "maxDrawdownPct": 12.241158,
+                "cagrPct": -7.717191,
+                "sharpe": -1.063005,
+                "trades": 4,
+                "winPct": 25,
+                "expectancyPct": -19.292977,
+                "turnoverPct": 37.386425,
+                "plan": {
+                  "planned": 10,
+                  "filled": 4,
+                  "expired": 6,
+                  "canceled": 0,
+                  "stop": 3,
+                  "tp1": 1,
+                  "tp2": 1,
+                  "timeExit": 0,
+                  "ambiguous": 0,
+                  "gapStops": 2,
+                  "avgDays": 91,
+                  "avgWinLoss": 0.975993,
+                  "fillPct": 40,
+                  "expiredPct": 60,
+                  "canceledPct": 0,
+                  "tp1Pct": 25,
+                  "tp2Pct": 25,
+                  "stopPct": 75
+                }
+              },
+              "spy": {
+                "status": "complete",
+                "rounds": 1,
+                "from": "2025-01-03",
+                "to": "2026-01-06",
+                "netPct": 17.513612,
+                "maxDrawdownPct": 18.998904,
+                "cagrPct": 17.513612,
+                "sharpe": 0.928124,
+                "trades": 1,
+                "winPct": 100,
+                "expectancyPct": 17.513612,
+                "turnoverPct": 100.247411
+              }
+            },
+            "double": {
+              "base": {
+                "status": "complete",
+                "rounds": 1,
+                "from": "2025-01-03",
+                "to": "2026-01-06",
+                "netPct": -2.088097,
+                "maxDrawdownPct": 11.509053,
+                "cagrPct": -2.088097,
+                "sharpe": -0.080742,
+                "trades": 7,
+                "winPct": 28.571429,
+                "expectancyPct": -2.982996,
+                "turnoverPct": 67.387723,
+                "plan": {
+                  "planned": 10,
+                  "filled": 7,
+                  "expired": 3,
+                  "canceled": 0,
+                  "stop": 5,
+                  "tp1": 5,
+                  "tp2": 2,
+                  "timeExit": 0,
+                  "ambiguous": 1,
+                  "gapStops": 1,
+                  "avgDays": 55.428571,
+                  "avgWinLoss": 1.949277,
+                  "fillPct": 70,
+                  "expiredPct": 30,
+                  "canceledPct": 0,
+                  "tp1Pct": 71.428571,
+                  "tp2Pct": 28.571429,
+                  "stopPct": 71.428571
+                }
+              },
+              "candidate": {
+                "status": "complete",
+                "rounds": 1,
+                "from": "2025-01-03",
+                "to": "2026-01-06",
+                "netPct": -7.781692,
+                "maxDrawdownPct": 12.258336,
+                "cagrPct": -7.781692,
+                "sharpe": -1.073765,
+                "trades": 4,
+                "winPct": 25,
+                "expectancyPct": -19.45423,
+                "turnoverPct": 37.357516,
+                "plan": {
+                  "planned": 10,
+                  "filled": 4,
+                  "expired": 6,
+                  "canceled": 0,
+                  "stop": 3,
+                  "tp1": 1,
+                  "tp2": 1,
+                  "timeExit": 0,
+                  "ambiguous": 0,
+                  "gapStops": 2,
+                  "avgDays": 91,
+                  "avgWinLoss": 0.965672,
+                  "fillPct": 40,
+                  "expiredPct": 60,
+                  "canceledPct": 0,
+                  "tp1Pct": 25,
+                  "tp2Pct": 25,
+                  "stopPct": 75
+                }
+              },
+              "spy": {
+                "status": "complete",
+                "rounds": 1,
+                "from": "2025-01-03",
+                "to": "2026-01-06",
+                "netPct": 17.278819,
+                "maxDrawdownPct": 18.998904,
+                "cagrPct": 17.278819,
+                "sharpe": 0.917977,
+                "trades": 1,
+                "winPct": 100,
+                "expectancyPct": 17.278819,
+                "turnoverPct": 100.197561
+              }
+            },
+            "slippage": {
+              "base": {
+                "status": "complete",
+                "rounds": 1,
+                "from": "2025-01-03",
+                "to": "2026-01-06",
+                "netPct": -2.223785,
+                "maxDrawdownPct": 11.530456,
+                "cagrPct": -2.223785,
+                "sharpe": -0.091354,
+                "trades": 7,
+                "winPct": 28.571429,
+                "expectancyPct": -3.176836,
+                "turnoverPct": 67.358206,
+                "plan": {
+                  "planned": 10,
+                  "filled": 7,
+                  "expired": 3,
+                  "canceled": 0,
+                  "stop": 5,
+                  "tp1": 5,
+                  "tp2": 2,
+                  "timeExit": 0,
+                  "ambiguous": 1,
+                  "gapStops": 1,
+                  "avgDays": 55.428571,
+                  "avgWinLoss": 1.918457,
+                  "fillPct": 70,
+                  "expiredPct": 30,
+                  "canceledPct": 0,
+                  "tp1Pct": 71.428571,
+                  "tp2Pct": 28.571429,
+                  "stopPct": 71.428571
+                }
+              },
+              "candidate": {
+                "status": "complete",
+                "rounds": 1,
+                "from": "2025-01-03",
+                "to": "2026-01-06",
+                "netPct": -7.846064,
+                "maxDrawdownPct": 12.275431,
+                "cagrPct": -7.846064,
+                "sharpe": -1.084494,
+                "trades": 4,
+                "winPct": 25,
+                "expectancyPct": -19.615161,
+                "turnoverPct": 37.333693,
+                "plan": {
+                  "planned": 10,
+                  "filled": 4,
+                  "expired": 6,
+                  "canceled": 0,
+                  "stop": 3,
+                  "tp1": 1,
+                  "tp2": 1,
+                  "timeExit": 0,
+                  "ambiguous": 0,
+                  "gapStops": 2,
+                  "avgDays": 91,
+                  "avgWinLoss": 0.955438,
+                  "fillPct": 40,
+                  "expiredPct": 60,
+                  "canceledPct": 0,
+                  "tp1Pct": 25,
+                  "tp2Pct": 25,
+                  "stopPct": 75
+                }
+              },
+              "spy": {
+                "status": "complete",
+                "rounds": 1,
+                "from": "2025-01-03",
+                "to": "2026-01-06",
+                "netPct": 17.044496,
+                "maxDrawdownPct": 18.998904,
+                "cagrPct": 17.044496,
+                "sharpe": 0.907787,
+                "trades": 1,
+                "winPct": 100,
+                "expectancyPct": 17.044496,
+                "turnoverPct": 100.146817
+              }
+            }
+          },
+          "historicalPass": false,
+          "vetoes": [
+            "IC_UNCERTAIN",
+            "YEAR_IC",
+            "standard:TOO_FEW_ROUNDS",
+            "standard:RETURN",
+            "standard:DRAWDOWN",
+            "SHARPE",
+            "double:TOO_FEW_ROUNDS",
+            "double:RETURN",
+            "double:DRAWDOWN",
+            "slippage:TOO_FEW_ROUNDS",
+            "slippage:RETURN",
+            "slippage:DRAWDOWN"
+          ],
+          "forward": {
+            "pairedRounds": 0,
+            "verified": false
+          },
+          "deployment": "KEEP_BASELINE"
+        }
+      },
+      "audit": [
+        {
+          "quarter": "2025Q1",
+          "first": "2025-01-02",
+          "models": {
+            "equityA": {
+              "training": 85741,
+              "lastSignal": "2023-12-21",
+              "labelEnd": "2024-12-23",
+              "modelSha256": "d00f2b5b2b6f67ef16e6a3883ef7a8998eef9db0929c23b5069567b9dfa7223e"
+            },
+            "swingA": {
+              "training": 85741,
+              "lastSignal": "2023-12-21",
+              "labelEnd": "2024-12-23",
+              "modelSha256": "3c7d3964a69ebcb6a01cfec9d85e4aca05d54a7a3f70f16b39fa2f31c07b6698"
+            }
+          }
+        },
+        {
+          "quarter": "2025Q2",
+          "first": "2025-04-01",
+          "models": {
+            "equityA": {
+              "training": 92848,
+              "lastSignal": "2024-03-20",
+              "labelEnd": "2025-03-24",
+              "modelSha256": "1d81fbdd9e46f6db611ec03e239e25aa938b9ef6d9faf11b382dcf4e61aefb72"
+            },
+            "swingA": {
+              "training": 92848,
+              "lastSignal": "2024-03-20",
+              "labelEnd": "2025-03-24",
+              "modelSha256": "e92486a32643aff7cc3e5eb3ec5e804b2e9adabe31d144fd7346a2b3c0004340"
+            }
+          }
+        },
+        {
+          "quarter": "2025Q3",
+          "first": "2025-07-01",
+          "models": {
+            "equityA": {
+              "training": 99964,
+              "lastSignal": "2024-06-14",
+              "labelEnd": "2025-06-18",
+              "modelSha256": "619194e55c13150caf09962456c1ea017967df9c9048e2ecf8113fc4977ce3a5"
+            },
+            "swingA": {
+              "training": 99964,
+              "lastSignal": "2024-06-14",
+              "labelEnd": "2025-06-18",
+              "modelSha256": "6e2544c1333d32ff1884a40c3af01f236086585ccb58163e27610584d09273b2"
+            }
+          }
+        },
+        {
+          "quarter": "2025Q4",
+          "first": "2025-10-01",
+          "models": {
+            "equityA": {
+              "training": 107694,
+              "lastSignal": "2024-09-18",
+              "labelEnd": "2025-09-22",
+              "modelSha256": "b73d0d89a57a4537c75fb90fb0501252a947a673e0133537739ef61b157d7234"
+            },
+            "swingA": {
+              "training": 107694,
+              "lastSignal": "2024-09-18",
+              "labelEnd": "2025-09-22",
+              "modelSha256": "3911d8c68ef750ac64b5af2e87397bb3572421dcbe235fc5cc7b6a5c038d424b"
+            }
+          }
+        },
+        {
+          "quarter": "2026Q1",
+          "first": "2026-01-02",
+          "models": {
+            "equityA": {
+              "training": 115463,
+              "lastSignal": "2024-12-19",
+              "labelEnd": "2025-12-23",
+              "modelSha256": "7922176c80eab2139c7c10080ec1d5f93e6e81e2399ceca8f8e884b35af7b818"
+            },
+            "swingA": {
+              "training": 115463,
+              "lastSignal": "2024-12-19",
+              "labelEnd": "2025-12-23",
+              "modelSha256": "73e7c4e936cee194abe6b6c4a3e3cfcfb07d253103a8f1fa31e2482451551ba9"
+            }
+          }
+        },
+        {
+          "quarter": "2026Q2",
+          "first": "2026-04-01",
+          "models": {
+            "equityA": {
+              "training": 122650,
+              "lastSignal": "2025-03-20",
+              "labelEnd": "2026-03-23",
+              "modelSha256": "48af00289210ee020e31734a30d0bbcff69700d8fbff07991b7b490798588481"
+            },
+            "swingA": {
+              "training": 122650,
+              "lastSignal": "2025-03-20",
+              "labelEnd": "2026-03-23",
+              "modelSha256": "d23620a06bf9517d12f02c9690a5a979adbf995cbb5fe3dafbd7bf261049a25c"
+            }
+          }
+        },
+        {
+          "quarter": "2026Q3",
+          "first": "2026-07-01",
+          "models": {
+            "equityA": {
+              "training": 129896,
+              "lastSignal": "2025-06-16",
+              "labelEnd": "2026-06-17",
+              "modelSha256": "20b50d3ff0b2f4b250d845407576091dcddf777d0859f522ecf36989cabf7041"
+            },
+            "swingA": {
+              "training": 129896,
+              "lastSignal": "2025-06-16",
+              "labelEnd": "2026-06-17",
+              "modelSha256": "ca7a208f0b4d9567be6193a176d32b714c610599d099c4888cedc3f6c93b4fc8"
+            }
+          }
+        },
+        {
+          "quarter": "2026Q4",
+          "first": "2026-10-01",
+          "models": {
+            "equityA": {
+              "training": 137771,
+              "lastSignal": "2025-09-18",
+              "labelEnd": "2026-09-21",
+              "modelSha256": "c576652ec8b6a43cb2d7f93547ae90cacdd862d8030e683fbc10dc9ff83c5403"
+            },
+            "swingA": {
+              "training": 137771,
+              "lastSignal": "2025-09-18",
+              "labelEnd": "2026-09-21",
+              "modelSha256": "a0f99b0c19fa74c0ae9dc991e637bc23fb0f0c9ebbf1fd9afcc4a0a896f8a083"
+            }
+          }
+        }
+      ],
+      "latest": {
+        "date": "2026-12-18",
+        "coverage": 612,
+        "plans": 612,
+        "forecastSha256": "14072127cd9d0942748cf4c01cbf472fe195f8c9bced77789d635637432c3c7f"
+      },
+      "predictionSha256": "13a3a2eef9db723de5e6774ffc486c8d485e0457136dee2aeaafca23873bf6a8"
+    }
+  }
+}

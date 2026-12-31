@@ -1,0 +1,21 @@
+{
+  "day": "2026-12-29",
+  "issuedAt": "2026-12-29T21:11:06.971Z",
+  "entry": "2026-12-30",
+  "maturity": {
+    "short": "2027-01-21",
+    "medium": "2027-04-01",
+    "long": "2027-12-30"
+  },
+  "preliminary": true,
+  "source": "Yahoo Finance",
+  "weightsSha256": "132e312d546476b3014d9116db0a3bc786dbc21a6a251411f6628b3585aa4f78",
+  "studySha256": "8176dfd5a7c4977dd7c57873132392d7159fb5990d4e2716fa8fa324e77750b6",
+  "signalSha256": "78e014920393b25f75ed105473a6dda4d1dda4f5ffb7a80c9d08c727ccffc8ae",
+  "fetchedAt": "2026-12-29T21:01:46.326Z",
+  "counts": {
+    "short": 598,
+    "medium": 595,
+    "long": 594
+  }
+}
