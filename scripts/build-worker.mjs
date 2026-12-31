@@ -17,3 +17,8 @@ await build({
   entryPoints:['backend/live/worker.mjs'],outfile:'scratchpad/worker.mjs',
   platform:'neutral',format:'esm',target:'es2022',bundle:true,minify:true,charset:'utf8',external:['npm:*']
 });
+
+await build({
+  entryPoints:['backend/private-desk/worker.mjs'],outfile:'scratchpad/private-desk.mjs',
+  platform:'neutral',format:'esm',target:'es2022',bundle:true,minify:true,charset:'utf8',external:['npm:*']
+});

@@ -63,6 +63,7 @@ async function worker(options){
             regularMarketTime:options.now/1000,range:'1d',dataGranularity:'5m'}};
         })};
         case 'wzy_close_review':return {data:null};
+        case 'wzy_analytics_inputs':return {data:listings.slice(args.offset_rows,args.offset_rows+20).map(staged)};
         case 'wzy_close_inputs':return {data:symbols.slice(args.offset_rows,args.offset_rows+20).map(s=>options.missing===s.ticker?{ticker:s.ticker,payload:null}:staged(s))};
         default:throw Error('Unknown RPC');
       }
@@ -155,6 +156,10 @@ test('Bundled worker publishes independent public and private files accepted by 
   assert.equal(calls.filter(([k])=>k==='wzy_close_inputs').length,31);
   assert.ok(files.has('wzytrade-research-private/forward/'+today+'/r1.json'));
   assert.equal(read('state.json','wzytrade-research-private').asOf,today);
+  assert.equal(read('risk.json').asOf,today);
+  assert.ok(read('risk.json').names.length>600);
+  assert.equal(read('charts.json').dates.length,64);
+  assert.equal((await request('analytics')).status,503);
   const digest=await request('reports');
   const data=await digest.json();
   assert.equal(digest.status,200,data.reason);
@@ -192,6 +197,10 @@ test('Pre-open repair adds only missing signals and leaves the first prediction 
   assert.equal(response.status,200,result.reason);
   const amended=read('close.json');
   assert.deepEqual(amended.amendment.added,['TSM']);
+  assert.equal(read('charts.json').revision,2);
+  assert.equal(read('risk.json').input,amended.version.inputSha256);
+  assert.ok(read('risk.json').names.includes('TSM'));
+  assert.equal(Object.keys(read('models/latest-risk.json','wzytrade-research-private').values).length,0);
   assert.equal(amended.revision,2);
   assert.equal(amended.horizons.short.count,old.horizons.short.count+1);
   assert.ok(amended.horizons.short.rows.TSM);
@@ -200,6 +209,12 @@ test('Pre-open repair adds only missing signals and leaves the first prediction 
   assert.equal(files.get('wzytrade-live-public/forward.json'),forward);
   assert.equal((await request('repair')).status,200);
   assert.equal(read('close.json').revision,2);
+  const metrics=await request('analytics');
+  assert.equal(metrics.status,200);
+  assert.equal(read('charts.json').revision,2);
+  assert.ok(read('risk.json').names.includes('TSM'));
+  assert.deepEqual(read('close.json'),amended);
+  assert.equal(files.get('wzytrade-live-public/forward.json'),forward);
   options.now=Date.parse('2026-12-21T14:30:00Z');
   assert.equal((await request('repair')).status,503);
 });

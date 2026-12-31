@@ -68,16 +68,31 @@ export function digestWindows(history,doc,forward,plans,nextDay){
   return {list,windows};
 }
 
+// Keep a bounded index of completed periods in the daily summary. The
+// immutable per-period file remains the full archive, including decisions.
+export function previousWindows(last,day){
+  const archive={};
+  for(const key of ['week','month']){
+    const latest=last?.windows?.[key];
+    const items=last?.archive?.[key]??[];
+    archive[key]=latest?.final&&latest.to<day
+      ?[latest,...items.filter(r=>r.to<latest.from)].slice(0,12):items;
+  }
+  return archive;
+}
+
 export async function publishReport(store,summary){
   const {asOf,windows}=summary;
   const current=await store.read('performance.json');
-  if(current?.asOf>asOf)throw Error('Report regression');
+  if(current?.asOf>asOf||current?.asOf===asOf&&(current.revision>summary.revision||
+     current.revision===summary.revision&&current.input!==summary.input))throw Error('Report regression');
   for(const [period,values] of Object.entries(windows)){
     if(!values.final)continue;
     const path='reports/'+period+'/'+values.name+'.json';
     const old=await store.read(path);
     if(!old)await store.write(path,{schema:1,asOf,period,values,decisions:summary.decisions},{once:true});
-    else if(old.asOf!==asOf||old.period!==period)throw Error('Conflicting report');
+    else if(old.asOf!==asOf||old.period!==period||JSON.stringify(old.values)!==JSON.stringify(values))
+      throw Error('Conflicting report');
   }
   // If a model switch is requested, the public head must already match the
   // signal's date, original input and successful end-of-day calculation.

@@ -26,16 +26,20 @@ const online=process.argv.includes('--online');
 const feeds=['wzytrade-daily-public/daily.json','wzytrade-live-public/market.json','wzytrade-live-public/close.json']
   .map(path=>'https://yrxbzteencnzfxtiwvwf.supabase.co/storage/v1/object/public/'+path);
 const frames=online?"'self' https://www.tradingview-widget.com":"'self'";
-for(const name of ['health.json','forward.json','trends.json','manifest.json','history/'])
+for(const name of ['health.json','forward.json','trends.json','charts.json','risk.json','performance.json','manifest.json','history/'])
   feeds.push(feeds[2].replace('close.json',name));
+feeds.push('https://yrxbzteencnzfxtiwvwf.supabase.co/functions/v1/wzy-notify-v31');
 const reads=online?feeds.join(' '):"'none'";
 const out=`<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; font-src data:; frame-src ${frames}; connect-src ${reads}; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob: 'self'; manifest-src 'self'; worker-src 'self'; font-src data:; frame-src ${frames}; connect-src ${reads}; base-uri 'none'; form-action 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="WzyTrade"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="`+data('out/apple-touch-icon.png','image/png')+`">
 <meta name="theme-color" content="#0b1018"><meta name="color-scheme" content="dark"><link rel="icon" href="`+JSON.stringify(icon).slice(1,-1)+`">
 <title>WzyTrade｜美股策略研究與模擬投組</title><meta name="description" content="互動式量化研究作品，查看美股行情、盤後統計、逐年驗證和模擬投組。">
 <style>`+css+`</style></head><body><div id="root"><noscript>請開啟 JavaScript 使用互動式研究工作台。</noscript></div>
-<script>if(new URLSearchParams(location.search).get('view')==='cases'){
+<script>if(location.protocol==='https:'){
+const link=document.createElement('link');link.rel='manifest';link.href='./manifest.webmanifest';document.head.append(link);
+}
+if(new URLSearchParams(location.search).get('view')==='cases'){
 const view=document.createElement('iframe');view.title="工程案例集";view.style="position:fixed;inset:0;width:100%;height:100%;border:0";view.srcdoc=`+JSON.stringify(txt('public/cases.html')).replaceAll('<','\\u003c')+`;document.body.append(view);
 }else{`+js+`}</script><!--\n`+notices+`\n--></body></html>`;
 const checked=feeds.reduce((html,url)=>html.replaceAll(url,''),out);

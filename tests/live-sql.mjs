@@ -46,7 +46,7 @@ test('SQL scheduling, role grants, repair and retention boundaries',async()=>{
       select d::date,(d||'T09:30:00')::timestamp at time zone 'America/New_York',
         (d||case when d='2026-11-27' then 'T13:00:00' else 'T16:00:00' end)::timestamp at time zone 'America/New_York'
       from unnest($1::text[]) d`,[universe.dates.slice(-260)]);
-    for(let pass=0;pass<2;pass++)for(const name of ['scratchpad/queue','backend/live/quotes','backend/live/recovery','backend/live/stage','backend/live/schedule']){
+    for(let pass=0;pass<2;pass++)for(const name of ['scratchpad/queue','backend/live/quotes','backend/live/recovery','backend/live/analytics','backend/private-desk/boxes','backend/live/stage','backend/live/schedule']){
       const sql=readFileSync(name+'.sql','utf8').replace(/\b(now|clock_timestamp)\(\)/g,'public.fixture_clock()');
       await execute(sql);
     }
@@ -55,7 +55,8 @@ test('SQL scheduling, role grants, repair and retention boundaries',async()=>{
     for(const role of ['anon','authenticated']){
       await execute('set role '+role);
       for(const sql of ['select * from public.wzy_quote_inputs()', "select * from public.wzy_close_inputs('2026-12-18',0)",
-                        "select public.wzy_live_start('market','2026-12-18')", 'select wzy_private.repair_close()','select * from wzy_private.runs'])
+                        "select public.wzy_live_start('market','2026-12-18')", 'select wzy_private.repair_close()','select * from wzy_private.runs','select * from wzy_private.boxes',
+                        "select * from public.wzy_reserve_push('2026-12-18')", "select public.wzy_exchange_box('read','ledger','a',0,null)"])
         await assert.rejects(first(sql),/permission denied/);
       await execute('reset role');
     }
@@ -148,19 +149,65 @@ test('SQL scheduling, role grants, repair and retention boundaries',async()=>{
     await execute('reset role');
     await job('wzy-horizons-publish');
     assert.equal((await first("select count(*) n from net.posted where mode='close'")).n,1);
+    // The public close stays up during a derived-file outage. Limit
+    // same-input retries to two extra attempts and reset on fresh data.
+    await execute("update wzy_private.runs set reason='ANALYTICS_UNAVAILABLE' where mode='close' and target='2026-12-18'");
+    await job('wzy-horizons-publish');
+    assert.equal((await first("select count(*) n from net.posted where mode='close'")).n,2);
+    for(let i=0;i<2;i++){
+      const retry=(await first(start)).lease;
+      await first("select public.wzy_live_finish($1,'degraded','STUDY_UNAVAILABLE',array[616],array[]::text[])",[retry.token]);
+    }
+    await job('wzy-horizons-publish');
+    assert.equal((await first("select count(*) n from net.posted where mode='close'")).n,2);
+    await execute('set role service_role');
+    const exchange=async(action,box,revision,packet=null)=> (await first('select public.wzy_exchange_box($1,$2,$3,$4,$5) data',
+      [action,box,'f'.repeat(64),revision,packet])).data;
+    const packet={iv:'a'.repeat(16),data:'b'.repeat(48)};
+    assert.equal((await exchange('read','ledger',0)).state,'absent');
+    assert.equal((await exchange('put','ledger',0,{...packet,trades:[]})).state,'invalid');
+    assert.equal((await exchange('put','ledger',0,packet)).revision,1);
+    assert.deepEqual((await exchange('read','ledger',0)).packet,packet);
+    assert.equal((await exchange('put','ledger',0,packet)).state,'conflict');
+    assert.equal((await exchange('put','ledger',1,packet)).state,'busy');
+    assert.equal((await exchange('read','push',0)).state,'absent');
+    assert.equal((await exchange('put','push',0,packet)).revision,1);
+    assert.equal((await exchange('read','push',0)).packet,null);
+    const reserve=async()=>first("select count(*) n from public.wzy_reserve_push('2026-12-18')");
+    await execute('reset role');
+    assert.equal((await first("select count(*) n from net.posted where mode='dispatch'")).n,0);
+    await job('wzy-horizons-publish');
+    assert.equal((await first("select count(*) n from net.posted where mode='dispatch'")).n,1);
+    await execute('set role service_role');
+    assert.equal((await reserve()).n,1);
+    assert.equal((await reserve()).n,0);
+    const done=async rev=>first("select public.wzy_finish_push($1,$2,'2026-12-18','processed',$3) done",['f'.repeat(64),rev,packet]);
+    assert.equal((await done(99)).done,false);
+    assert.equal((await done(1)).done,true);
+    assert.equal((await reserve()).n,0);
+    await execute('reset role');
     await at('2026-12-18T22:02:00Z');
+    await execute('set role service_role');
+    assert.equal((await exchange('put','ledger',1,packet)).revision,2);
+    assert.equal((await exchange('remove','ledger',1)).state,'conflict');
+    assert.equal((await exchange('remove','ledger',2)).state,'removed');
+    assert.equal((await exchange('read','ledger',0)).state,'absent');
+    assert.equal((await exchange('remove','push',1)).state,'removed');
+    await execute('reset role');
     assert.equal((await first('select wzy_private.stage() n')).n,1);
     assert.equal((await first("select attempts from wzy_private.input where ticker='A'")).attempts,2);
     await at('2026-12-18T22:10:00Z');
     await job('wzy-horizons-publish');
-    assert.equal((await first("select count(*) n from net.posted where mode='close'")).n,2);
+    assert.equal((await first("select count(*) n from net.posted where mode='close'")).n,3);
     const pending=(await first(start)).lease;
     await at('2026-12-18T22:14:00Z');
-    assert.equal((await first(start)).lease.attempts,3);
+    const resumed=(await first(start)).lease;
+    assert.equal(resumed.attempts,5);
+    assert.equal((await finish(resumed.token)).done,true);
     assert.equal((await first('select reason from wzy_private.runs where id=$1',[pending.token])).reason,'WORKER_TIMEOUT');
     await at('2026-12-19T03:00:01Z');
     await job('wzy-horizons-publish');
-    assert.equal((await first("select count(*) n from net.posted where mode='close'")).n,2);
+    assert.equal((await first("select count(*) n from net.posted where mode='close'")).n,3);
     await execute("insert into public.market_sessions values ('2026-12-21','2026-12-21 14:30+00','2026-12-21 21:00+00')");
     await execute("update wzy_private.input set reason='MISSING_CLOSE' where ticker='A'");
     await at('2026-12-19T11:02:00Z');
@@ -177,7 +224,17 @@ test('SQL scheduling, role grants, repair and retention boundaries',async()=>{
     assert.deepEqual(await staged(),{n:2,backups:1,attempts:2});
     await at('2026-12-19T13:02:00Z');
     assert.equal((await first('select wzy_private.repair_close() n')).n,0);
+    const stageChart=async()=> (await first("select wzy_private.stage_analytics('2026-12-18') n")).n;
+    assert.equal(await stageChart(),35);
+    assert.equal(await stageChart(),0);
+    await execute('set role service_role');
+    assert.equal((await first("select count(*) n from public.wzy_analytics_inputs('2026-12-18',0)")).n,20);
+    await execute('reset role');
+    assert.equal((await first("select has_function_privilege('anon','public.wzy_analytics_inputs(date,int)','execute') ok")).ok,false);
+    await at('2026-12-19T13:03:00Z');
+    assert.equal(await stageChart(),35);
     await at('2026-12-21T14:30:00Z');
+    assert.equal(await stageChart(),0);
     assert.equal((await first('select wzy_private.repair_close() n')).n,0);
   }finally{
     await db.close();

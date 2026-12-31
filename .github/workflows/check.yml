@@ -36,3 +36,4 @@ jobs:
           npm run test:desk
           npm run test:desk -- --next
           npm run test:publication
+          npm run test:insights

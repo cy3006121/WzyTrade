@@ -82,7 +82,7 @@ export function MarketMap({feed}:{feed:Official}){
   const currentDoc=feed.model.data;
   const outdated=!!latest&&(!currentDoc||currentDoc.asOf<latest.asOf||
     currentDoc.asOf===latest.asOf&&(currentDoc.revision??0)<(latest.revision??0));
-  const detail=useHeatmapModel(view!=='sector'&&(!currentDoc||outdated));
+  const detail=useHeatmapModel(view!=='sector'&&(!currentDoc||outdated),feed.health);
   const doc=outdated?detail.data:currentDoc??detail.data;
   useEffect(()=>more(60),[filter,search,view]);
   const stocks=listings.filter(s=>(filter===''||s.sector===filter)&&

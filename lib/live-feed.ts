@@ -8,7 +8,7 @@ export const marketUrl = 'https://yrxbzteencnzfxtiwvwf.supabase.co/storage/v1/ob
 export const closeUrl = 'https://yrxbzteencnzfxtiwvwf.supabase.co/storage/v1/object/public/wzytrade-live-public/close.json';
 const stocks = new Set(names.map(s=>s.ticker));
 type Group = {count:number;total:number;up:number;down:number;flat:number;changePct:number|null;at:string|null};
-export const publicResource=(name:'health.json'|'forward.json'|'manifest.json'|'trends.json')=>closeUrl.replace('close.json',name);
+export const publicResource=(name:'health.json'|'forward.json'|'manifest.json'|'trends.json'|'performance.json'|'charts.json'|'risk.json')=>closeUrl.replace('close.json',name);
 export type Quality={grade:'full'|'minor'|'partial'|'limited';fresh:number;delayed:number;stale:number;
   missing:string[];delayedSymbols:string[];staleSymbols:string[];p50Sec:number;p95Sec:number;unchangedCycles:number;weakSectors:string[]};
 export type Market = {asOf:string; updatedAt:string; openAt:string; closeAt:string; source:string; groups:Record<string,Group>;quality?:Quality};

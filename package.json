@@ -1,6 +1,6 @@
 {
   "name": "wzytrade",
-  "version": "2.7.0",
+  "version": "3.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -23,6 +23,7 @@
     "challenger:settle": "node research/challenger/maturity.mjs",
     "lifecycle:verify": "node --max-old-space-size=4096 research/lifecycle/replay.mjs --verify",
     "build:worker": "node scripts/build-worker.mjs",
+    "test:insights": "node tests/insights.e2e.cjs",
     "test:desk": "node tests/desk-v27.e2e.cjs",
     "test:publication": "node tests/publication.e2e.cjs",
     "test:live": "node tests/live.e2e.cjs",

@@ -113,6 +113,7 @@ export function MarketTrends({model,market,lean}:{model:Official['model'];market
       </div>
     </div>
     <p className="wm-method">{current?publication.data?.source:'Yahoo Finance'} 歷史日線 · 取股票池內近 63 日行情完整的 {pool.count} 檔，每日等權計算，未含股息。
+      {current&&'個股補發時沿用原指數成分，歷史走勢檔數可能少於最新行情。'}
       {market&&'單日漲跌只統計有當日報價和前收的股票，可能延遲。'}產業走勢與 ETF 報價分開顯示。</p>
   </div>;
 }

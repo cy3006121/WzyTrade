@@ -51,7 +51,7 @@ export const unresolved=doc=>Object.fromEntries(Object.entries(doc.issues??{}).f
 // Preserve every existing prediction, the original cohort for the 64-day
 // descriptive index, and all settlement records. The hash commits to the
 // parent revision and the added inputs, not an imaginary full market panel.
-export async function supplement(current,calendar,read,now) {
+export async function supplement(current,calendar,read,now,accepted=()=>{}) {
   const dates=calendar.map(r=>r.session_date),target=dates.at(-1);
   const closeTime=Date.parse(calendar.at(-1)?.closes_at);
   if(!current?.revision||current.asOf!==target||current.source!=='Yahoo Finance'||
@@ -110,5 +110,6 @@ export async function supplement(current,calendar,read,now) {
     stockAnalysis:[...new Set([...(current.amendment?.stockAnalysis??[]),...alternate.filter(t=>added.includes(t))])],
     nasdaq:[...new Set([...(current.amendment?.nasdaq??[]),...secondary.filter(t=>added.includes(t))])]};
   doc.version.inputSha256=await hash([current.version.inputSha256,version.inputSha256,doc.amendment]);
+  accepted(Object.fromEntries(added.map(t=>[t,histories[t]])));
   return doc;
 }

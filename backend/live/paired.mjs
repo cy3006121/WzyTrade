@@ -93,11 +93,18 @@ export async function issueDay(state,data,doc,clock){
         treeScore(tree.models[p].equity,r.B),treeScore(tree.models[p].swing,r.B)];
       if(sample)tuple.push(r.x);
       record.rows.push(tuple);
-      predictions[p][r.ticker]=tasks.map(k=>[r.pred[k+'V4'],classify(r,k,models[k])]);
+      const terms=r.x.map((x,i)=>[i,x*models.equity.beta[i]]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
+      predictions[p][r.ticker]=tasks.map(k=>k==='equity'
+        ?[r.pred.equityV4,classify(r,k,models[k]),terms.slice(0,3)]
+        :[r.pred.swingV4,classify(r,k,models[k])]);
     }
     record.chosen.base=rows.filter(r=>r.h1>0)
       .sort((a,b)=>b.h1-a.h1||a.ticker.localeCompare(b.ticker,'en')).slice(0,10).map(r=>r.ticker);
     for(const task of tasks)record.chosen[task]=select(rows,task,models[task]).map(x=>x.ticker);
+    // A separately locked prospective control. It is never a candidate
+    // for promotion and cannot authorize or veto an H4/S4 switch.
+    record.control=Object.fromEntries(tasks.map((k,j)=>[k,record.rows.filter(a=>a[4+j]>0)
+      .sort((a,b)=>b[4+j]-a[4+j]||a[0].localeCompare(b[0],'en')).slice(0,10).map(a=>a[0])]));
     signal.periods[p]=record;
     signal.regime=rows[0].regime;
   }
@@ -169,6 +176,26 @@ export function settleDay(stream,p,data,doc,issue,original,nextOpen){
           path[side]=extendPath(path[side],ledger);
         }
       }
+    }
+  }
+  if(q.rebalance){
+    stream.control??={};
+    for(const k of tasks){
+      const state=stream.control[k]??={missing:0,paths:{}};
+      const names=q.control?.[k];
+      if(!names||names.length>10||new Set(names).size!==names.length||names.some(t=>!prices.has(t))){
+        state.missing++;continue;
+      }
+      if(state.missing)continue;
+      const next={};
+      try{
+        for(const [cost,rates] of Object.entries(costs)){
+          const schedule=[{t,choices:{ridge:names.map(ticker=>({ticker,levels:prices.get(ticker)}))}}];
+          next[cost]=extendPath(state.paths[cost],simulate(data,schedule,days,
+            {...rates,strategy:k==='equity'?'ridge':'swing'}));
+        }
+        state.paths=next;
+      }catch{state.missing++}
     }
   }
   stream.closed++;stream.lastExit=end;

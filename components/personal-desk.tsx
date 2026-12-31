@@ -11,6 +11,8 @@ import type {Official} from './use-official';
 import {Levels,ReadStatus,TrackedLevels,migrateTools,rules,terms,toolsTemporary,update,useTools} from './analysis-tools';
 import {SectionHeading} from './interface';
 import {Directory,listings,searchListings} from './listings';
+import {PlanMonitor} from './plan-monitor';
+import {BackgroundAlerts} from './background-alerts';
 import {PersonalPortfolio} from './personal-portfolio';
 
 type Models=typeof horizons;
@@ -59,14 +61,15 @@ function Signals({models,period}:{models:Models;period:Period}){
   const ranked=useMemo(()=>rankedPlans(models,period),[models,period]);
   const matches=new Set(searchListings(query).map(s=>s.ticker));
   const rows=ranked.filter(({rank,row,ticker})=>matches.has(ticker)&&
-    (filter==='all'||(filter==='top'?rank<=10&&row.prediction>0:pinned.includes(ticker))));
+    (filter==='all'||(filter==='top'?(row.swing?row.swing.selected:rank<=10&&row.prediction>0):pinned.includes(ticker))));
   const series=models[period];
+  const swing=ranked.some(x=>x.row.swing);
   return <>
     <Periods models={models} period={period} track={false}/>
-    <p>依預測超額報酬排序，負值代表預期落後 SPY。價位依歷史波幅推算，僅供觀察。</p>
+    <p>{swing?'S4 · 依預測波段淨報酬排序。通過流動性、風險、校準與產業限制才納入候選。':'P1 · 依預測超額報酬排序，負值代表預期落後 SPY。'}價位依歷史波幅推算，僅供觀察。</p>
     <div className="wp-controls">
       <select aria-label="候選範圍" value={filter} onChange={e=>{setFilter(e.target.value);show(10)}}>
-        <option value="top">正值前十名</option><option value="all">所有可用計畫</option><option value="pins">只看收藏</option>
+        <option value="top">{swing?'本期入選':'正值前十名'}</option><option value="all">所有可用計畫</option><option value="pins">只看收藏</option>
       </select>
       <input aria-label="篩選計畫" type="search" value={query} maxLength={72} placeholder="代號或公司名稱"
         onChange={e=>{setQuery(e.target.value);show(10);if(filter==='top')setFilter('all')}}/>
@@ -77,10 +80,11 @@ function Signals({models,period}:{models:Models;period:Period}){
         <div className="wp-row">
           <div><small>第 {rank} 名　{symbols.get(ticker)?.sector}</small>
             <h2><a className="wp-symbol" href={detail(ticker,period)}>{ticker} ↗</a></h2></div>
-          <div className="wp-score"><Prediction value={row.prediction}/><small>百分點</small></div>
+          <div className="wp-score"><Prediction value={row.prediction}/><small>{row.swing?'波段淨報酬 %':'百分點'}</small></div>
         </div>
         <p>{symbols.get(ticker)?.name} · 參考價 {price(plan.close)}</p>
         <Levels plan={plan}/>
+        {row.swing&&<small>{row.swing.selected?'本期入選':'未納入本期組合'} · 歷史誤差參考 {row.swing.band.toFixed(2)}%</small>}
         <p>年化波動 {row.volatility.toFixed(2)}%　最大回撤幅度 {row.drawdown.toFixed(2)}%</p>
         {row.volatility*Math.sqrt(series.days/252)>=25&&<small className="wp-warning">本期估計波幅達 25% 上限，實際風險可能更高。</small>}
         <PlanActions plan={plan}/>
@@ -97,6 +101,7 @@ function Tracking({models,period}:{models:Models;period:Period}){
   return <>
     <Periods models={models} period={period} track/>
     <p>從建立日收盤起觀察 {models[period].days} 個交易日。逐筆比對最新模型參考價，未推定盤中觸價或成交。實際成交另記於<a href="#portfolio">我的持股</a>。</p>
+    <PlanMonitor models={models} plans={saved}/>
     <div className="wp-grid">{saved.map(plan=>
       <article className="wp-card" key={planId(plan)}>
         <div className="wp-row"><a className="wp-symbol" href={detail(plan.ticker,period)}>{plan.ticker} ↗</a>
@@ -145,7 +150,8 @@ function Alerts({models,feed}:{models:Models;feed:Official}){
   }
   const days=models.short.historyDays;
   return <>
-    <p>網頁開啟時核對盤後推論。只會在本機顯示，不會寄信或推送。切換同一檔、同一期的條件會重設提醒。</p>
+    <p>網頁開啟時核對盤後推論。提醒預設在本機顯示，可另選背景通知。切換同一檔、同一期的條件會重設提醒。</p>
+    <BackgroundAlerts models={models} reminders={reminders}/>
     {days?.length?<p>可補查最近 {days.length} 份發布，最早至 {days.at(-1)}。缺漏或更早的日期可能漏報。</p>:
       <p>目前僅能檢查已載入的預測，無法保證補齊離線期間的全部變化。</p>}
     {models.short.historyIncomplete&&<p className="wp-warning">部分歷史發布缺漏，僅依可用資料比對。</p>}
@@ -214,7 +220,7 @@ export default function PersonalDesk({active,period,feed}:{active:keyof typeof t
     {active==='alerts'&&<Alerts models={models} feed={feed}/>}
     {active==='portfolio'&&<PersonalPortfolio models={models}/>}
     {active!=='demo'&&active!=='portfolio'&&<p className={toolsTemporary()?'wp-warning':''}>
-      {toolsTemporary()?'無法存取本機儲存空間，重新載入將清除本次變更。':'收藏、提醒與追蹤僅儲存在此瀏覽器，清除網站資料後將移除。'}
+      {toolsTemporary()?'無法存取本機儲存空間，重新載入將清除本次變更。':'收藏、提醒與追蹤預設保存在此瀏覽器。已設定的雲端訂閱請另外取消。'}
     </p>}
   </section>;
 }

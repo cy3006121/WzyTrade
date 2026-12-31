@@ -2,7 +2,7 @@ import {shareRatio,type Basis} from './analysis-tools';
 import scope from './watch-scope.json';
 
 export type Trade={
-  id:number; ticker:string; date:string; side:'buy'|'sell'; quantity:number; price:number; fee:number;
+  id:number; ticker:string; date:string; side:'buy'|'sell'; quantity:number; price:number; fee:number; plan?:string;
 };
 type Position={
   ticker:string; quantity:number; cost:number; realized:number; reference:number|null;
@@ -20,6 +20,11 @@ function validDay(value:string) {
   return date.getUTCDay()>0&&date.getUTCDay()<6&&date.toISOString().slice(0,10)===value;
 }
 export function validTrade(row:Trade) {
+  if(row?.plan!==undefined){
+    if(typeof row.plan!=='string')return false;
+    const [symbol,horizon,day,...rest]=row.plan.split('/');
+    if(rest.length||symbol!==row.ticker||!['short','medium','long'].includes(horizon)||!validDay(day)||day>=row.date)return false;
+  }
   return row&&Number.isSafeInteger(row.id)&&row.id>0&&symbols.has(row.ticker)&&validDay(row.date)&&
     ['buy','sell'].includes(row.side)&&[row.quantity,row.price,row.fee].every(x=>Number.isFinite(x)&&x<=1e12)&&
     row.quantity>=1e-8&&row.price>0&&row.fee>=0&&row.quantity*row.price+row.fee<=Number.MAX_SAFE_INTEGER;
@@ -114,7 +119,13 @@ export function validateChange(before:Trade[],after:Trade[],basis:Basis,id:numbe
   const old=before.find(t=>t.id===id);
   const next=after.find(t=>t.id===id);
   if(next&&(!validTrade(next)||!sessionDates(basis).includes(next.date)))
-    return '請確認成交股數、價格與費用，並選擇可查的交易日。';
+    return '請確認成交數字並選擇可查的交易日，關聯成交須晚於計畫建立日。';
+  for(const plan of new Set([old?.plan,next?.plan])){
+    if(!plan)continue;
+    const matches=after.filter(t=>t.plan===plan);
+    const [h]=account(matches,basis,()=>null).holdings;
+    if(h&&'paused' in h)return '關聯計畫 · '+pauses[h.paused];
+  }
   const affected=after.filter(t=>t.ticker===old?.ticker||t.ticker===next?.ticker);
   const {holdings}=account(affected,basis,()=>null);
   for(const item of holdings){
