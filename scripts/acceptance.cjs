@@ -135,7 +135,7 @@ function validateMarket(api,raw,window,now) {
 }
 
 // Duplicate polls are expected. A timestamp-only update breaks the streak,
-// as does an extended publication gap. Do not count the initial observation.
+// as does an interval outside the backend's 3–8 minute audit window.
 function progress(previous,current,streak) {
   if(!previous)return {streak:0,changed:0};
   const elapsed=Date.parse(current.updatedAt)-Date.parse(previous.updatedAt);
@@ -145,7 +145,7 @@ function progress(previous,current,streak) {
     return {streak,changed:0};
   }
   const changed=sectors.filter(({id})=>previous.groups[id].changePct!==current.groups[id].changePct).length;
-  return {changed,streak:changed&&elapsed<=8*minute?streak+1:0};
+  return {changed,streak:changed&&elapsed>=3*minute&&elapsed<=8*minute?streak+1:0};
 }
 
 // A minute poll may return the very same 5-minute publication. Its oldest
@@ -164,10 +164,63 @@ function watchMarket(api,raw,window,now,previous,legacy=false) {
   check((tape.quality?.unchangedCycles??0)<2,'行情連續多批未變');
   const duplicate=previous?.tape.updatedAt===tape.updatedAt;
   const state=progress(previous?.tape,tape,previous?.streak??0);
-  const eligible=duplicate?previous.eligible:!status.stale;
+  const eligible=duplicate?previous.eligible:!status.stale&&(legacy||tape.quality.p50Sec<=300);
   const streak=eligible&&previous?.eligible?state.streak:0;
-  return {tape,duplicate,eligible,streak,changed:state.changed,oldestSec:Math.ceil(status.age/1000),
+  const observed=!eligible?[]:duplicate?previous.observed:
+    [...(streak?previous.observed:[]),tape].slice(-3);
+  return {tape,duplicate,eligible,observed,streak,changed:state.changed,oldestSec:Math.ceil(status.age/1000),
     tradeWarning:status.stale};
+}
+
+// A live browser pass needs the *same* three good, consecutive batches in
+// the independent server readback. An earlier good streak cannot vouch for
+// a newer broken one. Only a not-yet-written tail may be retried.
+async function verifyObserved(api,observed,health,deadline,read,now=Date.now,
+  wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))){
+  check(observed?.length===3,'缺少三輪畫面觀察');
+  const {evidence}=await import('../backend/live/monitor.mjs');
+  const last=observed.at(-1),day=last.asOf,session=api.sessionTimes(day);
+  const expires=Math.min(deadline,now()+45_000);
+  check(session&&observed.every(t=>t.asOf===day)&&health?.market?.asOf===day&&
+    health.market.status==='ok','盤中觀察日期或狀態不符');
+  for(let attempt=0;attempt<5;attempt++){
+    const remaining=expires-now();
+    check(remaining>0,'等候本批雲端回讀逾時');
+    const report=await read(attempt,Math.min(remaining,10_000));
+    check(now()<expires,'盤中驗收超過時限');
+    if(report!==null){
+      const result=evidence(report,session,now());
+      check(equal(result,report.summary),'雲端回讀統計不符');
+      const rows=report.samples;
+      if(Date.parse(rows.at(-1).at)>=Date.parse(last.updatedAt)){
+        const end=rows.findIndex(r=>r.at===last.updatedAt);
+        check(end>=2,'缺少本批或前兩批雲端回讀');
+        const samples=rows.slice(end-2,end+1);
+        check(samples.every((r,i)=>r.at===observed[i].updatedAt&&r.state==='OK'&&
+          equal(r.sectors,sectors.map(({id})=>observed[i].groups[id].changePct)))&&
+          samples[2].checkedAt===health.market.checkedAt,'網頁與雲端的三輪行情不符');
+        check(evidence({schema:1,asOf:day,samples},session,now()).best===2,'三輪回讀間隔或漲跌變動未達標');
+        return samples.map(r=>r.at);
+      }
+    }
+    if(attempt===4)break;
+    const ms=1500*2**attempt;
+    check(now()+ms<expires,'等候本批雲端回讀逾時');
+    await wait(ms);
+  }
+  throw new Failure('本批雲端行情回讀未發布');
+}
+
+async function confirmScreen(api,window,state,health){
+  return verifyObserved(api,state.observed,health,window.deadline,async(attempt,timeout)=>{
+    const u=new URL('checks/'+window.market+'.json',api.closeUrl);
+    u.searchParams.set('batch',String(Date.parse(state.tape.updatedAt)));
+    u.searchParams.set('attempt',String(attempt));
+    const r=await fetch(u,{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(timeout)});
+    if(r.status===404)return null;
+    check(r.ok,'盤中回讀檔無法讀取');
+    return r.json();
+  });
 }
 
 async function verifyScreen(api,page,tape,mode,tradeWarning=false) {
@@ -305,7 +358,7 @@ async function scan(api,browser,window,width,height) {
       check(!errors&&page.url()===pageURL&&navigations===baseline,'頁面發生錯誤或意外重新載入');
       if(!state?.duplicate)
         note(width+' px · 交易日 '+tape.asOf+' · 發布 '+tape.updatedAt+' · 617/617 檔 · 11 產業 · '+
-          (state?(state.eligible?'連續異動 '+state.streak:'有過期報價，重新累計')+' · 最早成交距今 '+state.oldestSec+' 秒':'已核對'));
+          (state?(state.eligible?'連續異動 '+state.streak:'有過期或延遲報價，重新累計')+' · 最早成交距今 '+state.oldestSec+' 秒':'已核對'));
       last=tape;
       previous=state;
       if(!state||state.streak>=2)break;
@@ -327,7 +380,12 @@ async function scan(api,browser,window,width,height) {
       validateHealth(api,health,window,last,unversioned);
       note(width+' px · 行情 '+last.updatedAt+' · 同批健康紀錄 '+health.market.checkedAt+' · 正常');
       check(!errors&&page.url()===pageURL&&navigations===baseline,'等待作業狀態時頁面重載或發生錯誤');
-      if(mode==='watch')check(Date.now()<window.deadline,'錯過盤中驗收時段');
+      if(mode==='watch'){
+        stage='比對三輪盤中雲端回讀';
+        const stamps=await confirmScreen(api,window,previous,health);
+        note(width+' px · 三批市場與產業漲跌均與雲端回讀一致 · '+stamps.join(' → '));
+        check(Date.now()<window.deadline,'錯過盤中驗收時段');
+      }
     }
     if(strict||lean){
       // The overview intentionally loads only trends. Exercise the real
@@ -505,7 +563,7 @@ function forwardSummary(report){
     }),'','僅計已到期的首次發布個股預測，未到期不計入。'].join('\n');
 }
 
-module.exports={contracts,verifyReceipt,performanceSummary,windowFor,scheduledWindow,lateCheck,validateMarket,validateModel,validateHealth,matchingHealth,progress,watchMarket,forwardSummary};
+module.exports={contracts,verifyReceipt,performanceSummary,windowFor,scheduledWindow,lateCheck,validateMarket,validateModel,validateHealth,matchingHealth,progress,watchMarket,verifyObserved,forwardSummary};
 if(require.main===module)main().catch(error=>{
   process.exitCode=1;
   note('❌ '+(error instanceof Failure?error.message:'執行環境或瀏覽器啟動失敗。'));

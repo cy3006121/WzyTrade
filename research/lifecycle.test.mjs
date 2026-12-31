@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync,existsSync} from 'node:fs';
 import {identity} from './lifecycle/replay.mjs';
+import {inferBatch,inferClose,mergeBatches,symbols} from './horizons/live.mjs';
+import {aligned} from '../backend/live/paired.mjs';
 import {hash,loadPanel} from './challenger/data.mjs';
 import {failures} from './challenger/compare.mjs';
 import {empty,update,paired,select,score,lag,panel,width} from './lifecycle/model.mjs';
@@ -75,5 +77,47 @@ test('Features on real bars cannot read any future slot',
       const rows=panel(data,t,k);
       assert.ok(rows.length>550);
       assert.deepEqual(panel(restricted,t,k),rows);
+    }
+  });
+
+// Operational parity only. No candidate scoring, labels or fit selection.
+// Compare hashes to keep any failing inputs out of the test logs.
+test('Frozen real dates match the 253-session live panel and batched H1 without future reads',
+  {skip:!existsSync('research-data/manifest.json')},()=>{
+    const data=loadPanel(),end=data.dates.length-1,dates=data.dates.slice(-253);
+    const latest=bars=>bars.slice(-253).filter(Boolean);
+    const histories={SPY:latest(data.spy)};
+    for(const [ticker,bars] of data.pool)histories[ticker]=latest(bars);
+    const doc=inferClose({dates,histories}),batches=[];
+    for(let i=0;i<symbols.length;i+=20){
+      const group={SPY:histories.SPY};
+      for(const ticker of symbols.slice(i,i+20))group[ticker]=histories[ticker];
+      batches.push(inferBatch({dates,histories:group}));
+    }
+    const digest=value=>hash(JSON.stringify(value));
+    assert.equal(digest(mergeBatches(batches)),digest(doc));
+    const live=aligned(doc,histories);
+    const periods=Object.keys(study.periods);
+    const fields=rows=>digest(rows.map(r=>[r.ticker,r.x,r.liquid,r.regime,r.levels]));
+    for(const p of periods){
+      const rows=panel(live,252,p);
+      assert.equal(fields(rows),fields(panel(data,end,p)));
+      assert.deepEqual(rows.map(r=>r.ticker).sort(),Object.keys(doc.horizons[p].rows).sort());
+    }
+    for(const day of ['2023-02-01','2024-07-01','2025-01-03','2026-12-01']){
+      const t=data.dates.indexOf(day);
+      assert.ok(t>=252);
+      const map=fn=>({pool:new Map([...data.pool].map(([k,v])=>[k,fn(v)])),
+        spy:fn(data.spy),dates:fn(data.dates)});
+      const restricted=map(bars=>new Proxy(bars,{get(target,key){
+        if(typeof key==='string'&&Number(key)>t)throw Error('future access');
+        return target[key];
+      }}));
+      const prior=map(bars=>bars.slice(t-252,t+1));
+      for(const p of periods){
+        const rows=panel(restricted,t,p);
+        assert.ok(rows.length>550);
+        assert.equal(fields(rows),fields(panel(prior,252,p)),day+' '+p);
+      }
     }
   });

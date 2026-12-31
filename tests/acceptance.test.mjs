@@ -190,3 +190,61 @@ test('a genuinely stale new batch breaks the streak and cannot be turned fresh b
   conflict.quality.unchangedCycles=1;
   assert.throws(()=>watch(conflict,'15:12:00',third),/矛盾/);
 });
+
+test('盤中畫面與雲端使用相同的間隔下限，延遲中位數不算合格',()=>{
+  const a=watch(fixture('15:01'),'15:01:04');
+  const rapid=watch(fixture('15:03',102),'15:03:04',a);
+  assert.equal(rapid.streak,0);
+  assert.equal(rapid.observed.length,1);
+  assert.equal(watch(fixture('15:04',103),'15:04:04',a).streak,1);
+  assert.equal(watch(fixture('15:09',104),'15:09:04',a).streak,1);
+  const b=withOldest(fixture('15:06',102),'15:00:59');
+  Object.assign(b.quality,{p50Sec:301,p95Sec:301,fresh:0,delayed:617,delayedSymbols:symbols});
+  const late=watch(b,'15:06:04',a);
+  assert.equal(late.eligible,false);
+  assert.equal(late.observed.length,0);
+  const c=watch(fixture('15:11',103),'15:11:04',late);
+  assert.equal(c.streak,0);
+  const duplicate=watch(c.tape,'15:12:01',c);
+  assert.equal(duplicate.observed.length,1);
+});
+
+test('三輪畫面需對到相鄰的雲端紀錄，舊的成功區間、缺輪、改值與狀態不符都不能通過',async()=>{
+  const {observation,evidence}=await import('../backend/live/monitor.mjs');
+  let now=Date.parse('2026-12-30T15:12:00Z'),polls=0;
+  const market=watchWindow.market,session=api.sessionTimes(market);
+  const health=tape=>({market:{asOf:market,checkedAt:new Date(Date.parse(tape.updatedAt)+1000).toISOString(),status:'ok'}});
+  const point=t=>observation(t,health(t));
+  const old=['14:46','14:51','14:56'].map((s,i)=>point(fixture(s,98+i)));
+  const a=watch(fixture('15:01',101),'15:01:04');
+  const b=watch(fixture('15:06',102),'15:06:04',a);
+  const c=watch(fixture('15:11',103),'15:11:04',b);
+  const mark=health(c.tape),rows=c.observed.map(point);
+  const report=samples=>{
+    const doc={schema:1,asOf:market,samples:[...old,...samples]};
+    return {...doc,summary:evidence(doc,session,now)};
+  };
+  const check=(load,observed=c.observed,health=mark,deadline=watchWindow.deadline)=>
+    acceptance.verifyObserved(api,observed,health,deadline,load,()=>now,async ms=>{now+=ms});
+  assert.deepEqual(await check(async n=>{
+    polls++;
+    return n===0?null:n===1?report(rows.slice(0,-1)):report(rows);
+  }),rows.map(r=>r.at));
+  assert.equal(polls,3);
+  for(const invalid of [
+    [rows[0],rows[2]],
+    [rows[0],point(fixture('15:04',106)),rows[1],rows[2]],
+    [rows[0],{...rows[1],state:'CHECK_FAILED',sectors:[]},rows[2]],
+    [rows[0],point(fixture('15:06',105)),rows[2]],
+  ]){
+    let reads=0;
+    await assert.rejects(()=>check(async()=>{reads++;return report(invalid)}),/不符/);
+    assert.equal(reads,1);
+  }
+  const fast=fixture('15:03',102);
+  await assert.rejects(()=>check(async()=>report([rows[0],point(fast),rows[2]]),[a.tape,fast,c.tape]),/間隔/);
+  await assert.rejects(()=>check(async()=>({...report(rows),summary:{}})),/統計不符/);
+  await assert.rejects(()=>check(async()=>report(rows),c.observed,health(b.tape)),/不符/);
+  await assert.rejects(()=>check(async()=>null,c.observed,mark,now+500),/逾時/);
+  await assert.rejects(()=>check(async()=>report(rows.slice(0,2))),/未發布/);
+});
