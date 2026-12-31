@@ -377,7 +377,44 @@ async function main() {
   if(mode==='close')await printPlans(api,window.settled);
 }
 
+function performanceSummary(doc,day){
+  check(doc?.schema===1&&doc.asOf===day&&doc.weights===registry.weightsSha256&&doc.version==='HS4-20261231','模型追蹤日期或權重不符');
+  const fmt=(v,end='')=>Number.isFinite(v)?v.toFixed(3)+end:'尚未到期';
+  const out=['### 三期模型與波段計畫 · '+day,'',
+    '本次盤中回讀有 '+doc.monitor.valid+' / '+doc.monitor.samples+' 輪合格。'+
+    (doc.monitor.pass?'至少兩次連續變動已核實。':'尚無完整連續變動證據。')];
+  for(const [key,label] of [['week','週'],['month','月']]){
+    const w=doc.windows[key];
+    check(w.to===day&&w.sessions>=1&&w.from<=day,'期間不符');
+    out.push('','#### '+label+'報 · '+w.from+' 至 '+w.to+' · '+w.sessions+' 個觀察日'+(w.final?'（已結算）':'（累積中）'),'',
+      '| 期間 | 有效檔數 | 到期個股 | 方向命中 | IC | 波段到期組數 | 波段平均淨報酬 | 同期 SPY | 未核對組數 |',
+      '|---|---:|---:|---:|---:|---:|---:|---:|---:|');
+    for(const [i,p] of periods.entries()){
+      const r=w.periods[p],n=doc.decisions[p].count;
+      check([r.n,r.cohorts,r.unverified,n].every(x=>Number.isSafeInteger(x)&&x>=0)&&n>=556&&n<=617,'附表數值不符');
+      out.push('| '+[[15,63,252][i]+' 日',n,r.n,fmt(r.hit,'%'),fmt(r.ic),r.cohorts,
+        fmt(r.meanPlanNet,'%'),fmt(r.meanSpyNet,'%'),r.unverified].join(' | ')+' |');
+    }
+  }
+  out.push('','重疊計畫僅列各批平均，未加總。新舊模型只配對真實首版。','');
+  for(const [i,p] of periods.entries()){
+    const decision=doc.decisions[p];
+    const status=['equity','swing'].map(k=>{
+      const a=decision[k];
+      check(['PROMOTE','CONTINUE','KEEP_BASELINE','ROLLBACK'].includes(a.action),'模型決策格式錯誤');
+      return (k==='equity'?'個股':'波段')+' '+a.action+'，獨立輪次 '+a.rounds+'，配對樣本 '+a.metrics.n;
+    });
+    out.push('- '+[15,63,252][i]+' 日　'+status.join('。'));
+  }
+  return out.join('\\n');
+}
+
 async function printPlans(api,day){
+  if(day>='2026-12-30'){
+    const res=await fetch(new URL('performance.json',api.closeUrl),{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(20000)});
+    check(res.ok,'未取得週月績效報告');
+    note(performanceSummary(await res.json(),day));
+  }
   // A secondary provider outage must be visible but cannot change whether
   // the public market and first-release model checks above actually passed.
   try{
@@ -404,7 +441,7 @@ function forwardSummary(report){
     }),'','僅計已到期的首次發布個股預測，未到期不計入。'].join('\n');
 }
 
-module.exports={contracts,windowFor,scheduledWindow,lateCheck,validateMarket,validateModel,validateHealth,matchingHealth,progress,watchMarket,forwardSummary};
+module.exports={contracts,performanceSummary,windowFor,scheduledWindow,lateCheck,validateMarket,validateModel,validateHealth,matchingHealth,progress,watchMarket,forwardSummary};
 if(require.main===module)main().catch(error=>{
   process.exitCode=1;
   note('❌ '+(error instanceof Failure?error.message:'執行環境或瀏覽器啟動失敗。'));

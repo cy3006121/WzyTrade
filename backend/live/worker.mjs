@@ -1,5 +1,7 @@
 import {createClient} from 'npm:@supabase/supabase-js@2.121.0';
 import {prepareClose,buildMarket,calendarStatus} from './publish.mjs';
+import {lifecycle} from './lifecycle.mjs';
+import {first} from './paired.mjs';
 import {recordPublication} from './monitor.mjs';
 import {supplement,repairWindow,unresolved} from './repair.mjs';
 import {release,settleRelease} from './archive.mjs';
@@ -78,7 +80,22 @@ const reasonCodes=new Map([
 ]);
 const reason=e=>reasonCodes.get(e?.message)??'UNAVAILABLE';
 
+// A report replay can repair a failed upload, never manufacture a prediction
+// for a missed first issue. Bootstrap is allowed only before the study opens.
+async function reports(){
+  const {rows}=await exchangeCalendar(Date.now());
+  const store=await files('wzytrade-live-public',true);
+  const vault=await files('wzytrade-research-private',false);
+  const [doc,manifest,forward]=await Promise.all(['close.json','manifest.json','forward.json'].map(f=>store.read(f)));
+  if(!doc||manifest?.entries?.at(-1)?.asOf!==doc.asOf||manifest.entries.at(-1).revision!==doc.revision)
+    throw Error('Invalid manifest');
+  if(doc.asOf>=first)throw Error('Outside release window');
+  const out=await lifecycle({doc,entries:manifest.entries,forward,rows,store,vault});
+  return {state:'published',asOf:out.asOf,revision:out.revision};
+}
+
 async function publish(requested){
+  if(requested==='reports')return reports();
   const repair=requested==='repair';
   const mode=repair?'close':requested;
   const daily=mode==='close';
@@ -100,7 +117,7 @@ async function publish(requested){
       await store.write('health.json',{...history,updatedAt:checkedAt,calendar,
         [mode]:{asOf,checkedAt,status,reason:code,attempts:lease.attempts}});
     };
-    let doc;
+    let doc,pipeline=null;
     try{
       if(repair){
         const prior=await store.read('close.json');
@@ -111,6 +128,7 @@ async function publish(requested){
         const left=unresolved(doc);
         absent=Object.keys(left);
         await review(asOf,left);
+        pipeline={...released};
         code=absent.length?'REPAIR_NEEDED':'OK';
       } else if(daily){
         const window=eligible.slice(-253);
@@ -123,7 +141,8 @@ async function publish(requested){
         counts=Object.values(doc.horizons).map(s=>s.count);
         const vault=await files('wzytrade-research-private',false);
         const opens=new Map(window.map(row=>[row.session_date,row.opens_at]));
-        await settleRelease({...released,store,vault,histories:prepared.histories,openAt:d=>opens.get(d)??null});
+        const forward=await settleRelease({...released,store,vault,histories:prepared.histories,openAt:d=>opens.get(d)??null});
+        pipeline={...released,forward,vault,histories:prepared.histories};
         code=absent.length?'REPAIR_NEEDED':'OK';
       } else {
         const previous=await store.read('market.json');
@@ -152,6 +171,17 @@ async function publish(requested){
       throw e;
     }
     await health();
+    if(pipeline&&asOf>='2026-12-30'){
+      try{
+        const vault=pipeline.vault??await files('wzytrade-research-private',false);
+        const forward=pipeline.forward??await store.read('forward.json');
+        await lifecycle({...pipeline,store,vault,rows,forward});
+      }catch{
+        // A failed study cannot remove a valid H1 release. The UI rejects
+        // stale performance pointers and the status remains visible.
+        if(status==='ok'){status='degraded';code='STUDY_UNAVAILABLE';await health()}
+      }
+    }
     if(!daily){
       try{await recordPublication(store,doc,Date.now)}
       catch{
@@ -176,7 +206,7 @@ Deno.serve(async req=>{
   if(req.method!=='POST')return new Response(null,{status:405});
   if(!await authorized(req).catch(()=>false))return new Response(null,{status:403});
   const {mode}=await req.json().catch(()=>({}))??{};
-  if(!['close','market','repair'].includes(mode))return new Response(null,{status:400});
+  if(!['close','market','repair','reports'].includes(mode))return new Response(null,{status:400});
   try{return Response.json(await publish(mode))}
   catch(e){return Response.json({mode,reason:reason(e)},{status:503})}
 });
