@@ -155,6 +155,12 @@ test('Bundled worker publishes independent public and private files accepted by 
   assert.equal(calls.filter(([k])=>k==='wzy_close_inputs').length,31);
   assert.ok(files.has('wzytrade-research-private/forward/'+today+'/r1.json'));
   assert.equal(read('state.json','wzytrade-research-private').asOf,today);
+  const digest=await request('reports');
+  const data=await digest.json();
+  assert.equal(digest.status,200,data.reason);
+  assert.equal(read('performance.json').asOf,today);
+  assert.deepEqual(read('performance.json').active,{});
+  assert.equal(read('performance.json').decisions.short.equity.action,'KEEP_BASELINE');
   for(const [name,text] of files){
     if(name.startsWith('wzytrade-live-public/'))assert.doesNotMatch(text,/"(?:points|open|high|low|close|volume|payload|timestamp|indicators)":\s*(?:\[|\d)/);
     assert.ok(Buffer.byteLength(text)<2_000_000);

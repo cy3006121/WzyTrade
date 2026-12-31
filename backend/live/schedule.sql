@@ -7,7 +7,7 @@ select cron.schedule('wzy-market-input','* 13-21 * * 1-5',$job$
 $job$);
 select cron.schedule('wzy-market-publish','4-59/5 13-21 * * 1-5',$job$
   select net.http_post(
-    url=>rtrim((select decrypted_secret from vault.decrypted_secrets where name='alphaswing_url'),'/')||'/functions/v1/wzy-live-v28',
+    url=>rtrim((select decrypted_secret from vault.decrypted_secrets where name='alphaswing_url'),'/')||'/functions/v1/wzy-live-v30',
     headers=>jsonb_build_object('Content-Type','application/json','X-AlphaSwing-Token',
       (select decrypted_secret from vault.decrypted_secrets where name='alphaswing_cron_token')),
     body=>'{"mode":"market"}'::jsonb,timeout_milliseconds=>45000)
@@ -15,7 +15,7 @@ select cron.schedule('wzy-market-publish','4-59/5 13-21 * * 1-5',$job$
 $job$);
 select cron.schedule('wzy-horizons-publish','*/10 0-2,11-12,17-23 * * *',$job$
   select net.http_post(
-    url=>rtrim((select decrypted_secret from vault.decrypted_secrets where name='alphaswing_url'),'/')||'/functions/v1/wzy-live-v28',
+    url=>rtrim((select decrypted_secret from vault.decrypted_secrets where name='alphaswing_url'),'/')||'/functions/v1/wzy-live-v30',
     headers=>jsonb_build_object('Content-Type','application/json','X-AlphaSwing-Token',
       (select decrypted_secret from vault.decrypted_secrets where name='alphaswing_cron_token')),
     body=>'{"mode":"close"}'::jsonb,timeout_milliseconds=>90000)
@@ -24,7 +24,7 @@ select cron.schedule('wzy-horizons-publish','*/10 0-2,11-12,17-23 * * *',$job$
       and p.status in ('ok','degraded') and p.started_at>(select max(sent_at) from wzy_private.input))
     and not exists(select from wzy_private.input i where i.day=s.session_date and i.sent_at>now()-interval '30 seconds');
   select net.http_post(
-    url=>rtrim((select decrypted_secret from vault.decrypted_secrets where name='alphaswing_url'),'/')||'/functions/v1/wzy-live-v28',
+    url=>rtrim((select decrypted_secret from vault.decrypted_secrets where name='alphaswing_url'),'/')||'/functions/v1/wzy-live-v30',
     headers=>jsonb_build_object('Content-Type','application/json','X-AlphaSwing-Token',
       (select decrypted_secret from vault.decrypted_secrets where name='alphaswing_cron_token')),
     body=>'{"mode":"repair"}'::jsonb,timeout_milliseconds=>90000)
