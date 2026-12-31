@@ -1,5 +1,7 @@
 import {createClient} from 'npm:@supabase/supabase-js@2.121.0';
 import {prepareClose,buildMarket,calendarStatus} from './publish.mjs';
+import {recordPublication} from './monitor.mjs';
+import {supplement,repairWindow,unresolved} from './repair.mjs';
 import {release,settleRelease} from './archive.mjs';
 
 const db=createClient(Deno.env.get('SUPABASE_URL'),Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'),
@@ -76,13 +78,16 @@ const reasonCodes=new Map([
 ]);
 const reason=e=>reasonCodes.get(e?.message)??'UNAVAILABLE';
 
-async function publish(mode){
+async function publish(requested){
+  const repair=requested==='repair';
+  const mode=repair?'close':requested;
   const daily=mode==='close';
   const now=Date.now();
   const {calendar,rows}=await exchangeCalendar(now);
   const eligible=rows.filter(s=>daily?Date.parse(s.closes_at)+45*60000<=now:Date.parse(s.opens_at)<=now);
+  const recovery=repair?repairWindow(rows,now):null;
   const session=eligible.at(-1);
-  if(!session||now>Date.parse(session.closes_at)+(daily?300:21)*60000)throw Error('Outside release window');
+  if(!session||repair&&session!==recovery.session||!repair&&now>Date.parse(session.closes_at)+(daily?300:21)*60000)throw Error('Outside release window');
   const asOf=session.session_date;
   const lease=await rpc('wzy_live_start',{kind:mode,trading_day:asOf});
   if(!lease)return {mode,state:'busy'};
@@ -97,7 +102,17 @@ async function publish(mode){
     };
     let doc;
     try{
-      if(daily){
+      if(repair){
+        const prior=await store.read('close.json');
+        const amended=await supplement(prior,eligible.slice(-253),read,now);
+        const released=await release({store,doc:amended,repairDeadline:recovery.deadline});
+        doc=released.doc;
+        counts=Object.values(doc.horizons).map(s=>s.count);
+        const left=unresolved(doc);
+        absent=Object.keys(left);
+        await review(asOf,left);
+        code=absent.length?'REPAIR_NEEDED':'OK';
+      } else if(daily){
         const window=eligible.slice(-253);
         const prepared=await prepareClose(window,read,now,async(target,retry)=>{
           absent=Object.keys(retry);
@@ -137,6 +152,16 @@ async function publish(mode){
       throw e;
     }
     await health();
+    if(!daily){
+      try{await recordPublication(store,doc,Date.now)}
+      catch{
+        if(status==='ok'){
+          status='degraded';
+          code='AUDIT_UNAVAILABLE';
+          await health();
+        }
+      }
+    }
     return {state:'published',asOf,counts,status,reason:code,revision:doc.revision};
   }catch(e){
     status='failed';
@@ -151,7 +176,7 @@ Deno.serve(async req=>{
   if(req.method!=='POST')return new Response(null,{status:405});
   if(!await authorized(req).catch(()=>false))return new Response(null,{status:403});
   const {mode}=await req.json().catch(()=>({}))??{};
-  if(!['close','market'].includes(mode))return new Response(null,{status:400});
+  if(!['close','market','repair'].includes(mode))return new Response(null,{status:400});
   try{return Response.json(await publish(mode))}
   catch(e){return Response.json({mode,reason:reason(e)},{status:503})}
 });

@@ -41,7 +41,7 @@ function splitEvents(row,days,since) {
   return events.sort((a,b)=>a.date.localeCompare(b.date));
 }
 
-function inspect(ticker,payload,days,closeTime,now) {
+export function inspect(ticker,payload,days,closeTime,now) {
   const result=payload?.chart?.result;
   const {meta,timestamp:stamps,indicators}=result?.[0]??{};
   const q=indicators?.quote?.[0];
@@ -74,7 +74,7 @@ export function closedBars(ticker,payload,days,closeTime,now) {
 }
 
 const encoder=new TextEncoder();
-async function hash(value){
+export async function hash(value){
   const digest=await crypto.subtle.digest('SHA-256',encoder.encode(JSON.stringify(value)));
   return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
 }

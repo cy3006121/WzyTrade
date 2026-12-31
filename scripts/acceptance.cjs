@@ -37,9 +37,12 @@ function windowFor(api,mode,now) {
   check(!local.unknown,'需更新 XNYS 交易日曆');
   if(mode==='smoke')return {mode,market:local.trading,settled:local.expected};
 
-  // The 04:17 UTC job verifies the previous US session. Allow a late start
-  // even across midnight in New York, without treating a holiday as a close.
-  const day=mode==='close'?api.easternDay(now-6*60*minute):local.today;
+  // Scheduled close normally arrives at 04:17 UTC. On either side of
+  // New York midnight, resolve the last exchange date which could actually
+  // have closed. Do not turn the next day's pre-market into a future close.
+  const beforeOpen=local.session?now<local.session.open:now<Date.parse(local.today+'T15:00Z');
+  const day=mode==='close'&&beforeOpen
+    ?new Date(Date.parse(local.today)-86400000).toISOString().slice(0,10):local.today;
   if(day<='2026-12-29')return {skip:'保留既有 12 月 29 日驗收'};
   const session=api.sessionTimes(day);
   if(!session)return {skip:day+' 美股休市'};
@@ -49,6 +52,63 @@ function windowFor(api,mode,now) {
   }
   check(now>=session.close+45*minute,'收盤資料尚未到發布時段');
   return {mode,market:day,settled:day};
+}
+
+// Resolve a delayed scheduled check separately from an explicit live test.
+// A missed browser window must remain visible in the Actions summary.
+function scheduledWindow(api,mode,now){
+  const c=api.clock(now);
+  check(!c.unknown,'需更新 XNYS 交易日曆');
+  if(mode==='watch'){
+    const session=c.session;
+    if(session&&now>session.close-12*minute)
+      return {mode:'evidence',market:session.day};
+    if(!session||now<session.open){
+      const midnight=Date.parse(c.today+'T12:00Z');
+      if(now<midnight){
+        const yesterday=new Date(Date.parse(c.today)-86400000).toISOString().slice(0,10);
+        if(api.sessionTimes(yesterday))return {mode:'evidence',market:yesterday};
+      }
+    }
+  }
+  if(mode==='close'&&c.session&&now>=c.session.open&&now<c.session.close+45*minute){
+    // Previous session is still the last complete forecast. Intraday data
+    // now refers to a different session. A previous close UI cannot be replayed.
+    return {mode:'late-close',market:c.prior,settled:c.prior};
+  }
+  return windowFor(api,mode,now);
+}
+
+async function lateCheck(api,window,now){
+  const {market,mode}=window;
+  const get=async path=>{
+    const u=new URL(path,api.closeUrl);
+    const r=await fetch(u,{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(20000)});
+    check(r.ok,'未取得 '+market+' 對應的雲端驗收紀錄');
+    return r.json();
+  };
+  if(mode==='evidence'){
+    const {evidence}=await import('../backend/live/monitor.mjs');
+    const data=await get('checks/'+market+'.json');
+    const result=evidence(data,api.sessionTimes(market),now);
+    check(result.best>=2&&result.firstPass,'未觀察到兩次連續的完整盤中變化');
+    note('⚠️ 錯過盤中瀏覽器時段。僅完成 '+market+' 雲端發布回讀，'+result.valid+'/'+result.samples+
+      ' 份合格，首次連續兩輪變動於 '+result.firstPass+'。未驗證畫面自動更新。');
+    console.log('::warning::盤中驗收延後，僅核實後端連續更新。');
+    return;
+  }
+  const [raw,lean,health,forward,daily]=await Promise.all([get('close.json'),get('trends.json'),
+    get('health.json'),get('forward.json'),fetch(api.snapshotUrl,{redirect:'error',signal:AbortSignal.timeout(20000)}).then(r=>r.json())]);
+  const stats=api.parseDailyDocument(daily)[0];
+  const status=api.parseHealth(health).close;
+  const report=api.parseForward(forward);
+  check(stats.day===market&&stats.covered===617&&status?.asOf===market&&status.status!=='failed'&&
+    report.asOf===market,'延後的盤後統計或結算不符');
+  const counts=validateModel(api,raw,api.parseLean(lean),window);
+  note('⚠️ '+market+' 已進入下一盤，僅核對結算與模型檔，未重播前日畫面。三期 '+counts.join('／')+'，狀態 '+status.status);
+  note(forwardSummary(report));
+  await printPlans(api,market);
+  console.log('::warning::盤後驗收延後，前日畫面未驗證。');
 }
 
 function validateMarket(api,raw,window,now) {
@@ -216,8 +276,8 @@ async function scan(api,browser,window,width,height) {
     const baseline=navigations;
     stage='盤後摘要';
     const [summary]=api.parseDailyDocument(await read('daily'));
-    check(summary.day===settled,'最新盤後統計日期不符');
-    if(strict)check(summary.covered===617,'盤後統計未涵蓋 617 檔');
+    check(summary.day===settled,'盤後統計日應為 '+settled+'，實際 '+summary.day);
+    if(strict)check(summary.covered===617,'盤後統計僅涵蓋 '+summary.covered+' / 617 檔');
     await page.locator('.wm-summary .as-top .wm-status').filter({hasText:summary.day}).waitFor();
     const cells=await page.locator('.wm-grid strong').allTextContents();
     check(equal(cells.map(v=>parseInt(v,10)),[summary.covered,summary.passed,summary.plans,summary.entries,summary.closed]),'盤後統計數字不符');
@@ -302,7 +362,9 @@ async function scan(api,browser,window,width,height) {
 async function main() {
   const api=await contracts();
   const mode=process.argv[2]?.replace(/^--/,'');
-  const window=windowFor(api,mode,Date.now());
+  const now=Date.now();
+  const window=process.env.GITHUB_EVENT_NAME==='schedule'?scheduledWindow(api,mode,now):windowFor(api,mode,now);
+  if(window.mode==='evidence'||window.mode==='late-close')return lateCheck(api,window,now);
   if(window.skip)return note('略過驗收 · '+window.skip);
   note('## GitHub Pages 市場驗收 · '+mode);
   const browser=await chromium.launch({channel:'chrome',headless:true});
@@ -342,7 +404,7 @@ function forwardSummary(report){
     }),'','僅計已到期的首次發布個股預測，未到期不計入。'].join('\n');
 }
 
-module.exports={contracts,windowFor,validateMarket,validateModel,validateHealth,matchingHealth,progress,watchMarket,forwardSummary};
+module.exports={contracts,windowFor,scheduledWindow,lateCheck,validateMarket,validateModel,validateHealth,matchingHealth,progress,watchMarket,forwardSummary};
 if(require.main===module)main().catch(error=>{
   process.exitCode=1;
   note('❌ '+(error instanceof Failure?error.message:'執行環境或瀏覽器啟動失敗。'));

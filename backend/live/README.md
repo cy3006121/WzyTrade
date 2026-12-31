@@ -25,8 +25,8 @@ node --test tests/live-sql.mjs
 
 1. 確認 `public.market_sessions` 具備至少 253 個完整 XNYS 交易日及後續日曆，欄位為 `session_date`、`opens_at`、`closes_at`。同時確認 pg_cron、pg_net、Vault、既有排程專用授權及儲存空間足夠。時間以實際開收盤為準，包括夏令時間、休市及半日市。
 2. 執行上述建置。程式會核對凍結模型的來源、權重摘要以及 617 檔加 SPY 的清單。先套用產生的 `scratchpad/queue.sql`，再套用 `backend/live/quotes.sql`。兩者應在同一交易中完成。若既有清單不一致，先檢查成分變動，不自動刪除舊代號。勿直接套用未替換代號的範本。
-3. 在維護時段將 `scratchpad/worker.mjs` 部署為 `wzy-live`。延用現行排程端點驗證，僅接受 POST 及通過 `alphaswing_callers` 雜湊核對的 cron 權杖。確認私有 schema 不在 API 公開範圍，資料表已啟用 RLS，讀寫 RPC 僅授予 `service_role`。儲存桶必須分開，公開桶僅允許匿名下載，私有桶禁止匿名存取。不要建立匿名上傳、覆寫或列舉政策。
-4. 套用 `backend/live/stage.sql` 和 `backend/live/schedule.sql` 以更新四個具名作業。確認未增加重複作業。若需停用，僅暫停 `wzy-market-input`、`wzy-market-publish`、`wzy-stage-close`、`wzy-horizons-publish`。既有策略結算的 `wzytrade-daily-public/daily.json` 由獨立服務維護。
+3. 在維護時段將 `scratchpad/worker.mjs` 部署為 `wzy-live-v28`。延用現行排程端點驗證，僅接受 POST 及通過 `alphaswing_callers` 雜湊核對的 cron 權杖。確認私有 schema 不在 API 公開範圍，資料表已啟用 RLS，讀寫 RPC 僅授予 `service_role`。儲存桶必須分開，公開桶僅允許匿名下載，私有桶禁止匿名存取。不要建立匿名上傳、覆寫或列舉政策。
+4. 先套用 `backend/live/recovery.sql`，再套用 `backend/live/stage.sql` 和 `backend/live/schedule.sql` 以更新四個具名作業。確認未增加重複作業。若需停用，僅暫停 `wzy-market-input`、`wzy-market-publish`、`wzy-stage-close`、`wzy-horizons-publish`。既有策略結算的 `wzytrade-daily-public/daily.json` 由獨立服務維護。
 5. 驗收時比對 cron、HTTP 狀態、私有執行記錄、實際公開檔案日期與內容。只看 cron 成功不足以證明已發布。若任一新作業失效，先停用這四項再回復相符的函式和 SQL 作業。保留已發布的不可覆寫歷史檔案及舊的成功快取。
 
 ## 行情品質與異常處理
@@ -43,3 +43,11 @@ node --test tests/live-sql.mjs
 - 在 `wzytrade-live-public` 先以禁止覆寫模式存入 `history/YYYY-MM-DD/rN.json`，再更新 `manifest.json`、`close.json` 與精簡的 `trends.json`。每次封存附實際發布時間、修訂號、模型與特徵版本、訓練起訖、權重與輸入摘要、缺漏原因。當天僅在保留既有訊號並改善涵蓋或缺漏時增版。中途中斷會先復用已存在的版本，不倒填發布時間。
 - 只以第一次封存且在次一交易日開盤前可得的預測計算前瞻結果。入場採次日開盤，於第 15、63 或 252 個交易日收盤相對 SPY 驗算。缺檔、過晚及缺少真實標籤另列，不回填預測。未累積足夠樣本時漂移狀態保持待觀察。
 - `wzytrade-research-private/forward/YYYY-MM-DD/r1.json` 僅保存首次結算的衍生標籤、誤差與彙總狀態，不含 OHLCV。`state.json` 保留滾動統計，公開 `forward.json` 只提供彙總。中斷重試以私有封存為準。請持續監控不可覆寫物件的容量、傳輸用量、CPU、函式牆鐘時間及交易日曆期限。
+
+## v2.8 補抓與延遲驗收
+
+- 正常收盤推論不變。原三次抓取後仍有缺漏時，沿用既有四項作業，在 UTC 11:02 及 12:02 各檢查一次。僅重查同一已結算日仍待修復的代號和 SPY，上限 30 檔另加基準。無缺漏或開盤後不送出請求。公開日線只在供應商及私有暫存系統內處理。
+- 若 Yahoo 最新一根日線未通過檢查，私有佇列可另查 Stock Analysis。只在請求代號相同、當日與前三個交易日日期及收盤價吻合、Yahoo 身分與拆股驗證通過的前提下，採用整根合格日線。Nasdaq 另有獨立解析器，雲端因 HTTP/2 傳輸失敗未選用。無論何種來源均不拼湊價格。
+- 補發時間限收盤後 6 至 22 小時，並須早於下一次開盤至少 15 分鐘。只附加缺少的預測，保留原 64 日指數組合、既有個股預測與首發績效。新增的 amendment 欄記載上一版、補發名單、指數版次及備援來源。補抓時先核對 SPY 指數，輸入摘要連結原資料與補入的資料。若資料缺漏仍存在則維持降級狀態。
+- 雲端每次盤中發布後回讀同批行情及健康狀態，在 checks/YYYY-MM-DD.json 記錄時間、涵蓋、過期數、產業變化與核對結果。判定至少三輪同日發布，每輪 617 檔、11 個產業、沒有過期，兩次變化均須相隔 3 至 8 分鐘。收盤後延遲啟動的 GitHub 工作重驗紀錄並標示未進行即時瀏覽器驗收，缺少證據即失敗。明確要求 watch 時一律須在盤中。盤前收盤驗收按紐約當地日期判斷，避免固定回推六小時跨錯交易日。
+- 公開檔驗證失敗時先檢查原發布，不回寫舊日期。回復服務時應同時還原已保存的四項作業與對應函式，保持封存資料不變。已授權的讀取者與排程驗證沿用原本限制。
