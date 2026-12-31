@@ -100,6 +100,8 @@ async function screen(browser,width,height){
     await button('波段',$('.wi-report')).click();
     await button('加計滑價').click();
     await $('.wi-report p').filter({hasText:/單邊.*滑價/}).waitFor();
+    await $('.wi-report').getByText('保留原版的歷史依據').click();
+    await $('.wi-gate li').filter({hasText:/淨報酬未同時高於零/}).waitFor();
     await check('performance');
     await go('alerts');
     await $('.wi-push').getByText('正式網站').waitFor();

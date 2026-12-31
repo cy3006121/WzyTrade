@@ -56,7 +56,7 @@ test('Three separate durations seal signals, recover outbox, settle only when ma
   assert.equal(system.windows.week.final,false);
   const markdown=acceptance.performanceSummary(system,start);
   assert.ok(markdown.includes('\n#### 週報')&&markdown.includes('\n#### 月報'));
-  assert.ok(!markdown.includes('\\n')&&markdown.includes('樹模型對照'));
+  assert.ok(!markdown.includes('\\n')&&markdown.includes('樹模型對照')&&markdown.includes('候選回撤'));
   assert.deepEqual(await lifecycle(args),system);
   assert.deepEqual(await store.read('performance.json'),system);
   assert.doesNotMatch(JSON.stringify(system),/"rows"|"ticker"|"prices"|"volume"|"shares"|"beta"/);

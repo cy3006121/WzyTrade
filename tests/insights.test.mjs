@@ -171,6 +171,11 @@ test('The worker only shows fixed, same-site notifications and never intercepts 
 });
 
 test('No cached, mismatched or unqualified report can replace a validated publication',()=>{
+  assert.deepEqual(periods.map(p=>api.earliestExit('2027-01-04',p,1)),['2027-01-26','2027-04-06','2028-01-04']);
+  assert.deepEqual(periods.map(p=>api.earliestExit('2027-01-04',p,8)),['2027-06-28','2029-01-04',null]);
+  assert.equal(api.earliestExit('2027-01-01','short',1),null);
+  assert.deepEqual(api.gateReasons(['standard:RETURN','slippage:RETURN','NEW_REVISION']),
+    ['淨報酬未同時高於零和原版（標準成本、加計滑價）','資料已補發']);
   const before={periods:Object.fromEntries(periods.map(p=>[p,{}])),asOf:day};
   const {windows}=digestWindows([],doc,before,{},'2026-12-21');
   const verdict=()=>({active:false,action:'KEEP_BASELINE',vetoes:['HISTORY'],rounds:0,band:null,outcome:null,

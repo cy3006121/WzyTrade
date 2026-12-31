@@ -84,3 +84,6 @@
   .wi-sync .wi-button {flex:auto}
   .wi-select select,.wi-sync input:not([type=checkbox]) {font-size:16px}
 }
+
+.wi-gate ul {margin:6px 0 12px;padding-inline-start:1.25em;color:#c5d7ec;list-style:disc;line-height:1.65}
+.wi-gate li+li {margin-top:6px}

@@ -1,10 +1,10 @@
 'use client';
 
-import {useState} from 'react';
+import {useMemo,useState} from 'react';
 import {Activity,ChartNoAxesCombined} from 'lucide-react';
 import study from '@/research/lifecycle/study.json';
 import {closeUrl} from '@/lib/live-feed';
-import {sameRelease,type Task} from '@/lib/performance-gate';
+import {earliestExit,gateReasons,sameRelease,type Task} from '@/lib/performance-gate';
 import type {Period} from '@/lib/horizon-data';
 import type {Official} from './use-official';
 
@@ -36,6 +36,8 @@ export function ValidationReport({feed,period}:{feed:Official;period:Period}){
   const decision=report?.decisions[period],live=decision?.[task];
   const hist=study.periods[period].records[task],bench=hist.portfolios[cost],base=bench.base,b=bench.candidate;
   const ids=task==='equity'?['H1','H4']:['P1','S4'];
+  const first=report?.first;
+  const dates=useMemo(()=>first?[earliestExit(first,period,1),earliestExit(first,period,8)]:[],[period,first]);
   const ready=sameRelease(feed.model.data,report)&&phase==='verified';
   return <>
     <article className="panel pf-card wi-card wi-report">
@@ -87,6 +89,9 @@ export function ValidationReport({feed,period}:{feed:Official;period:Period}){
       <Comparison a={base.maxDrawdownPct} b={b.maxDrawdownPct} labels={ids}/>
       <p>{ids[0]} 成交 {base.trades} 筆 · {ids[1]} 成交 {b.trades} 筆。{!b.trades?'候選全程未成交，零報酬來自保留現金。':''}
         {base.rounds<8?'完成輪數低於升級要求的八輪。':''}</p>
+      {!!hist.vetoes.length&&<details className="wi-gate"><summary>保留原版的歷史依據</summary>
+        <ul>{gateReasons(hist.vetoes).map(value=><li key={value}>{value}</li>)}</ul>
+      </details>}
       <details><summary>滾動樣本、成本與排名證據</summary>
         <p>共同到期樣本 {hist.all.n.toLocaleString()} 筆，未到期 {hist.all.pending} 筆，缺價 {hist.all.missing} 筆。IC 由 {n(hist.all.baseIC,4)} 至 {n(hist.all.candidateIC,4)}，六項比較校正後改善下界 {n(hist.all.icChange?.simultaneousLower??null,4)}。</p>
         <div className="pf-scroll"><table><thead><tr><th>單邊費用</th><th>{ids[0]} 淨報酬</th><th>{ids[1]} 淨報酬</th><th>{ids[0]} Sharpe</th><th>{ids[1]} Sharpe</th></tr></thead><tbody>
@@ -95,8 +100,19 @@ export function ValidationReport({feed,period}:{feed:Official;period:Period}){
       </details>
       <h4>首發前瞻驗證</h4>
       {report&&decision&&live?<><p>自 {report.first} 起符合發出條件 · 截至 {report.asOf} 已完成 {live.rounds} 輪 · 配對 {live.metrics.n.toLocaleString()} 筆 · 漂移{states[live.drift]}。</p>
+        {live.rounds<8&&<p>{!live.rounds&&dates[0]?'首輪最早於 '+dates[0]+' 到期。':''}
+          {dates[1]?'八輪最早於 '+dates[1]+' 完成。':'八輪所需時間超出現有交易日曆。'}
+          依目前日曆及首日成功發出推算，仍須核對實際結果。</p>}
+        {live.vetoes.length>0&&<details className="wi-gate"><summary>目前尚未通過的檢查</summary>
+          <ul>{gateReasons(live.vetoes).map(value=><li key={value}>{value}</li>)}</ul>
+        </details>}
         {report.receipt&&report.issuedAt&&<p>最新首發時間 {new Date(report.issuedAt).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false})}（臺北） · <a href={new URL('receipts/'+report.version+'/'+report.asOf+'.json',closeUrl).href} target="_blank" rel="noreferrer">檢視公開驗證紀錄</a></p>}
-        {live.outcome?<><p>首發前瞻累積淨報酬 · 標準成本</p><Comparison a={live.outcome.base.net} b={live.outcome.candidate.net} labels={ids}/></>:<p>尚無完整獨立輪次，等待真實到期結果。</p>}
+        {live.outcome?<><p>首發前瞻累積淨報酬 · 標準成本</p>
+          <Comparison a={live.outcome.base.net} b={live.outcome.candidate.net} labels={ids}/>
+          <p>首發前瞻最大回撤幅度</p>
+          <Comparison a={live.outcome.base.drawdown} b={live.outcome.candidate.drawdown} labels={ids}/>
+          <p>{ids[0]} 成交 {live.outcome.base.trades} 筆，Sharpe {n(live.outcome.base.sharpe)}。{ids[1]} 成交 {live.outcome.candidate.trades} 筆，Sharpe {n(live.outcome.candidate.sharpe)}。</p>
+        </>:<p>尚無完整獨立輪次，等待真實到期結果。</p>}
         {decision.training&&<p>最近一次訓練 {decision.training.asOf}，標籤截至 {decision.training.through}，{decision.training.n.toLocaleString()} 筆。</p>}
         {live.metrics.n>0&&<p>原版及候選排名 IC 分別為 {n(live.metrics.baseIC,4)} 與 {n(live.metrics.candidateIC,4)}，樹模型對照 {n(live.metrics.treeIC,4)}。未配對 {live.metrics.missing} 筆。</p>}
         {live.control&&<details><summary>T3 樹模型對照 · 僅供觀察</summary>

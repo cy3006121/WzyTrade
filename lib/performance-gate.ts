@@ -39,6 +39,44 @@ const finite=(v:number|null)=>v===null||Number.isFinite(v);
 const validPct=(v:number|null)=>v===null||Number.isFinite(v)&&v>=0&&v<=100;
 const ic=(v:number|null)=>v===null||Number.isFinite(v)&&Math.abs(v)<=1.000001;
 const contract=study.contract;
+// Timing guidance only. Never synthesize a trading day beyond the supplied
+// exchange calendar. The gate counts actual closed paths, not this estimate.
+export function earliestExit(first:string,period:Period,rounds:1|8){
+  if(!isSession(first))return null;
+  const required={short:15,medium:63,long:252}[period]*rounds;
+  let n=0;
+  for(let i=1;i<=required*2+14;i++){
+    const date=new Date(Date.parse(first)+i*86400000).toISOString().slice(0,10);
+    if(isSession(date)&&++n===required)return date;
+  }
+  return null;
+}
+
+const reasons:Record<string,string>={
+  HISTORY:'歷史驗證未通過',IC_NONPOSITIVE:'平均排名相關未達正值',
+  IC_UNCERTAIN:'排名改善的校正下界尚未高於零或樣本不足',YEAR_IC:'至少一年排名落後或無法核對',
+  MAE:'預測誤差未同時優於原版和零基準',MAE_UNCERTAIN:'誤差改善缺乏足夠證據',
+  TOO_FEW_ROUNDS:'未滿八輪',RETURN:'淨報酬未同時高於零和原版',DRAWDOWN:'最大回撤高於原版',
+  SHARPE:'標準成本 Sharpe 尚未改善',INCOMPLETE:'部分樣本或路徑無法完整核對',
+  IDENTITY:'首發身分尚未核對',CURRENT_FIT:'當日預測尚未發出',LIVE_CHECKS:'缺少同日連續行情驗證',
+  FRESH_INPUTS:'資料版本或涵蓋未符合要求',CONTINUITY:'前瞻日期中斷',
+  DRIFT_pending:'漂移樣本待累積',DRIFT_watch:'最近二十批出現漂移警訊',
+  INVALID_EVIDENCE:'配對證據未通過檢查',NEW_REVISION:'資料已補發'
+};
+export function gateReasons(codes:readonly string[]){
+  const costLabels:Record<string,string>={standard:'標準成本',double:'雙倍成本',slippage:'加計滑價'};
+  const groups=new Map<string,string[]>();
+  for(const code of codes){
+    const [key,reason]=code.split(':');
+    const tag=reason??key;
+    const label=Object.hasOwn(reasons,tag)?reasons[tag]:'尚有未通過的檢查';
+    const cost=reason&&Object.hasOwn(costLabels,key)?costLabels[key]:null;
+    const entries=groups.get(label)??[];
+    if(cost&&!entries.includes(cost))entries.push(cost);
+    groups.set(label,entries);
+  }
+  return [...groups].map(([reason,entries])=>reason+(entries.length?'（'+entries.join('、')+'）':''));
+}
 function periodName(key:'week'|'month',day:string){
   if(key==='month')return day.slice(0,7);
   const d=new Date(day+'T00:00:00Z');

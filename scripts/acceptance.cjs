@@ -417,6 +417,14 @@ function performanceSummary(doc,day){
       fmt(d.outcome?.candidate.net,'%'),fmt(d.control?.paths?.standard?.net,'%'),fmt(m.baseIC),
       fmt(m.candidateIC),fmt(m.candidateMAE),({pending:'待累積',stable:'穩定',watch:'觀察'})[d.drift]].join(' | ')+' |');
   }
+  out.push('','| 期間 | 任務 | 原版回撤 | 候選回撤 | 原版成交 | 候選成交 | 未配對 |',
+    '|---|---|---:|---:|---:|---:|---:|');
+  for(const [i,p] of periods.entries())for(const k of ['equity','swing']){
+    const d=doc.decisions[p][k];
+    out.push('| '+[[15,63,252][i]+' 日',k==='equity'?'個股':'波段',fmt(d.outcome?.base.drawdown,'%'),
+      fmt(d.outcome?.candidate.drawdown,'%'),d.outcome?.base.trades??'待到期',d.outcome?.candidate.trades??'待到期',
+      d.metrics.missing].join(' | ')+' |');
+  }
   out.push('','以上首發配對投組依標準成本計算。樹模型只供對照。未完整核對的資料不作為升級依據。');
   return out.join('\n');
 }
